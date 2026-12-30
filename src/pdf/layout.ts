@@ -67,7 +67,7 @@ const HEADS: [string, RegExp][] = [
   ['references', /^(references?|bibliography|literature cited|works cited|reference list)$/i], ['funding', /^(funding( (statement|information|sources?))?|financial (support|disclosure)|role of the funding source|grant support)\b.{0,3}$/i],
   ['conflicts', /^((declaration of )?(conflicts?|competing|declaration of|disclosure).{0,35}(interests?|disclosures?)( statement)?|conflict of interest statement)$/i], ['data', /^(data( and .{3,20})? (availability|sharing|accessibility)( statement)?|availability of data.{0,20})$/i], ['end', /^(acknowledge?ments?|author contributions?|contributors|supporting information|supplementa(ry|l) .{3,20}|abbreviations|appendix.{0,12}|ethic.{3,40}|open access|orcid.{0,8}|open practices.{0,12})$/i],
 ]
-const headOf = (raw: string) => { const t = raw.replace(/^[\dIVX]{1,4}(\.\d+)*[.)]?\s+/, '').replace(/^[■●▪|]\s*/, '').replace(/[:.]\s*$/, '').replace(/\b(\w) (?=\w\b)/g, '$1').trim(); if (t.length > 60) return null; for (const [n, r] of HEADS) if (r.test(t) && (n !== 'abstract' || t.length < 16)) return n; return null }
+const headOf = (raw: string) => { const t = raw.replace(/^[\dIVX]{1,4}(\.\d+)*[.)]?\s+/, '').replace(/^[■●▪|]\s*/, '').replace(/[:.]\s*$/, '').replace(/\b(\w) (?=\w\b)/g, '$1').trim(); if (t.length > 60) return null; if (/^r\s?e\s?f\s?e\s?r\s?e\s?n\s?c\s?e\s?s?(\s(cited|and notes))?$|^(literature|works) cited$/i.test(t)) return 'references'; for (const [n, r] of HEADS) if (r.test(t) && (n !== 'abstract' || t.length < 16)) return n; return null }
 
 function tableAt(lines: Line[], i: number, body: number): { rows: Line[]; cap: Line[]; end: number } | null {
   const cap = [lines[i]!], rows: Line[] = []; let k = i + 1; const left = lines[i]!.x0 - 40
@@ -151,6 +151,10 @@ export function readPaper(input: PageIn[]): Paper {
   // Lines become paragraphs. A hyphen at the end of a line is closed up.
   const sections: Section[] = [{ name: 'front', a: 0, b: 0 }]; let prev: { line: Line; page: number } | null = null, now = 'front'
   const pitch = median(streams.slice(1).map((s, i) => s.line.y - streams[i]!.line.y).filter(d => d > body * .8 && d < body * 3)) || body * 1.25
+  // In a reference list, each entry starts with a number or sticks out to the left of its other lines.
+  const colOf = (s: { line: Line; page: number }) => `${s.page}/${gut[s.page - 1] != null && s.line.x0 >= gut[s.page - 1]! - 6 ? 1 : 0}`, tail = streams.findLastIndex(s => headOf(s.line.text) === 'references'), base = new Map<string, { x: number; hang: boolean }>()
+  if (tail >= 0) { const by = new Map<string, number[]>(); for (const s of streams.slice(tail + 1)) { const k = colOf(s); by.set(k, [...(by.get(k) ?? []), s.line.x0]) } for (const [k, xs] of by) { const x = [...xs].sort((a, b) => a - b)[Math.floor(xs.length * .06)]!, at = xs.filter(v => Math.abs(v - x) < 3).length, ind = xs.filter(v => v > x + 4 && v < x + 45).length; base.set(k, { x, hang: xs.length > 5 && at / xs.length > .08 && ind / xs.length > .2 }) } }
+  const starts = (s: { line: Line; page: number }, p: Line, t: string) => { const b = base.get(colOf(s)); if (/^\[\d{1,3}\]|^\(\d{1,3}\)\s|^\d{1,3}[.)]?\s+(?=[\p{Lu}‘“"'(])/u.test(t)) return true; if (b?.hang) return s.line.x0 < b.x + 3 && !/^(https?:|doi|\d)/i.test(t); return /[.)\d]$|^https?:\S+$/.test(p.text) && /^[\p{Lu}][\p{L}'’-]+,?\s[\p{Lu}]/u.test(t) && (s.line.y - p.y > pitch * 1.25 || p.x1 < s.line.x1 - 30) }
   const open = (name: string) => { sections[sections.length - 1]!.b = text.length; sections.push({ name, a: text.length, b: text.length }); now = name }
   for (const s of streams) {
     const l = s.line; let t = l.text, start = 0; const h = l.segs.length === 1 ? headOf(t) : null
@@ -160,7 +164,7 @@ export function readPaper(input: PageIn[]): Paper {
       else if (now === 'abstract' && /^(1\.?\s+)?(keywords?|key words|introduction)\b/i.test(t)) { put('\n', s.page); open('front2') } }
     if (prev && !(h && strong)) {
       const same = prev.page === s.page, dy = l.y - prev.line.y, flow = !same || dy < 0 || dy > pitch * 3 ? !/[.!?:]["”)]?(\^[\d,–-]+)?$/.test(prev.line.text) && /^[a-z(\d]/.test(t) : dy < pitch * 1.45 && Math.abs(l.fs - prev.line.fs) < body * .14 && !(l.x0 - prev.line.x0 > body * .8 && /[.!?:]["”)]?(\^[\d,–-]+)?$/.test(prev.line.text))
-      if (now === 'references' && same && dy > 0 && !(/^\[?\d{1,3}[\].)]?\s/.test(t) || l.x0 < prev.line.x0 - 4)) joinTo(s.page); else if (flow) joinTo(s.page); else put('\n', s.page)
+      if (now === 'references' && s.page - prev.page < 2) { starts(s, prev.line, t) ? put('\n', s.page) : joinTo(s.page) } else if (flow) joinTo(s.page); else put('\n', s.page)
     }
     const isTitle = s.page === cover + 1 && titleLines.some(k => k === l || (Math.abs(k.y - l.y) < 1 && Math.abs(k.fs - l.fs) < .6)); if (isTitle && !title[1]) title = [text.length, text.length]
     l.segs.forEach((seg, i) => { if (i) put(' ', s.page); seg.a = text.length; seg.chars.forEach((c, j) => { if (i || j >= start) put(c.c, s.page, c) }) })
