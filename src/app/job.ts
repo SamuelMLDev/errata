@@ -36,13 +36,13 @@ async function start(file: File, data: ArrayBuffer, id: string, skip: boolean) {
   if (!skip) { const t = pages.slice(0, 8).flatMap(p => p.items.map(i => i.s)).join(' ').toLowerCase(), w = t.match(/\p{L}+/gu) ?? [], common = w.filter(k => /^(the|of|and|in|to|a|was|were|with|for|that|is|we|on|this|are|by|as)$/.test(k)).length, all = pages.flatMap(p => p.items.map(i => i.s)).join(' '), signs = [/abstract|summary/i, /\bmethods?\b|methodology/i, /\bresults\b|findings/i, /references|bibliography/i, /discussion|conclusion/i].filter(r => r.test(all)).length
     waiting = { file, data, skip: true }; if (w.length > 150 && common / w.length < .16) return fail('language'); if (signs < 3) return fail('notPaper') }
   waiting = null; worker = new Worker(new URL('../worker/check.worker.ts', import.meta.url), { type: 'module' }); const date = Date.now(), blob = new Blob([data], { type: 'application/pdf' })
-  const keep = (r: Report) => { const row = { id, title: r.title, date, serious: serious(r.findings).length, sample: id === SAMPLE_ID, report: r, file: blob }; void saveRow(row); return { papers: [{ id, title: row.title, date, serious: row.serious, sample: row.sample }, ...state.papers.filter(p => p.id !== id)] } }
+  const keep = (r: Report, log: unknown) => { const row = { id, title: r.title, date, serious: serious(r.findings).length, sample: id === SAMPLE_ID, report: r, file: blob, log }; void saveRow(row); return { papers: [{ id, title: row.title, date, serious: row.serious, sample: row.sample }, ...state.papers.filter(p => p.id !== id)] } }
   const first = (r: Report) => serious(r.findings)[0]?.id ?? r.findings[0]?.id ?? null
   worker.onmessage = (e: MessageEvent<Note>) => { if (!on()) return; const n = e.data
     if (n.t === 'failed') return fail('trouble')
     if (n.t === 'step') { const x = n.x; up(x.step === 'numbers' ? { numbers: x.n } : x.step === 'math' ? { calculations: x.n, spots: x.at } : x.step === 'claims' ? { claims: x.n } : x.step === 'refs' ? { refs: x.n } : { again: true }) }
     if (n.t === 'early' && n.r.findings.length) go('results', { report: n.r, doc, selected: first(n.r) })
-    if (n.t === 'done') { worker?.terminate(); worker = null; const extra = keep(n.r)
+    if (n.t === 'done') { worker?.terminate(); worker = null; const extra = keep(n.r, n.log)
       if (state.screen === 'results' && state.report?.paperId === id) set({ report: n.r, job: null, ...extra, selected: n.r.findings.some(f => f.id === state.selected) ? state.selected : first(n.r) }); else if (state.screen === 'checking') go('results', { report: n.r, doc, job: null, ...extra, selected: first(n.r) }); else set({ job: null, ...extra, ...(state.report?.paperId === id ? { report: n.r } : {}) }) } }
   worker.onerror = () => { if (on()) fail('trouble') }
   worker.postMessage({ pages, file: { id, name: file.name, date }, ai: s.ai, lookups: s.lookups, ...(id === SAMPLE_ID ? { stored, madeUp: true } : {}) })
