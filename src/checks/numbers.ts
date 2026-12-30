@@ -7,6 +7,12 @@ const P_VAL = '[pP](?:\\s?-?\\s?[Vv]alues?)?\\s*(=|<|>|≤|≥)\\s*(1\\.0+|0?\\.
 const correctionsUsed = (c: Ctx) => c.has(/bonferroni|holm|false discovery|benjamini|tukey|scheff|greenhouse|huynh|sidak|šid|adjusted p|corrected p|multiple comparisons? (was|were|correction)|permutation|bootstrap|family-?wise|\bFWE|\bFDR/i)
 const oneSided = (c: Ctx) => c.has(/one[- ]?(tail|side)|1[- ]?(tail|side)|single[- ](tail|side)|directional (test|hypothes)/i)
 
+/** In a table that wasn't laid out clearly, a count can sit beside a percentage from the next column. Words in a sentence sit close together. */
+const together = (c: Ctx, a: Span, b: Span) => {
+  const P = c.P, from = Math.min(a.a, b.a), to = Math.max(a.b, b.b); let last = -1
+  for (let i = from; i < to; i++) { if (/\s/.test(P.text[i]!)) continue; if (last >= 0) { if (Math.abs(P.y[i]! - P.y[last]!) < 1.5 ? P.x0[i]! - P.x1[last]! > P.fs[last]! * .75 : P.x0[i]! > P.x0[last]! - 40) return false } last = i }
+  return true
+}
 /** 1b. Works out each p-value again from its test. */
 export function pValues(c: Ctx): Result {
   const found: Raw[] = []; let looked = 0; const S = '\\s*', gap = '(?:(?!\\b[tFzr]\\s?\\(|\\bp\\b|χ|;\\s?[tFz])[^]){0,90}?'
@@ -73,6 +79,7 @@ export function percentages(c: Ctx): Result {
   const forms = [{ r: new RegExp(`${INT}\\s?(/|of|out of)\\s?(?:the |a total of |all )?${INT}([^.;()%\\d]{0,45})[(\\[]\\s?(\\d+(?:\\.\\d+)?)\\s?%\\s?(?=[)\\],;:])`), x: 1, n: 3, p: 5 }, { r: new RegExp(`(\\d+(?:\\.\\d+)?)\\s?%\\s?[(\\[]\\s?(?:n\\s?=\\s?)?${INT}\\s?(/|of|out of)\\s?(?:the )?${INT}\\s?[)\\],;]`), x: 2, n: 4, p: 1 }]
   for (const { r, x, n, p } of forms) for (const h of match(c, r)) {
     const X = int(h.m[x]!), N = int(h.m[n]!), pct = num(h.m[p]!); if (!N || X > N || N < 4 || pct.v > 100 || (X > 1899 && N < 2100 && N - X < 40) || (N <= 100 && /scale|score|point|visual/i.test(h.m[0])) || /[<>≥≤]\s?$/.test(c.T.slice(h.a - 2, h.a)) || /\b(almost|about|nearly|around|approximately|roughly|over|more than|less than|up to|at least|circa|some|~)\s?$/i.test(c.T.slice(Math.max(0, h.at(p).a - 16), h.at(p).a)) || /[-–.\d]$/.test(c.T.slice(h.a - 1, h.a))) continue
+    if (!together(c, n < p ? h.at(n) : h.at(p), n < p ? h.at(p) : h.at(x))) continue
     if (/(±|\+\/[-−–])\s?\d*\.?\d*$/.test(c.T.slice(Math.max(0, h.at(p).a - 12), h.at(p).a)) || /^\s?%?\s?(±|\+\/[-−–])/.test(c.T.slice(h.at(p).b, h.at(p).b + 6))) continue // an average across people, not a count
     looked++; const real = (100 * X) / N, u = 10 ** -pct.dp; if (/\d\s?\/\s?\d+\s*[;,]?\s*$/.test(c.T.slice(Math.max(0, h.a - 14), h.a)) || (p === 5 && /^\s?%?\s?[)\]]\s?[(\[]\s?\d+(\.\d+)?\s?%/.test(c.T.slice(h.at(p).b, h.at(p).b + 18)))) continue // counts in one row and percentages in the next
     if (Math.abs((100 * X) / (X + N) - pct.v) <= Math.max(.5, u)) continue // "19/31 (38%)" can mean 19 of one kind and 31 of the other
@@ -161,6 +168,7 @@ export function intervals(c: Ctx): Interval[] {
     const before = c.T.slice(Math.max(h.s.a, h.a - 90), h.a).replace(/\n\s?[\w(),×*\s]{1,40}\n/g, ' ').replace(/\s+/g, ' '), ratio = [...before.matchAll(new RegExp(RATIO, 'g'))].at(-1)?.[1] ?? null
     if (est.v > hi.v && -est.v >= lo.v && /[-−–]\s?$/.test(before)) { const v = est.v; est.v = -v; [est.lo, est.hi] = [-est.hi, -est.lo] } // a minus sign with a space after it
     if (/number needed|NNT|NNH/i.test(h.s.text.slice(Math.max(0, h.a - h.s.a - 200), h.a - h.s.a)) || /\d\s*$/.test(before) || /(±|\+\/-|\bs\.?d\.?|\bs\.?e\.?(m\.?)?|deviation|error)\s*[=:(]?\s*$/i.test(before) || (/^\d{4}$/.test(h.m[1]!) && est.v > 1899 && est.v < 2100)) continue
+    if (/[<>≤≥]\s?$/.test(before) || /error\s*[=:]?\s*$/i.test(before)) continue // a limit, not a result
     if (/[=<>]\s?$/.test(before) && /\bps?\s?[=<>]\s?$/i.test(before)) continue
     if (/\bps?\s?[=<>]\s?[\d.]+,?\s(and|or)\s$/i.test(before) || /(median|SEM|SD)\s?[=:]\s?$/i.test(before)) continue
     // After a test value, or when a test comes just before, the interval usually belongs to the difference and not to this number.
