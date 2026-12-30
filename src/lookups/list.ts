@@ -8,8 +8,11 @@ function print(ws: string[]): number {
 }
 const at = (d: Uint8Array, i: number) => (d[i * 5]! * 16777216 + d[i * 5 + 1]! * 65536 + d[i * 5 + 2]! * 256 + d[i * 5 + 3]!) * 256 + d[i * 5 + 4]!
 const has = (d: Uint8Array, x: number) => { let lo = 0, hi = d.length / 5 - 1; while (lo <= hi) { const m = (lo + hi) >> 1, v = at(d, m); if (v === x) return true; if (v < x) lo = m + 1; else hi = m - 1 } return false }
-/** Is the title of a listed paper in this reference? A long title is known by its first eight words. A short one has to fill a whole sentence, because short phrases are common. */
-export function listed(d: Uint8Array, text: string): boolean {
-  const w = words(text); for (let i = 0; i + 8 <= w.length; i++) if (has(d, print(w.slice(i, i + 8)))) return true
-  return text.split(/[.?!]["”’]?\s+|["“”]|[.?!]$/).some(k => { const x = words(k); return x.length > 4 && x.length < 8 && has(d, print(x)) })
+/** Is the title of a listed paper in this reference? Gives its fingerprint, or 0. A long title is known by its first eight words. A short one has to fill a whole sentence, because short phrases are common. */
+export function listed(d: Uint8Array, text: string): number {
+  const w = words(text); for (let i = 0; i + 8 <= w.length; i++) { const x = print(w.slice(i, i + 8)); if (has(d, x)) return x }
+  for (const k of text.split(/[.?!]["”’]?\s+|["“”]|[.?!]$/)) { const x = words(k); if (x.length > 4 && x.length < 8) { const y = print(x); if (has(d, y)) return y } }
+  return 0
 }
+/** Which small file holds the identifiers for a fingerprint. */
+export const shard = (x: number) => x % 256

@@ -11,18 +11,20 @@ export function readRefs(P: Paper): Ref[] {
   // Long entries with several numbered references run together are split again.
   const spans: [number, number][] = P.refs.flatMap(([a, b]) => { const t = P.text.slice(a, b); if (t.length < 420) return [[a, b] as [number, number]]; const cuts = [...t.matchAll(/(?:^|\s)(\[?\d{1,3}[\].)]\s?)(?=[A-Z][\w'’´`-]+,?\s[A-Z])/g)].map(m => a + m.index + (/^\s/.test(m[0]) ? 1 : 0)); return cuts.length > 1 ? cuts.map((x, i) => [x, cuts[i + 1] ?? b] as [number, number]) : [[a, b] as [number, number]] })
   return spans.map(([a, b], id) => { const text = P.text.slice(a, b).replace(/\^/g, '').replace(/\s+/g, ' ').trim(), d = text.replace(/(doi\.org\/|doi:\s?)(10\.)/i, '$1$2').match(/10\.\d{4,9}\/[^\s"<>]+(?:\s(?=[\w.-]*\d)[\w.-]{2,30}$)?/), num = Number(text.match(/^\[?(\d{1,3})[\].)\s]/)?.[1]) || null, body = text.replace(/^\[?\d{1,3}[\].)]?\s*/, '')
-    return { id, span: { a, b }, text: body, doi: d ? d[0].replace(/\s/g, '').replace(/[.,;)\]]+$/, '').slice(0, 170) : undefined, author: body.match(/^[\p{Lu}][\p{L}'’´-]+(?:\s[\p{Lu}][\p{L}'’-]+)?/u)?.[0] ?? '', year: Number(body.match(/\b(19[5-9]\d|20[0-3]\d)\b/)?.[1]) || null, num } }).filter(r => r.text.length > 20)
+    return { id, span: { a, b }, text: body, doi: d ? d[0].replace(/\s/g, '').replace(/[.,;)\]]+$/, '').slice(0, 170) : undefined, author: body.match(/^[\p{Lu}][\p{L}'’´-]+(?:\s[\p{Lu}][\p{L}'’-]+)?/u)?.[0] ?? '', year: Number((body.match(/\((19[5-9]\d|20[0-3]\d)[a-z]?\)/) ?? body.match(/\b(19[5-9]\d|20[0-3]\d)(?=\s?[;:,]\s?\d|\s?[;:]|\.\s*$)/) ?? body.match(/\b(19[5-9]\d|20[0-3]\d)\b/))?.[1]) || null, num } }).filter(r => r.text.length > 20)
 }
 const words = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2)
 /** Accepts a title match only when nearly every word, the first author and the year agree. */
 export function sameWork(r: Ref, w: Work): boolean {
-  const T = words(w.title); if (T.length < 4) return false; const t = new Set(words(r.text)), hit = T.filter(x => t.has(x)).length / T.length; return hit >= .92 && (!w.author || words(r.text).slice(0, 8).join(' ').includes(words(w.author)[0] ?? '~')) && (!w.year || !r.year || Math.abs(w.year - r.year) <= 1)
+  const T = words(w.title.replace(/^\W*(retracted|withdrawn|retraction)( article)?\W+/i, '')); if (T.length < 4) return false; const t = new Set(words(r.text)), hit = T.filter(x => t.has(x)).length / T.length; return hit >= .92 && (!w.author || words(r.text).slice(0, 8).join(' ').includes(words(w.author)[0] ?? '~')) && (!w.year || !r.year || Math.abs(w.year - r.year) <= 1)
 }
+/** A withdrawn preprint says nothing about the published version with the same title. */
+const PREPRINT = /^10\.(1101|21203|2139|20944|48550|31234)\//
 const RETRACT = /retract|withdraw|removal/i, CONCERN = /expression.of.concern/i
 /** Finds withdrawn work, and works out how the paper uses it. */
 export function retracted(c: Ctx, refs: Ref[], got: RefOut): { found: Raw[]; matched: number; unmatched: number } {
   const found: Raw[] = []; let matched = 0
-  for (const g of got.found) { const r = refs.find(x => x.id === g.id); if (!r) continue; const same = g.works.filter(k => (r.doi ? k.doi === r.doi!.toLowerCase() : false) || (!r.doi && sameWork(r, k))); if (!same.length) continue; matched++
+  for (const g of got.found) { const r = refs.find(x => x.id === g.id); if (!r) continue; const same = g.works.filter(k => (r.doi ? k.doi === r.doi!.toLowerCase() : false) || (!r.doi && sameWork(r, k) && !(PREPRINT.test(k.doi) && !/preprint|rxiv|ssrn|research square/i.test(r.text)))); if (!same.length) continue; matched++
     const ups = same.flatMap(k => k.updates), bad = ups.find(u => RETRACT.test(u.type + u.label)) ?? ups.find(u => CONCERN.test(u.type + u.label)); if (!bad || /retract|withdrawn/i.test(r.text)) continue
     const uses = r.num === null ? c.body.filter(s => r.author && r.year && s.text.includes(r.author.split(' ')[0]!) && s.text.includes(String(r.year))) : c.body.filter(s => cites(s.text, r.num!)); if (uses.some(u => /retract|withdrawn/i.test(u.text))) continue
     const main = uses.find(u => c.key(u.a)) ?? uses.find(u => /based on|following|according to|as shown by|consistent with|replicat|we used|extend/i.test(u.text)), concern = !RETRACT.test(bad.type + bad.label), name = `${r.author.split(' ')[0] || 'A reference'}${r.year ? `, ${r.year}` : ''}`

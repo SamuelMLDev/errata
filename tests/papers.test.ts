@@ -56,6 +56,6 @@ test('when the free allowance is used up, the number checks still stand', async 
 })
 test('the list of retracted papers', async () => {
   const d = new Uint8Array(readFileSync('public/retracted.bin')), { listed } = await import('../src/lookups/list')
-  expect(listed(d, 'Gautret P, Lagier JC, et al. Hydroxychloroquine and azithromycin as a treatment of COVID-19: results of an open-label non-randomized clinical trial. Int J Antimicrob Agents. 2020')).toBe(true)
-  expect(listed(d, 'Student. The probable error of a mean. Biometrika. 1908;6:1-25')).toBe(false); expect(listed(d, 'Watson JD, Crick FH. Molecular structure of nucleic acids: a structure for deoxyribose nucleic acid. Nature. 1953')).toBe(false)
+  expect(listed(d, 'Gautret P, Lagier JC, et al. Hydroxychloroquine and azithromycin as a treatment of COVID-19: results of an open-label non-randomized clinical trial. Int J Antimicrob Agents. 2020')).toBeGreaterThan(0)
+  expect(listed(d, 'Student. The probable error of a mean. Biometrika. 1908;6:1-25')).toBe(0); expect(listed(d, 'Watson JD, Crick FH. Molecular structure of nucleic acids: a structure for deoxyribose nucleic acid. Nature. 1953')).toBe(0)
 })
