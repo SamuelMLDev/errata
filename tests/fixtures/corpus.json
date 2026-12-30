@@ -1,0 +1,3362 @@
+{
+"dev": [
+{
+"id": "PMC7096110",
+"journal": "Journal of Advanced Veterinary and Animal Research",
+"title": "Seroprevalence of some viral and bacterial zoonoses in domestic ruminants in Medina"
+},
+{
+"id": "PMC7445120",
+"journal": "Diabetes Research and Clinical Practice",
+"title": "The association of diabetes and the prognosis of COVID-19 patients: A retrospective study"
+},
+{
+"id": "PMC7304630",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Chikungunya outbreak (2015) in the Colombian Caribbean: Latent classes and gender differences in virus infecti"
+},
+{
+"id": "PMC7049240",
+"journal": "Annals of Gastroenterology",
+"title": "Direct-acting antiviral treatment for chronic hepatitis C in people who use drugs in a real-world setting"
+},
+{
+"id": "PMC7105050",
+"journal": "Open Forum Infectious Diseases",
+"title": "Determinants of Fatal Outcome in Patients Admitted to Intensive Care Units With Influenza, European Union 2009"
+},
+{
+"id": "PMC7064180",
+"journal": "PLoS ONE",
+"title": "Directly observed therapy for HCV with glecaprevir/pibrentasvir alongside opioid substitution in people who in"
+},
+{
+"id": "PMC6476501",
+"journal": "PLoS ONE",
+"title": "Unreliable usage of a single influenza virus IgM antibody assay in influenza-like illness: A retrospective stu"
+},
+{
+"id": "PMC7059311",
+"journal": "BMC Infectious Diseases",
+"title": "Efficacy and tolerability of DAAs in HCV-monoinfected and HCV/HIV-coinfected patients with psychiatric disorde"
+},
+{
+"id": "PMC7012031",
+"journal": "Annals of Saudi Medicine",
+"title": "Hospital-based surveillance of influenza A(H1N1)pdm09 virus in Saudi Arabia, 2010-2016"
+},
+{
+"id": "PMC7458341",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Epidemiology of dengue fever in Guatemala"
+},
+{
+"id": "PMC7238951",
+"journal": "Morbidity and Mortality Weekly Report",
+"title": "High Prevalence of Hepatitis C Infection Among Adult Patients at Four Urban Emergency Departments &#x02014; Bi"
+},
+{
+"id": "PMC7493771",
+"journal": "AIDS (London, England)",
+"title": "Clinical characteristics, risk factors, and incidence of symptomatic coronavirus disease 2019 in a large cohor"
+},
+{
+"id": "PMC3898391",
+"journal": "BMC Public Health",
+"title": "Influenza vaccines and influenza antiviral drugs in Africa: are they available and do guidelines for their use"
+},
+{
+"id": "PMC7263602",
+"journal": "PLoS ONE",
+"title": "Epidemiological analysis of an outbreak of an adenovirus type 7 infection in a boot camp in China"
+},
+{
+"id": "PMC7071112",
+"journal": "Open Forum Infectious Diseases",
+"title": "Point-of-Care Testing to Guide Treatment and Estimate Risk Factors for Sexually Transmitted Infections in Adol"
+},
+{
+"id": "PMC7497732",
+"journal": "International Journal of Infectious Diseases",
+"title": "The importance of patients&#x02019; case-mix for the correct interpretation of the hospital fatality rate in C"
+},
+{
+"id": "PMC7368942",
+"journal": "Journal of Tropical Medicine",
+"title": "Reduced Duration of Postchikungunya Musculoskeletal Pain in Rheumatological Patients Treated with Biologicals"
+},
+{
+"id": "PMC6768452",
+"journal": "PLoS ONE",
+"title": "Drivers of HIV-1 transmission: The Portuguese case"
+},
+{
+"id": "PMC7194662",
+"journal": "Asian Journal of Psychiatry",
+"title": "Epidemic of COVID-19 in China and associated Psychological Problems"
+},
+{
+"id": "PMC7043782",
+"journal": "PLoS ONE",
+"title": "Seasonality of ventricular fibrillation at first myocardial infarction and association with viral exposure"
+},
+{
+"id": "PMC7144013",
+"journal": "Microorganisms",
+"title": "Liver Transudate, a Potential Alternative to Detect Anti-Hepatitis E Virus Antibodies in Pigs and Wild Boars ("
+},
+{
+"id": "PMC7303813",
+"journal": "Frontiers in Pediatrics",
+"title": "Long-Term Outcomes of Pediatric Enterovirus Infection in Taiwan: A Population-Based Cohort Study"
+},
+{
+"id": "PMC7187823",
+"journal": "Clinical Epidemiology and Global Health",
+"title": "Epidemiology and phylogenetic analysis of respiratory viruses from 2012 to 2015 &#x02013; A sentinel surveilla"
+},
+{
+"id": "PMC6957133",
+"journal": "PLoS ONE",
+"title": "Seroepidemiological study of rubella in Vojvodina, Serbia: 24 years after the introduction of the MMR vaccine "
+},
+{
+"id": "PMC7345143",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Black&#x02013;White Risk Differentials in COVID-19 (SARS-COV2) Transmission, Mortality and Case Fatality in th"
+},
+{
+"id": "PMC6519843",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "High seroconversion rate to Rift Valley fever virus in cattle and goats in far northern KwaZulu-Natal, South A"
+},
+{
+"id": "PMC7019553",
+"journal": "Epidemiology and Infection",
+"title": "Application of a fast and cost-effective &#x02018;three-in-one&#x02019; MMR ELISA as a tool for surveying anti"
+},
+{
+"id": "PMC7293853",
+"journal": "PeerJ",
+"title": "A non-invasive method to assess environmental contamination with avian pathogens: beak and feather disease vir"
+},
+{
+"id": "PMC7001263",
+"journal": "BMC Public Health",
+"title": "High prevalence of human immunodeficiency virus, hepatitis B and C viral infections among people who inject dr"
+},
+{
+"id": "PMC7230963",
+"journal": "Journal of Clinical Medicine",
+"title": "Clinical Characteristics and Predictors of Mortality in Critically Ill Influenza Adult Patients"
+},
+{
+"id": "PMC7077973",
+"journal": "Sexually Transmitted Diseases",
+"title": "High Interest in Syphilis Pre-exposure and Post-exposure Prophylaxis Among Gay, Bisexual and Other Men Who Hav"
+},
+{
+"id": "PMC7141683",
+"journal": "PLoS ONE",
+"title": "Robust induction of interferon and interferon-stimulated gene expression by influenza B/Yamagata lineage virus"
+},
+{
+"id": "PMC7239104",
+"journal": "Open Forum Infectious Diseases",
+"title": "Differentiating Between 2019 Novel Coronavirus Pneumonia and Influenza Using a Nonspecific Laboratory Marker&#"
+},
+{
+"id": "PMC7187824",
+"journal": "The Science of the Total Environment",
+"title": "Effects of temperature and humidity on the daily new cases and new deaths of COVID-19 in 166 countries"
+},
+{
+"id": "PMC6133644",
+"journal": "Medicine",
+"title": "Analysis of seasonal tendencies in pediatric Henoch&#x02013;Sch&#x000f6;nlein purpura and comparison with outb"
+},
+{
+"id": "PMC6483754",
+"journal": "Open Forum Infectious Diseases",
+"title": "National and International Dimensions of Human Immunodeficiency Virus-1 Sequence Clusters in a Northern Califo"
+},
+{
+"id": "PMC6872174",
+"journal": "PLoS Pathogens",
+"title": "Host nutritional status affects alphavirus virulence, transmission, and evolution"
+},
+{
+"id": "PMC7438974",
+"journal": "Journal of Hepatology",
+"title": "The global prevalence of hepatitis D virus infection: Systematic review and meta-analysis"
+},
+{
+"id": "PMC7363105",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Knowledge, attitudes and bite prevention practices and estimation of productivity of vector breeding sites usi"
+},
+{
+"id": "PMC7128925",
+"journal": "Clinical Microbiology and Infection",
+"title": "Impact of multiplex respiratory virus testing on antimicrobial consumption in adults in acute care: a randomiz"
+},
+{
+"id": "PMC6877935",
+"journal": "BioMed Research International",
+"title": "Epidemiological and Clinical Features of Dengue Infection in Adults in the 2017 Outbreak in Vietnam"
+},
+{
+"id": "PMC6925545",
+"journal": "Infection and Drug Resistance",
+"title": "Epidemiology, Outcome and Risk Factors Analysis of Viral Infections in Children and Adolescents Undergoing Hem"
+},
+{
+"id": "PMC6646355",
+"journal": "Scientific Reports",
+"title": "Modeling Zika Virus Transmission Dynamics: Parameter Estimates, Disease Characteristics, and Prevention"
+},
+{
+"id": "PMC7065065",
+"journal": "International Journal of Gynaecology and Obstetrics",
+"title": "Neurological complications associated with emerging viruses in Brazil"
+},
+{
+"id": "PMC6853075",
+"journal": "Brazilian Journal of Medical and Biological Research",
+"title": "Identification of Zika virus in immature phases of Aedes aegypti and Aedes albopictus: a surveillance strategy"
+},
+{
+"id": "PMC7080275",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Long-term persistence of monotypic dengue transmission in small size isolated populations, French Polynesia, 1"
+},
+{
+"id": "PMC7005185",
+"journal": "Scientific Reports",
+"title": "Mitochondrial toxicity and body shape changes during nucleos(t)ide analogues administration in patients with c"
+},
+{
+"id": "PMC6534195",
+"journal": "The Journal of Infectious Diseases",
+"title": "Evidence for Cross-Protection Against Subsequent Febrile Respiratory Illness Episodes From Prior Infections by"
+},
+{
+"id": "PMC7268706",
+"journal": "BMC Public Health",
+"title": "Prevalence and associated factors of Treponema pallidum infection in a rural area of southwestern China"
+},
+{
+"id": "PMC6609026",
+"journal": "PLoS ONE",
+"title": "Reliability of plasma HIV viral load testing beyond 24 hours: Insights gained from a study in a routine diagno"
+},
+{
+"id": "PMC7202626",
+"journal": "PLoS ONE",
+"title": "Very high sensitivity of a rapid influenza diagnostic test in adults and elderly individuals within 48 hours o"
+},
+{
+"id": "PMC7181926",
+"journal": "Emerging Infectious Diseases",
+"title": "Zika Virus Circulation in Mali"
+},
+{
+"id": "PMC7109336",
+"journal": "Hepatology Communications",
+"title": "Hepatitis C Virus Infection in Populations With Liver&#x02010;Related Diseases in the Middle East and North Af"
+},
+{
+"id": "PMC6595446",
+"journal": "Journal of Clinical Microbiology",
+"title": "Development of an Enzyme-Linked Immunosorbent Assay for Rapid Detection of Dengue Virus (DENV) NS1 and Differe"
+},
+{
+"id": "PMC7033156",
+"journal": "Scientific Reports",
+"title": "An electronic alert system increases screening for hepatitis B and C and improves management of patients with "
+},
+{
+"id": "PMC7286386",
+"journal": "Clinical Infectious Diseases: An Official Publication of the Infectious Diseases Society of America",
+"title": "Case Fatality Ratio Estimates for the 2013&#x02013;2016 West African Ebola Epidemic: Application of Boosted Re"
+},
+{
+"id": "PMC7153886",
+"journal": "PLoS ONE",
+"title": "Estimated hospitalisations attributable to seasonal and pandemic influenza in Australia: 2001- 2013"
+},
+{
+"id": "PMC7168596",
+"journal": "Pathogens",
+"title": "Human Metapneumovirus: Etiological Agent of Severe Acute Respiratory Infections in Hospitalized and Deceased P"
+},
+{
+"id": "PMC7055907",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "High risk for human exposure to Rift Valley fever virus in communities living along livestock movement routes:"
+},
+{
+"id": "PMC6264817",
+"journal": "PLoS ONE",
+"title": "A scoping review of published literature on chikungunya virus"
+},
+{
+"id": "PMC6986827",
+"journal": "Emerging Infectious Diseases",
+"title": "Illness Severity in Hospitalized Influenza Patients by Virus Type and Subtype, Spain, 2010&#x02013;2017"
+},
+{
+"id": "PMC7269037",
+"journal": "Global Health Action",
+"title": "Eco-epidemiological assessment of the COVID-19 epidemic in China, January&#x02013;February 2020"
+},
+{
+"id": "PMC6689137",
+"journal": "Clinical Ophthalmology (Auckland, N.Z.)",
+"title": "Intraocular pressure in patients with human immunodeficiency virus, correlation with TCD4, viral load and demo"
+},
+{
+"id": "PMC7105047",
+"journal": "Journal of Microbiology, Immunology, and Infection",
+"title": "Viral etiologies of acute respiratory tract infections among hospitalized children &#x02013; A comparison betw"
+},
+{
+"id": "PMC7098447",
+"journal": "Critical Care Medicine",
+"title": "Association Between Cardiac Injury and Mortality in Hospitalized Patients Infected With Avian Influenza A (H7N"
+},
+{
+"id": "PMC6805747",
+"journal": "Epidemiology and Infection",
+"title": "The distinct epidemic characteristics of HCV co-infection among HIV-1-infected population caused by drug injec"
+},
+{
+"id": "PMC6572267",
+"journal": "Insects",
+"title": "Detection of Yellow Fever Virus in Sylvatic Mosquitoes during Disease Outbreaks of 2017&#x02013;2018 in Minas "
+},
+{
+"id": "PMC7360277",
+"journal": "Medicine",
+"title": "Increased repeat syphilis among HIV-infected patients"
+},
+{
+"id": "PMC6894787",
+"journal": "PLoS ONE",
+"title": "Clinical and epidemiological characteristics of imported dengue fever among inbound passengers: Infrared therm"
+},
+{
+"id": "PMC7046297",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "A realistic two-strain model for MERS-CoV infection uncovers the high risk for epidemic propagation"
+},
+{
+"id": "PMC7106608",
+"journal": "BMC Public Health",
+"title": "HIV care continuum characteristics among people with opioid use disorder and HIV in Vietnam: baseline results "
+},
+{
+"id": "PMC7143838",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Epidemiological Features and Risk Factors for Acquiring Hepatitis B, Hepatitis C, and Syphilis in HIV-Infected"
+},
+{
+"id": "PMC7213748",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "New estimates of the Zika virus epidemic attack rate in Northeastern Brazil from 2015 to 2016: A modelling ana"
+},
+{
+"id": "PMC7029158",
+"journal": "Infectious Disease Modelling",
+"title": "An updated estimation of the risk of transmission of the novel coronavirus (2019-nCov)"
+},
+{
+"id": "PMC6543068",
+"journal": "Epidemics",
+"title": "Model-based estimates of transmission of respiratory syncytial virus within households"
+},
+{
+"id": "PMC7185698",
+"journal": "PLoS ONE",
+"title": "Impact of prophylactic vaccination strategies on Ebola virus transmission: A modeling analysis"
+},
+{
+"id": "PMC7122809",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "ZIKA Virus&#x000a0;infection in pregnant women in French Guiana: More precarious-more at risk"
+},
+{
+"id": "PMC7510719",
+"journal": "Emerging Infectious Diseases",
+"title": "Drug Resistance Spread in 6 Metropolitan Regions, Germany, 2001&#x02013;20181"
+},
+{
+"id": "PMC7109339",
+"journal": "Hepatology Communications",
+"title": "Safety and Efficacy of Limited Laboratory Monitoring for Hepatitis C Treatment: A Blinded Clinical Trial in Rw"
+},
+{
+"id": "PMC6874249",
+"journal": "Emerging Infectious Diseases",
+"title": "Avian Influenza A Viruses among Occupationally Exposed Populations, China, 2014&#x02013;2016"
+},
+{
+"id": "PMC6928059",
+"journal": "Influenza and Other Respiratory Viruses",
+"title": "Influenza and tuberculosis co&#x02010;infection: A systematic review"
+},
+{
+"id": "PMC6299979",
+"journal": "Critical Care",
+"title": "Estimating severity of influenza epidemics from severe acute respiratory infections (SARI) in intensive care u"
+},
+{
+"id": "PMC7211399",
+"journal": "Virus Evolution",
+"title": "Tracking echovirus eleven outbreaks in Guangdong, China: a metatranscriptomic, phylogenetic, and epidemiologic"
+}
+],
+"held": [
+{
+"id": "PMC7210410",
+"journal": "Heliyon",
+"title": "Human parvovirus B19 frequency among blood donors after an epidemic outbreak: relevance of the epidemiological"
+},
+{
+"id": "PMC6816430",
+"journal": "Human Vaccines &#x00026; Immunotherapeutics",
+"title": "A review of epidemic preparedness for influenza through local vaccine production: national security for Thaila"
+},
+{
+"id": "PMC7286240",
+"journal": "Molecular and Cellular Probes",
+"title": "One-step multiplex TaqMan probe-based method for real-time PCR detection of four canine diarrhea viruses"
+},
+{
+"id": "PMC7102740",
+"journal": "Journal of Infection and Public Health",
+"title": "The epidemiology and severity of respiratory viral infections in a tropical country: Ecuador, 2009&#x02013;201"
+},
+{
+"id": "PMC7271460",
+"journal": "BMC Public Health",
+"title": "Prevalence and risk factors associated with HIV/hepatitis B and HIV/hepatitis C co-infections among people who"
+},
+{
+"id": "PMC7567380",
+"journal": "PLoS ONE",
+"title": "Impact of viral suppression among persons with HIV upon estimated HIV incidence between 2010 and 2015 in the U"
+},
+{
+"id": "PMC7262211",
+"journal": "The Medical Journal of Australia",
+"title": "Corticosteroid treatment of patients with coronavirus disease 2019 (COVID&#x02010;19)"
+},
+{
+"id": "PMC7199921",
+"journal": "Nature microbiology",
+"title": "Successive Bloodmeals Enhance Virus Dissemination within Mosquitoes and Increase Transmission Potential"
+},
+{
+"id": "PMC7177041",
+"journal": "Medical Science Monitor : International Medical Journal of Experimental and Clinical Research",
+"title": "Comparison of the Indicators of Psychological Stress in the Population of Hubei Province and Non-Endemic Provi"
+},
+{
+"id": "PMC7225641",
+"journal": "Tropical Medicine and Health",
+"title": "Multiple arboviral infections during a DENV-2 outbreak in Solomon Islands"
+},
+{
+"id": "PMC6589171",
+"journal": "Virology Journal",
+"title": "Two-year cross-sectional studies reveal that single, young MSMs in Shenzhen, China are at high risk for HIV in"
+},
+{
+"id": "PMC7297181",
+"journal": "International Journal of Medical Informatics",
+"title": "Extensions and adaptations of existing medical information system in order to reduce social contacts during CO"
+},
+{
+"id": "PMC6919591",
+"journal": "PLoS ONE",
+"title": "Syphilis among adult males with a history of male-to-male sexual contact living with diagnosed HIV in New York"
+},
+{
+"id": "PMC6961902",
+"journal": "PLoS ONE",
+"title": "Efficacy and safety of anti-viral therapy for Hepatitis B virus-associated glomerulonephritis: A&#x000a0;meta-"
+},
+{
+"id": "PMC7277812",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Evaluating Transmission Heterogeneity and Super-Spreading Event of COVID-19 in a Metropolis of China"
+},
+{
+"id": "PMC6518542",
+"journal": "Epidemiology and Infection",
+"title": "Association of meteorological factors with seasonal activity of influenza A subtypes and B lineages in subtrop"
+},
+{
+"id": "PMC7252152",
+"journal": "The Science of the Total Environment",
+"title": "Early forecasting of the potential risk zones of COVID-19 in China's megacities"
+},
+{
+"id": "PMC6754462",
+"journal": "Scientific Reports",
+"title": "Dengue virus infection in people residing in Africa: a systematic review and meta-analysis of prevalence studi"
+},
+{
+"id": "PMC6409972",
+"journal": "Viruses",
+"title": "Rift Valley Fever Virus Exposure amongst Farmers, Farm Workers, and Veterinary Professionals in Central South "
+},
+{
+"id": "PMC7211603",
+"journal": "International Journal of Infectious Diseases",
+"title": "COVID-19 outbreak reproduction number estimations and forecasting in Marche, Italy"
+},
+{
+"id": "PMC7329513",
+"journal": "BMC Infectious Diseases",
+"title": "A retrospective cohort investigation of seroprevalence of Marburg virus and ebolaviruses in two different ecol"
+},
+{
+"id": "PMC7270913",
+"journal": "European Heart Journal Supplements : Journal of the European Society of Cardiology",
+"title": "Causal relationship between influenza infection and risk of acute myocardial infarction: pathophysiological hy"
+},
+{
+"id": "PMC7207133",
+"journal": "The Journal of Infection",
+"title": "Rethinking pandemic preparation: Global Health Security Index (GHSI) is predictive of COVID-19 burden, but in "
+},
+{
+"id": "PMC7102633",
+"journal": "Psychiatry Research",
+"title": "The psychological impact of the COVID-19 epidemic on college students in China"
+},
+{
+"id": "PMC6400443",
+"journal": "PLoS ONE",
+"title": "Epidemiological and clinical characteristics of Dengue virus outbreaks in two regions of China, 2014 &#x02013;"
+},
+{
+"id": "PMC7224553",
+"journal": "PLoS ONE",
+"title": "The psychological distress and coping styles in the early stages of the 2019 coronavirus disease (COVID-19) ep"
+},
+{
+"id": "PMC7233653",
+"journal": "Acta Bio Medica : Atenei Parmensis",
+"title": "Virological Surveillance of Influenza in the eight epidemic seasons after the 2009 pandemic in Emilia-Romagna "
+},
+{
+"id": "PMC7047953",
+"journal": "Open Forum Infectious Diseases",
+"title": "A 40-Month Follow-Up of Ebola Virus Disease Survivors in Guinea (PostEbogui) Reveals Long-Term Detection of Eb"
+},
+{
+"id": "PMC7150763",
+"journal": "Viruses",
+"title": "Phylogenetic and Demographic Characterization of Directed HIV-1 Transmission Using Deep Sequences from High-Ri"
+},
+{
+"id": "PMC7055873",
+"journal": "PLoS ONE",
+"title": "Epidemic of influenza A(H1N1)pdm09 analyzed by full genome sequences and the first case of oseltamivir-resista"
+},
+{
+"id": "PMC7298083",
+"journal": "Infection Control and Hospital Epidemiology",
+"title": "Effect of ambient air pollutants and meteorological variables on COVID-19 incidence"
+},
+{
+"id": "PMC7507004",
+"journal": "Journal of the International AIDS Society",
+"title": "Early access to antiretroviral therapy versus standard of care among HIV&#x02010;positive participants in Eswa"
+},
+{
+"id": "PMC7263814",
+"journal": "Lancet (London, England)",
+"title": "Physical distancing, face masks, and eye protection to prevent person-to-person transmission of SARS-CoV-2 and"
+},
+{
+"id": "PMC6370234",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Does prior dengue virus exposure worsen clinical outcomes of Zika virus infection? A systematic review, pooled"
+},
+{
+"id": "PMC7168254",
+"journal": "Pathogens",
+"title": "Comprehensive Evaluation of Hepatitis E Serology and Molecular Testing in a Large Cohort"
+},
+{
+"id": "PMC5065164",
+"journal": "PLoS ONE",
+"title": "Treatment Selection Choices Should Not Be Based on Benefits or Costs Alone: A Head-to-Head Randomized Controll"
+},
+{
+"id": "PMC6724274",
+"journal": "Virology Journal",
+"title": "Viral respiratory tract infections in young children with cystic fibrosis: a prospective full-year seasonal st"
+},
+{
+"id": "PMC7141694",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Comparison of clinical presentation and out-comes of Chikungunya and Dengue virus infections in patients with "
+},
+{
+"id": "PMC6943315",
+"journal": "The Journal of Veterinary Medical Science",
+"title": "Molecular and serological survey of carnivore pathogens in free-roaming\ndomestic cats of rural communities in "
+},
+{
+"id": "PMC6379635",
+"journal": "Influenza and Other Respiratory Viruses",
+"title": "Influenza epidemics observed in primary care from 1984 to 2017 in France: A decrease in epidemic size over tim"
+},
+{
+"id": "PMC6441045",
+"journal": "Nature Communications",
+"title": "Inferring HIV-1 transmission networks and sources of epidemic spread in Africa with deep-sequence phylogenetic"
+},
+{
+"id": "PMC7255645",
+"journal": "Open Forum Infectious Diseases",
+"title": "The Central Role of Nondisclosed Men Who Have Sex With Men in Human Immunodeficiency Virus-1 Transmission Netw"
+},
+{
+"id": "PMC7217455",
+"journal": "PLoS ONE",
+"title": "Virus detections among patients with severe acute respiratory illness, Northern Vietnam"
+},
+{
+"id": "PMC6800565",
+"journal": "Clinical Optometry",
+"title": "Epidemiology and molecular diagnosis of acute conjunctivitis in patients attending Hamadan, west Iran ophthalm"
+},
+{
+"id": "PMC6743175",
+"journal": "Respiratory Research",
+"title": "Molecular detection of respiratory pathogens and typing of human rhinovirus of adults hospitalized for exacerb"
+},
+{
+"id": "PMC7100975",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Prevalence of chronic chikungunya and associated risks factors in the French West Indies (La Martinique):&#x00"
+},
+{
+"id": "PMC7003685",
+"journal": "PeerJ",
+"title": "Epidemiological scenario of dengue in the state of Manipur during the last 3 years"
+},
+{
+"id": "PMC7201406",
+"journal": "Clinical Infectious Diseases: An Official Publication of the Infectious Diseases Society of America",
+"title": "Assessing the Incidence of Symptomatic Respiratory Syncytial Virus Illness Within a Prospective Birth Cohort i"
+},
+{
+"id": "PMC7517806",
+"journal": "BMC Public Health",
+"title": "Risky injection practices and HCV awareness in Chiang Mai Province, Thailand: a respondent-driven sampling stu"
+},
+{
+"id": "PMC7105126",
+"journal": "PLoS ONE",
+"title": "Gender-based vulnerability in women who inject drugs in a harm reduction setting"
+},
+{
+"id": "PMC7100926",
+"journal": "PLoS ONE",
+"title": "Characterization of HIV-1 genetic diversity and antiretroviral resistance in the state of Maranh&#x000e3;o, No"
+},
+{
+"id": "PMC6504036",
+"journal": "PLoS ONE",
+"title": "Diagnostic accuracy of a rapid RT-PCR assay for point-of-care detection of influenza A/B virus at emergency de"
+},
+{
+"id": "PMC7150836",
+"journal": "Viruses",
+"title": "Genetic Strain Diversity of Multi-Host RNA Viruses that Infect a Wide Range of Pollinators and Associates is S"
+},
+{
+"id": "PMC7306646",
+"journal": "Respiratory Research",
+"title": "Predictive factors of severe coronavirus disease 2019 in previously healthy young adults: a single-center, ret"
+},
+{
+"id": "PMC6631456",
+"journal": "BMC Infectious Diseases",
+"title": "An outbreak of epidemic keratoconjunctivitis caused by human adenovirus type 8 in primary school, southwest Ch"
+},
+{
+"id": "PMC7232486",
+"journal": "Viruses",
+"title": "High Rate of Non-Human Feeding by Aedes aegypti Reduces Zika Virus Transmission in South Texas"
+},
+{
+"id": "PMC3358196",
+"journal": "Emerging Infectious Diseases",
+"title": "Use of Antiviral Drugs to Reduce Household Transmission of Pandemic (H1N1) 2009, United Kingdom1"
+},
+{
+"id": "PMC5549007",
+"journal": "International Journal of Organ Transplantation Medicine",
+"title": "HCV-infected Renal Transplant Recipients: Our Experience before the Availability of New Antiviral Drugs"
+},
+{
+"id": "PMC7216417",
+"journal": "BMC Infectious Diseases",
+"title": "Prevalence of Zika virus neutralizing antibodies in healthy adults in Vietnam during and after the Zika virus "
+},
+{
+"id": "PMC6698327",
+"journal": "Environmental Health and Preventive Medicine",
+"title": "Seroprevalence of influenza A virus in pigs and low risk of acute respiratory illness among pig workers in Ken"
+},
+{
+"id": "PMC7111037",
+"journal": "Seizure",
+"title": "Seasonal distribution of febrile seizure and the relationship with respiratory and enteric viruses in Korean c"
+},
+{
+"id": "PMC7060137",
+"journal": "Molecular Plant Pathology",
+"title": "A single amino acid substitution in the movement protein enables the mechanical transmission of a geminivirus"
+},
+{
+"id": "PMC6884537",
+"journal": "Scientific Reports",
+"title": "Respiratory syncytial, parainfluenza and influenza virus infection in young children with acute lower respirat"
+},
+{
+"id": "PMC6331147",
+"journal": "PLoS ONE",
+"title": "Molecular characterization of viruses associated with encephalitis in S&#x000e3;o Paulo, Brazil"
+},
+{
+"id": "PMC3854647",
+"journal": "BMC Pharmacology &#x00026; Toxicology",
+"title": "Prescription of antiviral drugs during the 2009 influenza pandemic: an observational study using electronic me"
+},
+{
+"id": "PMC7324857",
+"journal": "Polish Journal of Microbiology",
+"title": "Performance Evaluation of Different Commercial Serological Kits for Diagnosis of Acute Hepatitis E Viral Infec"
+},
+{
+"id": "PMC6612077",
+"journal": "BMC Infectious Diseases",
+"title": "Prevalence of Zika virus in blood donations: a systematic review and meta-analysis"
+},
+{
+"id": "PMC7025587",
+"journal": "Frontiers in Molecular Biosciences",
+"title": "HCV Infection in Thalassemia Syndromes and Hemoglobinopathies: New Perspectives"
+},
+{
+"id": "PMC7360097",
+"journal": "The Pediatric Infectious Disease Journal",
+"title": "Baloxavir Marboxil Single-dose Treatment in Influenza-infected Children"
+},
+{
+"id": "PMC7304608",
+"journal": "PLoS ONE",
+"title": "Inverse association between dengue, chikungunya, and Zika virus infection and indicators of household air poll"
+},
+{
+"id": "PMC7067438",
+"journal": "PLoS ONE",
+"title": "A randomized controlled trial of a combination of antiviral and nonsteroidal anti-inflammatory treatment in a "
+},
+{
+"id": "PMC7068348",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Estimating the Threshold Effects of Climate on Dengue: A Case Study of Taiwan"
+},
+{
+"id": "PMC4539848",
+"journal": "Hepatitis Monthly",
+"title": "Efficacy of Hepatoprotective Agents With or Without Antiviral Drugs on Liver Function and Fibrosis in Patients"
+},
+{
+"id": "PMC6959858",
+"journal": "Medicine",
+"title": "Clinical significance of viral&#x02013;bacterial codetection among young children with respiratory tract infec"
+},
+{
+"id": "PMC7243378",
+"journal": "Open Forum Infectious Diseases",
+"title": "Adherence to Treatment Guideline Improves Patient Outcomes in a Prospective Cohort of Adults Hospitalized for "
+},
+{
+"id": "PMC7545798",
+"journal": "BMC Infectious Diseases",
+"title": "Implications of COVID-19 in high burden countries for HIV/TB: A systematic review of evidence"
+},
+{
+"id": "PMC7297909",
+"journal": "Frontiers in Microbiology",
+"title": "A Large-Scale Outbreak of Echovirus 30 in Gansu Province of China in 2015 and Its Phylodynamic Characterizatio"
+},
+{
+"id": "PMC6373929",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Potential for sylvatic and urban Aedes mosquitoes from Senegal to transmit the new emerging dengue serotypes 1"
+},
+{
+"id": "PMC7077839",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Seroprevalence of EV-A71 neutralizing antibodies following the 2011 epidemic in HCMC, Vietnam"
+},
+{
+"id": "PMC7314749",
+"journal": "Communications Biology",
+"title": "Vector competence of Aedes albopictus populations for chikungunya virus is shaped by their demographic history"
+},
+{
+"id": "PMC7031979",
+"journal": "Parasites &#x00026; Vectors",
+"title": "Yellow fever epizootics in non-human primates, Southeast and Northeast Brazil (2017 and 2018)"
+},
+{
+"id": "PMC7340289",
+"journal": "PLoS ONE",
+"title": "Molecular phylogeny and distribution of dengue virus serotypes circulating in Nepal in 2017"
+},
+{
+"id": "PMC7029599",
+"journal": "BMC Infectious Diseases",
+"title": "Burden and seasonality of medically attended influenza like illness (ILI) in Ethiopia, 2012 to 2017"
+}
+],
+"fresh": [
+{
+"id": "PMC7344800",
+"journal": "Tropical Medicine and Infectious Disease",
+"title": "Performance of an Automated Zika IgG Immunoassay in the Detection of Zika IgG Specific Antibodies&#x02014;A Va"
+},
+{
+"id": "PMC7048310",
+"journal": "PLoS Computational Biology",
+"title": "Early prediction of antigenic transitions for influenza A/H3N2"
+},
+{
+"id": "PMC7108140",
+"journal": "Clinical Infectious Diseases: An Official Publication of the Infectious Diseases Society of America",
+"title": "Detection of Influenza and Other Respiratory Viruses in Air Sampled From a University Campus: A Longitudinal S"
+},
+{
+"id": "PMC6670050",
+"journal": "American Journal of Epidemiology",
+"title": "Force of Infection and True Infection Rate of Dengue in Singapore: Implications for Dengue Control and Managem"
+},
+{
+"id": "PMC7380650",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Estimation of mosquito-borne and sexual transmission of Zika virus in Australia: Risks to blood transfusion sa"
+},
+{
+"id": "PMC7350260",
+"journal": "Vaccines",
+"title": "Immunogenicity and Efficacy of Zika Virus Envelope Domain III in DNA, Protein, and ChAdOx1 Adenoviral-Vectored"
+},
+{
+"id": "PMC7004370",
+"journal": "PLoS ONE",
+"title": "Prevalence and contribution of respiratory viruses in the community to rates of emergency department visits an"
+},
+{
+"id": "PMC7143470",
+"journal": "Animals : an Open Access Journal from MDPI",
+"title": "West Nile Virus and Related Flavivirus in European Wild Boar (Sus scrofa), Latium Region, Italy: A Retrospecti"
+},
+{
+"id": "PMC6963570",
+"journal": "Vaccines",
+"title": "Measles Virus Infection and Immunity in a Suboptimal Vaccination Coverage Setting"
+},
+{
+"id": "PMC7252670",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Vector competence of Aedes aegypti from New Caledonia for the four recent circulating dengue virus serotypes"
+},
+{
+"id": "PMC7230280",
+"journal": "Journal of Clinical Medicine",
+"title": "A Simulation on Potential Secondary Spread of Novel Coronavirus in an Exported Country Using a Stochastic Epid"
+},
+{
+"id": "PMC6794280",
+"journal": "Nature Communications",
+"title": "Impacts of environmental and socio-economic factors on emergence and epidemic potential of Ebola in Africa"
+},
+{
+"id": "PMC6926201",
+"journal": "International Journal of Pediatrics &#x00026; Adolescent Medicine",
+"title": "Estimation of serum neopterin level as an early marker for detecting severe dengue infection"
+},
+{
+"id": "PMC7044301",
+"journal": "Scientific Reports",
+"title": "Characterisation of HIV-1 Molecular Epidemiology in Nigeria: Origin, Diversity, Demography and Geographic Spre"
+},
+{
+"id": "PMC7351801",
+"journal": "Archives of Virology",
+"title": "Cell fusing agent virus (Flavivirus) infection in Aedes aegypti in Texas: seasonality, comparison by trap type"
+},
+{
+"id": "PMC6676611",
+"journal": "BMC Infectious Diseases",
+"title": "Comparative study of clinical and epidemiological characteristics of major pediatric adenovirus epidemics in s"
+},
+{
+"id": "PMC7404911",
+"journal": "BMC Infectious Diseases",
+"title": "Characteristics of tuberculosis patients in the integrated tuberculosis control model in Chongqing, China: a r"
+},
+{
+"id": "PMC6901221",
+"journal": "PLoS ONE",
+"title": "Prediction model for dengue fever based on interactive effects between multiple meteorological factors in Guan"
+},
+{
+"id": "PMC6818521",
+"journal": "British Journal of Sports Medicine",
+"title": "Common cold in Team Finland during 2018 Winter Olympic Games (PyeongChang): epidemiology, diagnosis including "
+},
+{
+"id": "PMC6948821",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Comparing vector and human surveillance strategies to detect arbovirus transmission: A simulation study for Zi"
+},
+{
+"id": "PMC6433041",
+"journal": "Emerging Infectious Diseases",
+"title": "Sand Fly&#x02013;Associated Phlebovirus with Evidence of Neutralizing Antibodies in Humans, Kenya"
+},
+{
+"id": "PMC7237041",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Eliminating yellow fever epidemics in Africa: Vaccine demand forecast and impact modelling"
+},
+{
+"id": "PMC6531141",
+"journal": "Medicine",
+"title": "Gradual replacement of all previously circulating respiratory syncytial virus A strain with the novel ON1 geno"
+},
+{
+"id": "PMC6375641",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Comparative fitness of West Nile virus isolated during California epidemics"
+},
+{
+"id": "PMC7319941",
+"journal": "Travel Medicine and Infectious Disease",
+"title": "Nosocomial outbreak of the Middle East Respiratory Syndrome coronavirus: A phylogenetic, epidemiological, clin"
+},
+{
+"id": "PMC7527651",
+"journal": "The European Respiratory Journal",
+"title": "Epidemic and pandemic viral infections: impact on tuberculosis and the lung"
+},
+{
+"id": "PMC6994851",
+"journal": "Heliyon",
+"title": "Overview of seasonal influenza and recommended vaccine during the 2016/2017 season in Nepal"
+},
+{
+"id": "PMC7263071",
+"journal": "The European Respiratory Journal",
+"title": "Estimates of the ongoing need for social distancing and control measures post-&#x0201c;lockdown&#x0201d; from "
+},
+{
+"id": "PMC7159271",
+"journal": "Lancet (London, England)",
+"title": "Nowcasting and forecasting the potential domestic and international spread of the 2019-nCoV outbreak originati"
+},
+{
+"id": "PMC7171471",
+"journal": "Infectious Disease Reports",
+"title": "Influenza species and subtypes circulation among hospitalized patients in Laleh hospital during two influenza "
+},
+{
+"id": "PMC6721381",
+"journal": "BMC Infectious Diseases",
+"title": "Long-term retrospective observation reveals stabilities and variations of hantavirus infection in Hebei, China"
+},
+{
+"id": "PMC6731212",
+"journal": "Scientific Reports",
+"title": "Epidemiological and clinical characteristics of children hospitalized due to influenza A and B in the south of"
+},
+{
+"id": "PMC7397412",
+"journal": "Canadian Respiratory Journal",
+"title": "Multiplex Tests for Respiratory Tract Infections: The Direct Utility of the FilmArray Respiratory Panel in Eme"
+},
+{
+"id": "PMC7156222",
+"journal": "Journal of Dental Sciences",
+"title": "The impact of the COVID-19 epidemic on the utilization of emergency dental services"
+},
+{
+"id": "PMC7174922",
+"journal": "Journal of Translational Medicine",
+"title": "Emerging SARS-CoV-2 mutation hot spots include a novel RNA-dependent-RNA polymerase variant"
+},
+{
+"id": "PMC7276732",
+"journal": "Influenza and Other Respiratory Viruses",
+"title": "Active surveillance documents rates of clinical care seeking due to respiratory illness"
+},
+{
+"id": "PMC7052542",
+"journal": "Clinical Infectious Diseases: An Official Publication of the Infectious Diseases Society of America",
+"title": "Viral Factors Associated With the High Mortality Related to Human Infections With Clade 2.1 Influenza A/H5N1 V"
+},
+{
+"id": "PMC7425942",
+"journal": "PLoS ONE",
+"title": "The differential impacts of non-locally acquired infections and treatment interventions on heterosexual HIV tr"
+},
+{
+"id": "PMC7501552",
+"journal": "BioMed Research International",
+"title": "Genetic Diversity of HIV-1 in Krasnoyarsk Krai: Area with High Levels of HIV-1 Recombination in Russia"
+},
+{
+"id": "PMC6742362",
+"journal": "PLoS ONE",
+"title": "The epidemiological signature of influenza B virus and its B/Victoria and B/Yamagata lineages in the 21st cent"
+},
+{
+"id": "PMC7089562",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Two monoclonal antibodies against glycoprotein Gn protect mice from Rift Valley Fever challenge by cooperative"
+},
+{
+"id": "PMC6572372",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Spatiotemporal Heterogeneity in the Distribution of Chikungunya and Zika Virus Case Incidences during their 20"
+},
+{
+"id": "PMC7176082",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Molecular epidemiology of dengue fever outbreaks in Bhutan, 2016-2017"
+},
+{
+"id": "PMC7334892",
+"journal": "Journal of Medical Entomology",
+"title": "Sugar Feeding Patterns for Aedes aegypti and Culex quinquefasciatus (Diptera: Culicidae) Mosquitoes in South T"
+},
+{
+"id": "PMC6788403",
+"journal": "Morbidity and Mortality Weekly Report",
+"title": "Update: Influenza Activity &#x02014; United States and Worldwide, May 19&#x02013;September 28, 2019, and Compo"
+},
+{
+"id": "PMC7294903",
+"journal": "Cureus",
+"title": "Pitfalls of Computed Tomography in the Coronavirus 2019 (COVID-19) Era: A New Perspective on Ground-Glass Opac"
+},
+{
+"id": "PMC7189213",
+"journal": "Epidemiology and Infection",
+"title": "Hepatitis A outbreak in HIV-infected patients in Southeastern France: questions and responses?"
+},
+{
+"id": "PMC6473713",
+"journal": "Tropical Medicine and Infectious Disease",
+"title": "The First Outbreak of Dengue Fever in Greater Darfur, Western Sudan"
+},
+{
+"id": "PMC7452913",
+"journal": "Gene Reports",
+"title": "In silico structure modelling of SARS-CoV-2 Nsp13 helicase and Nsp14 and repurposing of FDA approved antiviral"
+},
+{
+"id": "PMC7454523",
+"journal": "Pathogens and Disease",
+"title": "SARS, MERS and COVID-19: clinical manifestations and organ-system complications: a mini review"
+},
+{
+"id": "PMC7271833",
+"journal": "European Spine Journal",
+"title": "Learning from the past: did experience with previous epidemics help mitigate the impact of COVID-19 among spin"
+},
+{
+"id": "PMC6789833",
+"journal": "Vaccines",
+"title": "A GFP Reporter MR766-Based Flow Cytometry Neutralization Test for Rapid Detection of Zika Virus-Neutralizing A"
+},
+{
+"id": "PMC7106143",
+"journal": "Journal of the American Medical Directors Association",
+"title": "Combining Procalcitonin and Rapid Multiplex Respiratory Virus Testing for Antibiotic Stewardship in Older Adul"
+},
+{
+"id": "PMC7005743",
+"journal": "Nature Communications",
+"title": "Influenza A viruses are transmitted via the air from the nasal respiratory epithelium of ferrets"
+},
+{
+"id": "PMC6728053",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Entomological assessment of dengue virus transmission risk in three urban areas of Kenya"
+},
+{
+"id": "PMC7273853",
+"journal": "Frontiers in Public Health",
+"title": "An Online Observational Study of Patients With Olfactory and Gustory Alterations Secondary to SARS-CoV-2 Infec"
+},
+{
+"id": "PMC7058363",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Patterns of mosquito and arbovirus community composition and ecological indexes of arboviral risk in the north"
+},
+{
+"id": "PMC4353273",
+"journal": "The Canadian Journal of Infectious Diseases &#x00026; Medical Microbiology",
+"title": "Guidance for practitioners on the use of antiviral drugs to control influenza\noutbreaks in long-term care faci"
+},
+{
+"id": "PMC7184993",
+"journal": "Gastrointestinal Endoscopy",
+"title": "COVID-19 pandemic and personal protective equipment shortage: protective efficacy comparing masks and scientif"
+},
+{
+"id": "PMC5764404",
+"journal": "PLoS Pathogens",
+"title": "Continental synchronicity of human influenza virus epidemics despite climactic variation"
+},
+{
+"id": "PMC7220504",
+"journal": "Medicine",
+"title": "Effect of isolation practice on the transmission of middle east respiratory syndrome coronavirus among hemodia"
+},
+{
+"id": "PMC7273604",
+"journal": "The Journal of Veterinary Medical Science",
+"title": "Screening of persistently infected cattle with bovine viral diarrhea virus on dairy farms by using milk tanker"
+},
+{
+"id": "PMC7204704",
+"journal": "International Journal of Infectious Diseases",
+"title": "Comparison of mortality associated with respiratory viral infections between December 2019 and March 2020 with"
+},
+{
+"id": "PMC6749704",
+"journal": "BMC Medicine",
+"title": "The case for a universal hepatitis C vaccine to achieve hepatitis C elimination"
+},
+{
+"id": "PMC7272714",
+"journal": "Frontiers in Microbiology",
+"title": "Characterization of Influenza A and B Viruses Circulating in Southern China During the 2017&#x02013;2018 Seaso"
+},
+{
+"id": "PMC6989424",
+"journal": "Frontiers in Immunology",
+"title": "CD4 T Cell Determinants in West Nile Virus Disease and Asymptomatic Infection"
+},
+{
+"id": "PMC7252634",
+"journal": "PLoS Pathogens",
+"title": "Human monoclonal antibodies against Ross River virus target epitopes within the E2 protein and protect against"
+},
+{
+"id": "PMC7241834",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Incidence and epidemiological features of dengue in Sabah, Malaysia"
+},
+{
+"id": "PMC7308444",
+"journal": "Forensic Science, Medicine, and Pathology",
+"title": "Determining a sampling regime for PCR detection of respiratory tract viral infection at coronial post-mortem e"
+},
+{
+"id": "PMC5228644",
+"journal": "Medicine",
+"title": "Assessment of hepatocellular carcinoma risk based on peg-interferon plus ribavirin treatment experience in thi"
+},
+{
+"id": "PMC7147054",
+"journal": "Parasites &#x00026; Vectors",
+"title": "Vector competence of Virginia mosquitoes for Zika and Cache Valley viruses"
+},
+{
+"id": "PMC6889554",
+"journal": "BMC Infectious Diseases",
+"title": "Molecular and evolutionary characterization of norovirus GII.17 in the northern region of Brazil"
+},
+{
+"id": "PMC6832754",
+"journal": "Viruses",
+"title": "An Emerging Human Parechovirus Type 5 Causing Sepsis-Like Illness in Infants in Australia"
+},
+{
+"id": "PMC7291174",
+"journal": "Insects",
+"title": "Habitat and Seasonality Affect Mosquito Community Composition in the West Region of Cameroon"
+},
+{
+"id": "PMC4353274",
+"journal": "The Canadian Journal of Infectious Diseases &#x00026; Medical Microbiology",
+"title": "Guidance on the use of antiviral drugs for influenza in acute care facilities in Canada, 2014&#x02013;2015"
+},
+{
+"id": "PMC6780294",
+"journal": "Journal of Preventive Medicine and Public Health",
+"title": "Estimating Influenza-associated Mortality in Korea: The 2009-2016 Seasons"
+},
+{
+"id": "PMC6709294",
+"journal": "Medicine",
+"title": "Hepatitis B and C prevalence and risk factors among young men presenting to the Brazilian Army"
+},
+{
+"id": "PMC6943894",
+"journal": "Journal of Biomedical Science",
+"title": "Genetic variations on 31 and 450 residues of influenza A nucleoprotein affect viral replication and translatio"
+},
+{
+"id": "PMC6595505",
+"journal": "Journal of Medical Entomology",
+"title": "\nPlasmodium falciparum (Haemosporodia: Plasmodiidae) and O&#x02019;nyong-nyong Virus Development in a Transgen"
+},
+{
+"id": "PMC7182605",
+"journal": "Influenza and Other Respiratory Viruses",
+"title": "Characteristics of hospitalizations with an influenza diagnosis, France, 2012&#x02010;2013 to 2016&#x02010;201"
+},
+{
+"id": "PMC7083705",
+"journal": "Ecology and Evolution",
+"title": "Ecological drivers of African swine fever virus persistence in wild boar populations: Insight for control"
+},
+{
+"id": "PMC6797215",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "A peridomestic Aedes malayensis population in Singapore can transmit yellow fever virus"
+},
+{
+"id": "PMC7021315",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Impact of flavivirus vaccine-induced immunity on primary Zika virus antibody response in humans"
+},
+{
+"id": "PMC7472125",
+"journal": "Viruses",
+"title": "Phylogenetic Characterization of Arboviruses in Patients Suffering from Acute Fever in Rond&#x000f4;nia, Brazi"
+},
+{
+"id": "PMC7019145",
+"journal": "Epidemiology and Infection",
+"title": "Large-scale Lassa fever outbreaks in Nigeria: quantifying the association between disease reproduction number "
+},
+{
+"id": "PMC4865845",
+"journal": "Nature Communications",
+"title": "A human genome-wide loss-of-function screen identifies effective chikungunya antiviral drugs"
+},
+{
+"id": "PMC7172155",
+"journal": "Comparative Immunology, Microbiology and Infectious Diseases",
+"title": "Etiology and characteristics of community-acquired pneumonia in an influenza epidemic period"
+},
+{
+"id": "PMC7210265",
+"journal": "Scientific Reports",
+"title": "Risk of arbovirus emergence via bridge vectors: case study of the sylvatic mosquito Aedes malayensis in the Na"
+},
+{
+"id": "PMC6968865",
+"journal": "PLoS ONE",
+"title": "Validation of the easyscreen flavivirus dengue alphavirus detection kit based on 3base amplification technolog"
+},
+{
+"id": "PMC7332875",
+"journal": "Journal of Biomolecular Structure &#x00026; Dynamics",
+"title": "Virtual screening and dynamics of potential inhibitors targeting RNA binding domain of nucleocapsid phosphopro"
+},
+{
+"id": "PMC6928875",
+"journal": "International Journal of Molecular Sciences",
+"title": "Lipidomic Profiling Reveals Significant Perturbations of Intracellular Lipid Homeostasis in Enterovirus-Infect"
+},
+{
+"id": "PMC7291685",
+"journal": "Open Forum Infectious Diseases",
+"title": "Acute Hepatitis B Surge: Opioid Epidemic Implication and Management Challenges"
+},
+{
+"id": "PMC6695095",
+"journal": "PLoS Pathogens",
+"title": "Dysregulation of M segment gene expression contributes to influenza A virus host restriction"
+},
+{
+"id": "PMC7077306",
+"journal": "Viruses",
+"title": "Changes in the Transmission Dynamic of Chikungunya Virus in Southeastern Senegal"
+},
+{
+"id": "PMC6658116",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "N-linked glycosylation of the West Nile virus envelope protein is not a requisite for avian virulence or vecto"
+},
+{
+"id": "PMC7289416",
+"journal": "PLoS ONE",
+"title": "Relationships between traditional larval indices and meteorological factors with the adult density of Aedes al"
+},
+{
+"id": "PMC7226716",
+"journal": "BMC Infectious Diseases",
+"title": "Epidemiological analysis of the Kaohsiung city strategy for dengue fever quarantine and epidemic prevention"
+},
+{
+"id": "PMC7463036",
+"journal": "Bioorganic Chemistry",
+"title": "Is oseltamivir suitable for fighting against COVID-19: In silico assessment, in vitro and retrospective study"
+},
+{
+"id": "PMC6805736",
+"journal": "Epidemiology and Infection",
+"title": "Assessment of population susceptibility to upcoming seasonal influenza epidemic strain using interepidemic eme"
+},
+{
+"id": "PMC7567346",
+"journal": "PLoS ONE",
+"title": "Alcohol use, depressive symptoms, and intimate partner violence perpetration: A longitudinal analysis among me"
+},
+{
+"id": "PMC7058646",
+"journal": "Epidemiology and Infection",
+"title": "Seroepidemiology of dengue and chikungunya fever in patients with rash and fever in Iran, 2017"
+},
+{
+"id": "PMC7153856",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Understanding risk communication for prevention and control of vector-borne diseases: A mixed-method study in "
+},
+{
+"id": "PMC7242466",
+"journal": "Nature Communications",
+"title": "Microbiome disturbance and resilience dynamics of the upper respiratory tract during influenza A virus infecti"
+},
+{
+"id": "PMC7245076",
+"journal": "Proceedings of the National Academy of Sciences of the United States of America",
+"title": "Positive epistasis between viral polymerase and the 3&#x02032; untranslated region of its genome reveals the e"
+},
+{
+"id": "PMC7255596",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Effective control of early Zika virus replication by Dengue immunity is associated to the length of time betwe"
+},
+{
+"id": "PMC6882796",
+"journal": "Scientific Reports",
+"title": "Estimating the risk of arbovirus transmission in Southern Europe using vector competence data"
+},
+{
+"id": "PMC7336307",
+"journal": "The Journal of Experimental Medicine",
+"title": "Reduced Ebola vaccine responses in CMV+ young adults is associated with expansion of CD57+KLRG1+ T cells"
+},
+{
+"id": "PMC7319607",
+"journal": "Medical Hypotheses",
+"title": "Why the lower reported prevalence of asthma in patients diagnosed with COVID-19 validates repurposing EDTA sol"
+},
+{
+"id": "PMC6716807",
+"journal": "BMC Infectious Diseases",
+"title": "Human metapneumovirus prevalence and patterns of subgroup persistence identified through surveillance of pedia"
+},
+{
+"id": "PMC7256917",
+"journal": "BMC Infectious Diseases",
+"title": "Prognostic accuracy of SIRS criteria and qSOFA score for in-hospital mortality among influenza patients in the"
+},
+{
+"id": "PMC7265527",
+"journal": "Nature Communications",
+"title": "Modeling mitigation of influenza epidemics by baloxavir"
+},
+{
+"id": "PMC6812237",
+"journal": "Heliyon",
+"title": "Epidemiological and clinical profile of Influenza A(H1N1) pdm09 in Odisha, eastern India"
+},
+{
+"id": "PMC6564047",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Field diagnosis and genotyping of chikungunya virus using a dried reverse transcription loop-mediated isotherm"
+},
+{
+"id": "PMC6893747",
+"journal": "Viruses",
+"title": "High-Throughput MicroRNA Profiles of Permissive Madin-Darby Canine Kidney Cell Line Infected with Influenza B "
+},
+{
+"id": "PMC7277747",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Coverage of Health Information by Different Sources in Communities: Implication for COVID-19 Epidemic Response"
+},
+{
+"id": "PMC6881067",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Sylvatic dengue virus type 4 in Aedes aegypti and Aedes albopictus mosquitoes in an urban setting in Peninsula"
+},
+{
+"id": "PMC7275077",
+"journal": "Nature Communications",
+"title": "Reconstructing Mayaro virus circulation in French Guiana shows frequent spillovers"
+},
+{
+"id": "PMC7345197",
+"journal": "Tropical Medicine and Infectious Disease",
+"title": "The Emergence of Chikungunya ECSA Lineage in a Mayaro Endemic Region on the Southern Border of the Amazon Fore"
+},
+{
+"id": "PMC7074708",
+"journal": "Microorganisms",
+"title": "Evaluation of A Phylogenetic Pipeline to Examine Transmission Networks in A Canadian HIV Cohort"
+},
+{
+"id": "PMC7177038",
+"journal": "Medical Science Monitor : International Medical Journal of Experimental and Clinical Research",
+"title": "Psychological Impact and Coping Strategies of Frontline Medical Staff in Hunan Between January and March 2020 "
+},
+{
+"id": "PMC7077838",
+"journal": "PLoS ONE",
+"title": "Assessment of diagnostic and analytic performance of the SD Bioline Dengue Duo test for dengue virus (DENV) in"
+},
+{
+"id": "PMC6908948",
+"journal": "Frontiers in Microbiology",
+"title": "Neglected Australian Arboviruses Associated With Undifferentiated Febrile Illnesses"
+},
+{
+"id": "PMC7175558",
+"journal": "Infectious Diseases of Poverty",
+"title": "Severity and outcomes of influenza-related pneumonia in type A and B strains in China, 2013&#x02013;2019"
+},
+{
+"id": "PMC7254658",
+"journal": "AIDS Research and Therapy",
+"title": "A prospective cohort study of outcomes for isoniazid prevention therapy: a nested study from a national QI col"
+},
+{
+"id": "PMC6594658",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Downgrading disease transmission risk estimates using terminal importations"
+},
+{
+"id": "PMC7536958",
+"journal": "The Medical Journal of Australia",
+"title": "An evaluation of the quality and impact of the global research response to the COVID&#x02010;19 pandemic"
+},
+{
+"id": "PMC6858468",
+"journal": "European Journal of Clinical Microbiology &#x00026; Infectious Diseases",
+"title": "Paramyxoviruses respiratory syncytial virus, parainfluenza virus, and human metapneumovirus infection in pedia"
+},
+{
+"id": "PMC7112568",
+"journal": "The Journal of Infection",
+"title": "Specificity, kinetics and longevity of antibody responses to avian influenza A(H7N9) virus infection in humans"
+},
+{
+"id": "PMC7195278",
+"journal": "Journal of Clinical Virology",
+"title": "Coagulation disorders in coronavirus infected patients: COVID-19, SARS-CoV-1, MERS-CoV and lessons from the pa"
+},
+{
+"id": "PMC7457578",
+"journal": "Open Access Rheumatology : Research and Reviews",
+"title": "Knowledge, Attitudes, and Practice Regarding COVID-19 among Patients with Musculoskeletal and Rheumatic Diseas"
+}
+],
+"final": [
+{
+"id": "PMC7278221",
+"journal": "Cell Death &#x00026; Disease",
+"title": "COVID-19 infection: the China and Italy perspectives"
+},
+{
+"id": "PMC7291320",
+"journal": "Journal of Clinical Medicine",
+"title": "Impact of COVID-19 on the Cardiovascular System: A Review"
+},
+{
+"id": "PMC6963560",
+"journal": "Pathogens",
+"title": "Direct-Acting Antiviral Agents for HCV-Associated Glomerular Disease and the Current Evidence"
+},
+{
+"id": "PMC7101102",
+"journal": "Emerging Infectious Diseases",
+"title": "Imported Arbovirus Infections in Spain, 2009&#x02013;2018 "
+},
+{
+"id": "PMC7356537",
+"journal": "Journal of Clinical Medicine",
+"title": "Acute Coronary Syndromes and Covid-19: Exploring the Uncertainties"
+},
+{
+"id": "PMC7405496",
+"journal": "British Journal of Pharmacology",
+"title": "Sex&#x02010;related differences in COVID&#x02010;19 lethality"
+},
+{
+"id": "PMC7369591",
+"journal": "Mayo Clinic Proceedings: Innovations, Quality &#x00026; Outcomes",
+"title": "A Narrative Review of Emerging Therapeutics for COVID-19"
+},
+{
+"id": "PMC7267115",
+"journal": "Alimentary Pharmacology &#x00026; Therapeutics",
+"title": "Review article: prevention, diagnosis and management of COVID&#x02010;19 in the IBD patient"
+},
+{
+"id": "PMC7372203",
+"journal": "Drugs",
+"title": "Pharmaco-Immunomodulatory Therapy in COVID-19"
+},
+{
+"id": "PMC7045832",
+"journal": "Emerging Infectious Diseases",
+"title": "Norovirus Outbreak Surveillance, China, 2016&#x02013;2018"
+},
+{
+"id": "PMC7323528",
+"journal": "Emerging Infectious Diseases",
+"title": "Transmission of Chikungunya Virus in an Urban Slum, Brazil "
+},
+{
+"id": "PMC7511596",
+"journal": "Journal of the International AIDS Society",
+"title": "Review on the molecular epidemiology of sexually acquired hepatitis C virus infection in the Asia&#x02010;Paci"
+},
+{
+"id": "PMC7036483",
+"journal": "Therapeutic Advances in Vaccines and Immunotherapy",
+"title": "Influenza vaccines: the potential benefits of cell-culture isolation\nand manufacturing"
+},
+{
+"id": "PMC7350380",
+"journal": "Pathogens",
+"title": "Systematic Review and Meta-Analysis of Global Prevalence of HBsAg and HIV and HCV Antibodies among People Who "
+},
+{
+"id": "PMC6832874",
+"journal": "Viruses",
+"title": "Feline Virome&#x02014;A Review of Novel Enteric Viruses Detected in Cats"
+},
+{
+"id": "PMC7136311",
+"journal": "Hepatology International",
+"title": "Efficacy and safety of antiviral therapy for HBV in different trimesters of pregnancy: systematic review and n"
+},
+{
+"id": "PMC7284455",
+"journal": "Therapeutic Advances in Neurological Disorders",
+"title": "Neurological manifestations and implications of COVID-19\npandemic"
+},
+{
+"id": "PMC7267548",
+"journal": "Transfusion",
+"title": "Convalescent plasma: possible therapy for novel coronavirus disease 2019"
+},
+{
+"id": "PMC7102591",
+"journal": "Autoimmunity Reviews",
+"title": "COVID-19 infection and rheumatoid arthritis: Faraway, so close!"
+},
+{
+"id": "PMC6396361",
+"journal": "Hepatology Communications",
+"title": "Who to Test for Hepatitis C Virus in the Middle East and North Africa?: Pooled Analyses of 2,500 Prevalence Me"
+},
+{
+"id": "PMC7303642",
+"journal": "Journal of the American Academy of Dermatology",
+"title": "Navigating immunosuppression in a pandemic: A guide for the dermatologist from the COVID Task Force of the Med"
+},
+{
+"id": "PMC7181938",
+"journal": "Emerging Infectious Diseases",
+"title": "Nonpharmaceutical Measures for Pandemic Influenza in Nonhealthcare Settings&#x02014;Personal Protective and En"
+},
+{
+"id": "PMC7197250",
+"journal": "VirusDisease",
+"title": "The Indian perspective of COVID-19 outbreak"
+},
+{
+"id": "PMC7250111",
+"journal": "Clinical Microbiology and Infection",
+"title": "Clinical evidence for repurposing chloroquine and hydroxychloroquine as antiviral agents: a systematic review"
+},
+{
+"id": "PMC6466451",
+"journal": "Viruses",
+"title": "The Clinical Features, Pathogenesis and Methotrexate Therapy of Chronic Chikungunya Arthritis"
+},
+{
+"id": "PMC2920909",
+"journal": "Environmental Health Perspectives",
+"title": "Climate Variability and Hemorrhagic Fever with Renal Syndrome Transmission in Northeastern China"
+},
+{
+"id": "PMC6724460",
+"journal": "Clinics",
+"title": "Dengue: 30 years of cases in an endemic area"
+},
+{
+"id": "PMC6790606",
+"journal": "Liver International",
+"title": "Innovative strategies for the elimination of viral hepatitis at a national level: A country case series"
+},
+{
+"id": "PMC7019470",
+"journal": "Viruses",
+"title": "Loop-Mediated Isothermal Amplification (LAMP) for the Diagnosis of Zika Virus: A Review"
+},
+{
+"id": "PMC7291595",
+"journal": "Future Microbiology",
+"title": "Focus on a 2019-novel coronavirus (SARS-CoV-2)"
+},
+{
+"id": "PMC4654359",
+"journal": "BMJ Open",
+"title": "Trends in clinical development timeframes for antiviral drugs launched in the UK, 1981&#x02013;2014: a retrosp"
+},
+{
+"id": "PMC6593267",
+"journal": "Frontiers in Cellular and Infection Microbiology",
+"title": "Multiplex Platforms for the Identification of Respiratory Pathogens: Are They Useful in Pediatric Clinical Pra"
+},
+{
+"id": "PMC7247188",
+"journal": "Infectious Diseases of Poverty",
+"title": "Pretreatment HIV drug resistance in adults initiating antiretroviral therapy in China, 2017"
+},
+{
+"id": "PMC7233246",
+"journal": "Journal of Clinical Virology",
+"title": "Evidence and possible mechanisms of rare maternal-fetal transmission of SARS-CoV-2"
+},
+{
+"id": "PMC7236829",
+"journal": "The European Respiratory Journal",
+"title": "Risk Factors for Viral RNA Shedding in COVID-19 Patients"
+},
+{
+"id": "PMC6968813",
+"journal": "HIV/AIDS (Auckland, N.Z.)",
+"title": "Drug-Resistant Tuberculosis and HIV Infection: Current Perspectives"
+},
+{
+"id": "PMC7520644",
+"journal": "World Journal of Biological Chemistry",
+"title": "Immunological aspects of COVID-19: What do we know?"
+},
+{
+"id": "PMC7294390",
+"journal": "Journal of Global Health",
+"title": "The operational readiness capacities of the grassroots health system in responses to epidemics: Implications f"
+},
+{
+"id": "PMC7323526",
+"journal": "Emerging Infectious Diseases",
+"title": "Case Manifestations and Public Health Response for Outbreak of Meningococcal W Disease, Central Australia, 201"
+},
+{
+"id": "PMC7533207",
+"journal": "Infection &#x00026; Chemotherapy",
+"title": "Convalescent Plasma Therapy for Coronavirus Disease 2019"
+},
+{
+"id": "PMC6708098",
+"journal": "Medical Journal of the Islamic Republic of Iran",
+"title": "The molecular epidemiology of respiratory viruses in military trainees in Iran"
+},
+{
+"id": "PMC6720359",
+"journal": "BioMed Research International",
+"title": "High Public-Health Impact in an Influenza-B-Mismatch Season in Southern Italy, 2017-2018"
+},
+{
+"id": "PMC6963678",
+"journal": "Pathogens",
+"title": "Current Understanding of West Nile Virus Clinical Manifestations, Immune Responses, Neuroinvasion, and Immunot"
+},
+{
+"id": "PMC6977312",
+"journal": "Annals of Clinical Microbiology and Antimicrobials",
+"title": "The challenging management of Rift Valley Fever in humans: literature review of the clinical disease and algor"
+},
+{
+"id": "PMC7084951",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Current Status of Mumps Virus Infection: Epidemiology, Pathogenesis, and Vaccine"
+},
+{
+"id": "PMC7284042",
+"journal": "Molecular Genetics &#x00026; Genomic Medicine",
+"title": "Ancient dental pulp: Masterpiece tissue for paleomicrobiology"
+},
+{
+"id": "PMC7338446",
+"journal": "NPJ Vaccines",
+"title": "Review of data and knowledge gaps regarding yellow fever vaccine-induced immunity and duration of protection"
+},
+{
+"id": "PMC7333627",
+"journal": "The Journal of Infection",
+"title": "Underestimation of co-infections in COVID-19 due to non-discriminatory use of antibiotics"
+},
+{
+"id": "PMC7316359",
+"journal": "PLoS Computational Biology",
+"title": "Dynamic interactions of influenza viruses in Hong Kong during 1998-2018"
+},
+{
+"id": "PMC7151617",
+"journal": "Medical Sciences",
+"title": "A Systematic Review of the Extra-Hepatic Manifestations of Hepatitis E Virus Infection"
+},
+{
+"id": "PMC7110270",
+"journal": "Virologica Sinica",
+"title": "The Rapid Assessment and Early Warning Models for COVID-19"
+},
+{
+"id": "PMC7117787",
+"journal": "Archives of Academic Emergency Medicine",
+"title": "Epidemiological and Clinical Aspects of COVID-19; a Narrative Review "
+},
+{
+"id": "PMC7243859",
+"journal": "Revista de Sa&#x000fa;de P&#x000fa;blica",
+"title": "Diabetes and covid-19: more than the sum of two morbidities"
+},
+{
+"id": "PMC7251554",
+"journal": "International Journal for Equity in Health",
+"title": "Is Nigeria prepared and ready to respond to the COVID-19 pandemic in its conflict-affected northeastern states"
+},
+{
+"id": "PMC7262150",
+"journal": "Journal of Cardiovascular Electrophysiology",
+"title": "Cardiac and arrhythmic complications in patients with COVID&#x02010;19"
+},
+{
+"id": "PMC7264548",
+"journal": "Pediatric Allergy and Immunology",
+"title": "Managing childhood allergies and immunodeficiencies during respiratory virus epidemics &#x02013; The 2020 COVI"
+},
+{
+"id": "PMC7462898",
+"journal": "Cardiovascular Pathology",
+"title": "Current state of vaccine development and targeted therapies for COVID-19: impact of basic science discoveries"
+},
+{
+"id": "PMC7553131",
+"journal": "Journal of Global Antimicrobial Resistance",
+"title": "A Possible Application of High Dose Vitamin C in the Prevention and Therapy for Coronavirus Infections"
+},
+{
+"id": "PMC7000641",
+"journal": "Intestinal Research",
+"title": "Prevention and management of viral hepatitis in inflammatory bowel disease: a clinical practice guideline by t"
+},
+{
+"id": "PMC7076579",
+"journal": "Therapeutic Advances in Musculoskeletal Disease",
+"title": "Reactivation of hepatitis B virus infection in rheumatic diseases: risk and management considerations"
+},
+{
+"id": "PMC7064339",
+"journal": "eLife",
+"title": "Accelerated viral dynamics in bat cell lines, with implications for zoonotic emergence"
+},
+{
+"id": "PMC7279055",
+"journal": "The Pediatric Infectious Disease Journal",
+"title": "Comparison of the Clinical Features of SARS-CoV-2, Other Coronavirus and Influenza Infections in Infants Less "
+},
+{
+"id": "PMC7083784",
+"journal": "Parasite Epidemiology and Control",
+"title": "Impacts of flood on health of Iranian population: Infectious diseases with an emphasis on parasitic infections"
+},
+{
+"id": "PMC7126544",
+"journal": "Journal of Autoimmunity",
+"title": "The deadly coronaviruses: The 2003 SARS pandemic and the 2020 novel coronavirus epidemic in China"
+},
+{
+"id": "PMC7166954",
+"journal": "Journal of Medical Virology",
+"title": "Recent advances in the detection of respiratory virus infection in humans"
+},
+{
+"id": "PMC7184017",
+"journal": "Pulmonology",
+"title": "Medical masks and Respirators for the Protection of Healthcare Workers from SARS-CoV-2 and other viruses"
+},
+{
+"id": "PMC7212283",
+"journal": "Journal of Clinical and Experimental Hepatology",
+"title": "Gastrointestinal and Liver Manifestations of COVID-19"
+},
+{
+"id": "PMC7360901",
+"journal": "Netherlands Heart Journal",
+"title": "SARS-CoV-2/COVID-19: a&#x000a0;primer for cardiologists"
+},
+{
+"id": "PMC7400054",
+"journal": "Pathogens",
+"title": "Coronavirus Disease Pandemic (COVID-19): Challenges and a Global Perspective"
+},
+{
+"id": "PMC7454939",
+"journal": "PLoS ONE",
+"title": "HIV-1 phylodynamic analysis among people who inject drugs in Pakistan correlates with trends in illicit opioid"
+},
+{
+"id": "PMC7506363",
+"journal": "Clinical Microbiology and Infection",
+"title": "Surging publications on the COVID-19 pandemic"
+},
+{
+"id": "PMC7525249",
+"journal": "New Microbes and New Infections",
+"title": "Diagnostic approaches and potential therapeutic options for coronavirus disease 2019"
+},
+{
+"id": "PMC6779579",
+"journal": "Infection &#x00026; Chemotherapy",
+"title": "Historical Review of Leptospirosis in the Korea (1945 &#x02013; 2015)"
+},
+{
+"id": "PMC6798416",
+"journal": "Journal of Biomedical Science",
+"title": "The History of Enterovirus A71 Outbreaks and Molecular Epidemiology in the Asia-Pacific Region"
+},
+{
+"id": "PMC6963298",
+"journal": "Vaccines",
+"title": "Disease Resurgence, Production Capability Issues and Safety Concerns in the Context of an Aging Population: Is"
+},
+{
+"id": "PMC7019439",
+"journal": "Viruses",
+"title": "Influenza D Virus: Serological Evidence in the Italian Population from 2005 to 2017"
+},
+{
+"id": "PMC7102570",
+"journal": "Pharmacology &#x00026; Therapeutics",
+"title": "Favipiravir, an anti-influenza drug against life-threatening RNA virus infections"
+},
+{
+"id": "PMC7192419",
+"journal": "PLoS ONE",
+"title": "Genetic variability of human adenovirus type 7 circulating in mainland China"
+},
+{
+"id": "PMC7245998",
+"journal": "BMC Infectious Diseases",
+"title": "Live poultry market closure and avian influenza A (H7N9) infection in cities of China, 2013&#x02013;2017: an e"
+},
+{
+"id": "PMC7277729",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Epidemiologic Characteristics of Imported and Domestic Chikungunya Cases in Taiwan: A 13-Year Retrospective St"
+},
+{
+"id": "PMC7286216",
+"journal": "Virology Journal",
+"title": "Hepatitis E virus infection during pregnancy"
+},
+{
+"id": "PMC7236586",
+"journal": "Medical Science Monitor : International Medical Journal of Experimental and Clinical Research",
+"title": "Current State of Knowledge About SARS-CoV-2 and COVID-19 Disease in Pregnant Women"
+},
+{
+"id": "PMC7358258",
+"journal": "Frontiers in Immunology",
+"title": "Norovirus Vaccine: Priorities for Future Research and Development"
+},
+{
+"id": "PMC7374588",
+"journal": "Scientific Reports",
+"title": "Experimental infection of hepatitis E virus induces pancreatic necroptosis in miniature pigs"
+},
+{
+"id": "PMC7250768",
+"journal": "Medical Journal, Armed Forces India",
+"title": "Cardiovascular comorbidities and complications associated with coronavirus disease 2019"
+},
+{
+"id": "PMC7264656",
+"journal": "Journal of Cellular and Molecular Medicine",
+"title": "Scientific research progress of COVID&#x02010;19/SARS&#x02010;CoV&#x02010;2 in the first five months"
+},
+{
+"id": "PMC7270517",
+"journal": "Rheumatology International",
+"title": "Implications of COVID-19 in pediatric rheumatology"
+},
+{
+"id": "PMC7295552",
+"journal": "Journal of Clinical Medicine Research",
+"title": "Medical Management of COVID-19: Evidence and Experience"
+},
+{
+"id": "PMC7308898",
+"journal": "F1000Research",
+"title": "Strengthening the core health research capacity of national health systems helps build country resilience to e"
+},
+{
+"id": "PMC7340244",
+"journal": "Mediterranean Journal of Hematology and Infectious Diseases",
+"title": "Kawasaki Disease as the Immune-Mediated Echo of a Viral Infection"
+},
+{
+"id": "PMC7466376",
+"journal": "Medicina",
+"title": "Is Antioxidant Therapy a Useful Complementary Measure for Covid-19 Treatment? An Algorithm for Its Application"
+},
+{
+"id": "PMC7505219",
+"journal": "Current Microbiology",
+"title": "Dynamic Propagation and Impact of Pandemic Influenza A (2009 H1N1) in Children: A Detailed Review"
+},
+{
+"id": "PMC7545115",
+"journal": "Open Forum Infectious Diseases",
+"title": "Human Immunodeficiency Virus in the State of Texas of the United States: Past Reflections, Present Shortcoming"
+},
+{
+"id": "PMC7132016",
+"journal": "Journal of Clinical and Translational Hepatology",
+"title": "COVID-19 and Liver Dysfunction: Current Insights and Emergent Therapeutic Strategies"
+},
+{
+"id": "PMC7162686",
+"journal": "International Journal of Oral Science",
+"title": "Saliva: potential diagnostic value and transmission of 2019-nCoV"
+},
+{
+"id": "PMC3023352",
+"journal": "Journal of Korean Medical Science",
+"title": "Occupational Infection in Korea"
+},
+{
+"id": "PMC6695746",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Air Drep&#x02014;A Retrospective Study Evaluating the Influence of Weather Conditions and Viral Epidemics on V"
+},
+{
+"id": "PMC6346475",
+"journal": "Emerging Infectious Diseases",
+"title": "Little Evidence of Zika Virus Infection in Wild Long-Tailed Macaques, Peninsular Malaysia"
+},
+{
+"id": "PMC6384943",
+"journal": "Scientific Reports",
+"title": "Estimation of the effective reproduction number of influenza based on weekly reports in Miyazaki Prefecture"
+},
+{
+"id": "PMC6409754",
+"journal": "Viruses",
+"title": "Novel Approaches for The Development of Live Attenuated Influenza Vaccines"
+},
+{
+"id": "PMC6433249",
+"journal": "PLoS ONE",
+"title": "An RT-PCR panel for rapid serotyping of dengue virus serotypes 1 to 4 in human serum and mosquito on a field-d"
+},
+{
+"id": "PMC6586808",
+"journal": "Scientific Reports",
+"title": "Evolutionary analysis of human parechovirus type 3 and clinical outcomes of infection during the 2017&#x02013;"
+},
+{
+"id": "PMC6739551",
+"journal": "African Journal of Laboratory Medicine",
+"title": "Molecular confirmation and phylogeny of Lassa fever virus in Benin Republic 2014&#x02013;2016"
+},
+{
+"id": "PMC6760898",
+"journal": "PLoS ONE",
+"title": "Molecular characterization of measles virus strains circulating in Cameroon during the 2013-2016 epidemics"
+},
+{
+"id": "PMC6775655",
+"journal": "Parasites &#x00026; Vectors",
+"title": "Sylvatic cycles of arboviruses in non-human primates"
+},
+{
+"id": "PMC6896411",
+"journal": "Infection Ecology &#x00026; Epidemiology",
+"title": "Complete genome sequencing of H1N1pdm09 swine influenza isolates from Nigeria reveals likely reverse zoonotic "
+},
+{
+"id": "PMC6896758",
+"journal": "BMC Veterinary Research",
+"title": "High levels of unreported intraspecific diversity among RNA viruses in faeces of neonatal piglets with diarrho"
+},
+{
+"id": "PMC6935926",
+"journal": "Journal of Clinical Microbiology",
+"title": "Metagenomic Nanopore Sequencing of Influenza Virus Direct from Clinical Respiratory Samples"
+},
+{
+"id": "PMC6956197",
+"journal": "Insects",
+"title": "The Association between Virus Prevalence and Intercolonial Aggression Levels in the Yellow Crazy Ant, Anoplole"
+},
+{
+"id": "PMC6963280",
+"journal": "Pathogens",
+"title": "Renal Injury in DENV-4 Fatal Cases: Viremia, Immune Response and Cytokine Profile"
+},
+{
+"id": "PMC7019320",
+"journal": "Viruses",
+"title": "Reporter Assays for Ebola Virus Nucleoprotein Oligomerization, Virion-Like Particle Budding, and Minigenome Ac"
+},
+{
+"id": "PMC7040968",
+"journal": "Influenza and Other Respiratory Viruses",
+"title": "Comparison of suspension MDCK cells, adherent MDCK cells, and LLC&#x02010;MK2 cells for selective isolation of"
+},
+{
+"id": "PMC7101119",
+"journal": "Emerging Infectious Diseases",
+"title": "Comprehensive Profiling of Zika Virus Risk with Natural and Artificial Mitigating Strategies, United States"
+},
+{
+"id": "PMC7152818",
+"journal": "EClinicalMedicine",
+"title": "Long-term clinical prognosis of human infections with avian influenza A(H7N9) viruses in China after hospitali"
+},
+{
+"id": "PMC7190742",
+"journal": "Scientific Reports",
+"title": "Diverse HCV Strains And HIV URFS Identified Amongst People Who Inject Drugs In India"
+},
+{
+"id": "PMC7233267",
+"journal": "Mem&#x000f3;rias do Instituto Oswaldo Cruz",
+"title": "Infestation of an endemic arbovirus area by sympatric populations of Aedes aegypti and Aedes albopictus in Bra"
+},
+{
+"id": "PMC7241786",
+"journal": "PLoS ONE",
+"title": "The drivers of West Nile virus human illness in the Chicago, Illinois, USA area: Fine scale dynamic effects of"
+},
+{
+"id": "PMC7282336",
+"journal": "BMJ Open",
+"title": "Factors associated with anti-hepatitis A virus immunoglobulin G seropositivity among Korean workers: a cross-s"
+},
+{
+"id": "PMC6985921",
+"journal": "Journal of Translational Internal Medicine",
+"title": "Influenza Vaccination and Guillain&#x02013;Barr&#x000e9; Syndrome: Reality or Fear"
+},
+{
+"id": "PMC7156255",
+"journal": "Revista da Sociedade Brasileira de Medicina Tropical",
+"title": "Spatial diffusion of Zika fever epidemics in the Municipality of\nSalvador-Bahia, Brazil, in 2015-2016: does Zi"
+},
+{
+"id": "PMC7179549",
+"journal": "Chemotherapy",
+"title": "COVID-19 Outbreak: An Overview"
+},
+{
+"id": "PMC7188130",
+"journal": "Journal of the Pediatric Infectious Diseases Society",
+"title": "What&#x02019;s New With the Old Coronaviruses?"
+},
+{
+"id": "PMC7190479",
+"journal": "European Journal of Internal Medicine",
+"title": "Covid-19 cases in a no-Covid-19 geriatric acute care setting. A sporadic occurrence?"
+},
+{
+"id": "PMC7228735",
+"journal": "The Lancet. Respiratory Medicine",
+"title": "Tracheostomy in the COVID-19 era: global and multidisciplinary guidance"
+},
+{
+"id": "PMC7235496",
+"journal": "Reviews in Medical Virology",
+"title": "Laboratory testing of SARS&#x02010;CoV, MERS&#x02010;CoV, and SARS&#x02010;CoV&#x02010;2 (2019&#x02010;nCoV): "
+},
+{
+"id": "PMC7282799",
+"journal": "Physica D. Nonlinear Phenomena",
+"title": "COVID-19: Development of a robust mathematical model and simulation package with consideration for ageing popu"
+},
+{
+"id": "PMC7350584",
+"journal": "BMC Nephrology",
+"title": "Parvovirus B19 infection and kidney injury: report of 4 cases and analysis of immunization and viremia in an a"
+},
+{
+"id": "PMC7310596",
+"journal": "American Journal of Cardiovascular Drugs",
+"title": "COVID-19 Pandemic: Cardiovascular Complications and Future Implications"
+},
+{
+"id": "PMC7402212",
+"journal": "Journal of Infection and Public Health",
+"title": "The outbreak of the novel severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2): A review of the curren"
+},
+{
+"id": "PMC7417167",
+"journal": "Jacc. Clinical Electrophysiology",
+"title": "Arrhythmias and COVID-19"
+},
+{
+"id": "PMC7429937",
+"journal": "Critical Care",
+"title": "Inhaled nitric oxide in patients admitted to intensive care unit with COVID-19 pneumonia"
+},
+{
+"id": "PMC7431281",
+"journal": "Molecular Neurobiology",
+"title": "Therapeutic Strategies in the Development of Anti-viral Drugs and Vaccines Against SARS-CoV-2 Infection"
+},
+{
+"id": "PMC7447002",
+"journal": "Journal of Acquired Immune Deficiency Syndromes (1999)",
+"title": "Intersecting Pandemics: Impact of SARS-CoV-2 (COVID-19) Protective Behaviors on People Living With HIV, Atlant"
+},
+{
+"id": "PMC7471937",
+"journal": "Physica D. Nonlinear Phenomena",
+"title": "Apparent scaling of virus surface roughness&#x02014;An example from the pandemic SARS-nCoV"
+},
+{
+"id": "PMC7547437",
+"journal": "BMC Public Health",
+"title": "The role of socio-demographic determinants in the geo-spatial distribution of newly diagnosed HIV infections i"
+},
+{
+"id": "PMC7004585",
+"journal": "Medicine",
+"title": "Kushenin combined with entecavir for chronic hepatitis B"
+},
+{
+"id": "PMC7218364",
+"journal": "VideoGIE",
+"title": "New protection barrier for endoscopic procedures in the era of pandemic COVID-19"
+},
+{
+"id": "PMC6199244",
+"journal": "Emerging Microbes &#x00026; Infections",
+"title": "Genome-wide characterization of the seasonal H3N2 virus in Shanghai reveals natural temperature-sensitive stra"
+},
+{
+"id": "PMC6410127",
+"journal": "Viruses",
+"title": "The One Health Approach is Necessary for the Control of Rift Valley Fever Infections in Egypt: A Comprehensive"
+},
+{
+"id": "PMC6455116",
+"journal": "Emerging Microbes &#x00026; Infections",
+"title": "Heat shock protein 70 (Hsp70) mediates Zika virus entry, replication, and egress from host cells"
+},
+{
+"id": "PMC6466003",
+"journal": "Viruses",
+"title": "Low Temperature and Low UV Indexes Correlated with Peaks of Influenza Virus Activity in Northern Europe during"
+},
+{
+"id": "PMC6467424",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Vector competence of Australian Aedes aegypti and Aedes albopictus for an epidemic strain of Zika virus"
+},
+{
+"id": "PMC6472721",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Epidemiological trend of chikungunya outbreak in Pakistan: 2016&#x02013;2018"
+},
+{
+"id": "PMC6553702",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Increased growth ability and pathogenicity of American- and Pacific-subtype Zika virus (ZIKV) strains compared"
+},
+{
+"id": "PMC6641468",
+"journal": "PLoS ONE",
+"title": "Seasonality of influenza and its association with meteorological parameters in two cities of Pakistan: A time "
+},
+{
+"id": "PMC6656825",
+"journal": "Annals of Intensive Care",
+"title": "Human metapneumovirus as cause of severe community-acquired pneumonia in adults: insights from a ten-year mole"
+},
+{
+"id": "PMC6708702",
+"journal": "Chinese Medical Journal",
+"title": "First outbreak of human infection with avian influenza A(H7N9) virus in Guangxi, China, 2016 to 2017"
+},
+{
+"id": "PMC6779578",
+"journal": "Infection &#x00026; Chemotherapy",
+"title": "Modified Measles in an Anti-Measles Immunoglobulin G-negative Healthcare Worker who had Received Two Doses of "
+},
+{
+"id": "PMC6790760",
+"journal": "Proceedings of the Royal Society B: Biological Sciences",
+"title": "Phylodynamics reveals extinction&#x02013;recolonization dynamics underpin apparently endemic vampire bat rabie"
+},
+{
+"id": "PMC6832697",
+"journal": "Viruses",
+"title": "Zika Virus Pathogenesis: From Early Case Reports to Epidemics"
+},
+{
+"id": "PMC6863851",
+"journal": "Scientific Reports",
+"title": "Impact of weather seasonality and sexual transmission on the spread of Zika fever"
+},
+{
+"id": "PMC6876883",
+"journal": "PLoS ONE",
+"title": "Forecasting type-specific seasonal influenza after 26 weeks in the United States using influenza activities in"
+},
+{
+"id": "PMC6883514",
+"journal": "BMC Infectious Diseases",
+"title": "Meningitis gone viral: description of the echovirus wave 2013 in Germany"
+},
+{
+"id": "PMC6884470",
+"journal": "Scientific Reports",
+"title": "IFN-&#x003b1; as a time-sensitive biomarker during Oropouche virus infection in early and late seroconverters"
+},
+{
+"id": "PMC6902501",
+"journal": "Infectious Diseases of Poverty",
+"title": "Reduction patterns of Japanese encephalitis incidence following vaccine introduction into long-term expanded p"
+},
+{
+"id": "PMC6925274",
+"journal": "NPJ Vaccines",
+"title": "Adenovectors encoding RSV-F protein induce durable and mucosal immunity in macaques after two intramuscular ad"
+},
+{
+"id": "PMC6936719",
+"journal": "Proceedings of the National Academy of Sciences of the United States of America",
+"title": "Virus&#x02013;virus interactions impact the population dynamics of influenza and the common cold"
+},
+{
+"id": "PMC6948816",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Impact of age-specific immunity on the timing and burden of the next Zika virus outbreak"
+},
+{
+"id": "PMC6949906",
+"journal": "Viruses",
+"title": "Natural Infection of Aedes aegypti by Chikungunya and Dengue type 2 Virus in a Transition Area of North-Northe"
+},
+{
+"id": "PMC6955377",
+"journal": "Proceedings of the National Academy of Sciences of the United States of America",
+"title": "Divergent evolutionary trajectories of influenza B viruses underlie their contemporaneous epidemic activity"
+},
+{
+"id": "PMC6993835",
+"journal": "F1000Research",
+"title": "Understanding and managing acute encephalitis"
+},
+{
+"id": "PMC7040971",
+"journal": "Influenza and Other Respiratory Viruses",
+"title": "Strengthening timely detection and reporting of unusual respiratory events from health facilities in Yaound&#x"
+},
+{
+"id": "PMC7049568",
+"journal": "Molecular Therapy. Nucleic Acids",
+"title": "A Dual-Functioning 5&#x002b9;-PPP-NS1shRNA that Activates a RIG-I Antiviral Pathway and Suppresses Influenza N"
+},
+{
+"id": "PMC7061886",
+"journal": "BMJ Global Health",
+"title": "Forty-two years of responding to Ebola virus outbreaks in Sub-Saharan Africa: a review"
+},
+{
+"id": "PMC7069648",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Detection of dengue virus type 2 of Indian origin in acute febrile patients in rural Kenya"
+},
+{
+"id": "PMC7069936",
+"journal": "NPJ Vaccines",
+"title": "Efficacy of FLU-v, a broad-spectrum influenza vaccine, in a randomized phase IIb human influenza challenge stu"
+},
+{
+"id": "PMC7092378",
+"journal": "Frontiers in Immunology",
+"title": "Heterogeneity of Circulating Influenza Viruses and Their Impact on Influenza Virus Vaccine Effectiveness Durin"
+},
+{
+"id": "PMC7115636",
+"journal": "Vaccine",
+"title": "Influenza B virus infections in Western Saxony, Germany in three consecutive seasons between 2015 and 2018: An"
+},
+{
+"id": "PMC7117767",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Different populations of Aedes aegypti and Aedes albopictus (Diptera: Culicidae) from Central Africa are susce"
+},
+{
+"id": "PMC7183126",
+"journal": "Systematic Reviews",
+"title": "HIV-1 integrase resistance associated mutations and the use of dolutegravir in Sub-Saharan Africa: a systemati"
+},
+{
+"id": "PMC7239338",
+"journal": "CPT: Pharmacometrics &#x00026; Systems Pharmacology",
+"title": "Modeling Favipiravir Antiviral Efficacy Against Emerging Viruses: From Animal Studies to Clinical Trials"
+},
+{
+"id": "PMC7256184",
+"journal": "Frontiers in Neurology",
+"title": "Acute Flaccid Myelitis in Children in Zhejiang Province, China"
+},
+{
+"id": "PMC7266344",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "From importation to autochthonous transmission: Drivers of chikungunya and dengue emergence in a temperate are"
+},
+{
+"id": "PMC7269036",
+"journal": "Emerging Microbes &#x00026; Infections",
+"title": "IFITM3 affects the level of antibody response after influenza vaccination"
+},
+{
+"id": "PMC7289343",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "A comparative analysis of the 2007 and 2017 Italian chikungunya outbreaks and implication for public health re"
+},
+{
+"id": "PMC6957343",
+"journal": "PLoS ONE",
+"title": "The epidemiological characteristics and spatio-temporal analysis of childhood hand, foot and mouth disease in "
+},
+{
+"id": "PMC7111105",
+"journal": "Medical Science Monitor : International Medical Journal of Experimental and Clinical Research",
+"title": "Social Capital and Sleep Quality in Individuals Who Self-Isolated for 14 Days During the Coronavirus Disease 2"
+},
+{
+"id": "PMC7115222",
+"journal": "Journal of the Royal Society Interface",
+"title": "Symbolic transfer entropy reveals the age structure of pandemic influenza transmission from high-volume influe"
+},
+{
+"id": "PMC7118655",
+"journal": "Travel Medicine and Infectious Disease",
+"title": "Mapping the incidence of the COVID-19 hotspot in Iran &#x02013; Implications for Travellers"
+},
+{
+"id": "PMC7156260",
+"journal": "Archives of Academic Emergency Medicine",
+"title": "Antiviral therapy in management of COVID-19: a systematic review on current evidence"
+},
+{
+"id": "PMC7186508",
+"journal": "Infectious Disease Modelling",
+"title": "To mask or not to mask: Modeling the potential for face mask use by the general public to curtail the COVID-19"
+},
+{
+"id": "PMC7197734",
+"journal": "International Journal of Epidemiology",
+"title": "The SARS, MERS and novel coronavirus (COVID-19) epidemics, the newest and biggest global health threats: what "
+},
+{
+"id": "PMC7201953",
+"journal": "Eurosurveillance",
+"title": "Temporal rise in the proportion of younger adults and older adolescents among coronavirus disease (COVID-19) c"
+},
+{
+"id": "PMC7202545",
+"journal": "Aging (Albany NY)",
+"title": "Geroprotective and senoremediative strategies to reduce the comorbidity, infection rates, severity, and lethal"
+},
+{
+"id": "PMC7220586",
+"journal": "European Journal of Clinical Nutrition",
+"title": "Diabetes and COVID-19: evidence, current status and unanswered research questions"
+},
+{
+"id": "PMC7228398",
+"journal": "Journal of Medical Virology",
+"title": "Coronavirus disease (COVID&#x02010;19) and neonate: What neonatologist need to know"
+},
+{
+"id": "PMC7236830",
+"journal": "The European Respiratory Journal",
+"title": "Understanding the Renin-Angiotensin-Aldosterone-SARS-CoV-Axis: A Comprehensive Review"
+},
+{
+"id": "PMC7255970",
+"journal": "Internal and Emergency Medicine",
+"title": "Providing evidence on the ongoing health care workers&#x02019; mask debate"
+},
+{
+"id": "PMC7267743",
+"journal": "Annals of Clinical Biochemistry",
+"title": "Coronavirus disease 2019 (COVID-19) and the renin-angiotensin system: A closer look at angiotensin-converting "
+},
+{
+"id": "PMC7288252",
+"journal": "GeroScience",
+"title": "The effect of social distance measures on COVID-19 epidemics in Europe: an interrupted time series analysis"
+},
+{
+"id": "PMC7288618",
+"journal": "Nature Reviews. Immunology",
+"title": "Considering how biological sex impacts immune responses and COVID-19 outcomes"
+},
+{
+"id": "PMC7297311",
+"journal": "PLoS ONE",
+"title": "Factors associated with HIV serodiscordance among couples in Mozambique: Comparison of the 2009 INSIDA and 201"
+},
+{
+"id": "PMC7297930",
+"journal": "Cardiovascular Drugs and Therapy",
+"title": "A Double-Edged Sword&#x02014;Cardiovascular Concerns of Potential Anti-COVID-19 Drugs"
+},
+{
+"id": "PMC6541733",
+"journal": "Clinical Infectious Diseases: An Official Publication of the Infectious Diseases Society of America",
+"title": "The Effect of Influenza Virus on the Human Oropharyngeal Microbiome"
+},
+{
+"id": "PMC7343303",
+"journal": "mSystems",
+"title": "Abundant and Diverse RNA Viruses in Insects Revealed by RNA-Seq Analysis: Ecological and Evolutionary Implicat"
+},
+{
+"id": "PMC7343990",
+"journal": "mBio",
+"title": "Staphylococcus aureus Lipase 1 Enhances Influenza A Virus Replication"
+},
+{
+"id": "PMC7350216",
+"journal": "Vaccines",
+"title": "The Effect of Vaccination with Live Attenuated Neethling Lumpy Skin Disease Vaccine on Milk Production and Mor"
+},
+{
+"id": "PMC7373288",
+"journal": "PLoS ONE",
+"title": "Pre-treatment drug resistance and HIV-1 genetic diversity in the rural and urban settings of Northwest-Cameroo"
+},
+{
+"id": "PMC7376533",
+"journal": "BMC Infectious Diseases",
+"title": "An outbreak of acute respiratory infection at a training base in Beijing, China due to human adenovirus type B"
+},
+{
+"id": "PMC7171518",
+"journal": "New Microbes and New Infections",
+"title": "Novel coronavirus disease (COVID-19): a pandemic (epidemiology, pathogenesis and potential therapeutics)"
+}
+],
+"last": [
+{
+"id": "PMC6031425",
+"journal": "Revista Brasileira de Terapia Intensiva",
+"title": "Chest wall effect on the monitoring of respiratory mechanics in acute\nrespiratory distress syndrome"
+},
+{
+"id": "PMC6254586",
+"journal": "Infection and Drug Resistance",
+"title": "Epidemiological and molecular analysis of avian influenza A(H7N9) virus in Shanghai, China, 2013&#x02013;2017"
+},
+{
+"id": "PMC6366427",
+"journal": "The Libyan Journal of Medicine",
+"title": "Prevalence and identification of arthropod-transmitted viruses in Kassala state, Eastern Sudan"
+},
+{
+"id": "PMC6440137",
+"journal": "Infectious Diseases of Poverty",
+"title": "Spatiotemporal characteristics and primary influencing factors of typical dengue fever epidemics in China"
+},
+{
+"id": "PMC6465516",
+"journal": "Frontiers in Neurology",
+"title": "Zika Virus Potentiates the Development of Neurological Defects and Microcephaly: Challenges and Control Strate"
+},
+{
+"id": "PMC6560071",
+"journal": "Frontiers in Microbiology",
+"title": "A Recombinant Subviral Particle-Based Vaccine Protects Magpie (Pica pica) Against West Nile Virus Infection"
+},
+{
+"id": "PMC6632129",
+"journal": "Tropical Medicine and Infectious Disease",
+"title": "Dengue in New Caledonia: Knowledge and Gaps"
+},
+{
+"id": "PMC6669537",
+"journal": "Viruses",
+"title": "High-Throughput Sequencing Reveals Differential Begomovirus Species Diversity in Non-Cultivated Plants in Nort"
+},
+{
+"id": "PMC6669682",
+"journal": "Viruses",
+"title": "Storage-Dependent Generation of Potent Anti-ZIKV Activity in Human Breast Milk"
+},
+{
+"id": "PMC6671560",
+"journal": "Virus Evolution",
+"title": "Comparing patterns and scales of plant virus phylogeography: Rice yellow mottle virus in Madagascar and in con"
+},
+{
+"id": "PMC6689664",
+"journal": "Veterinary Medicine : Research and Reports",
+"title": "Equine viral encephalitis: prevalence, impact, and management strategies"
+},
+{
+"id": "PMC6706471",
+"journal": "mSphere",
+"title": "Environmental Persistence of Influenza Viruses Is Dependent upon Virus Type and Host Origin"
+},
+{
+"id": "PMC6759472",
+"journal": "Frontiers in Microbiology",
+"title": "Selective Disruption of the Blood&#x02013;Brain Barrier by Zika Virus"
+},
+{
+"id": "PMC6776365",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Intrinsic and extrinsic drivers of transmission dynamics of hemorrhagic fever with renal syndrome caused by Se"
+},
+{
+"id": "PMC6783925",
+"journal": "Viruses",
+"title": "Phylodynamics of Influenza A/H1N1pdm09 in India Reveals Circulation Patterns and Increased Selection for Clade"
+},
+{
+"id": "PMC6792355",
+"journal": "Revista do Instituto de Medicina Tropical de S&#x000e3;o Paulo",
+"title": "Circulation of Chikungunya virus East-Central-South Africa genotype during an outbreak in 2016-17 in Piaui Sta"
+},
+{
+"id": "PMC6812269",
+"journal": "Frontiers in Microbiology",
+"title": "Monitoring Silent Spillovers Before Emergence: A Pilot Study at the Tick/Human Interface in Thailand"
+},
+{
+"id": "PMC6814692",
+"journal": "Virologica Sinica",
+"title": "Improving Cross-Protection against Influenza Virus Using Recombinant Vaccinia Vaccine Expressing NP and M2 Ect"
+},
+{
+"id": "PMC6863562",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "Correlation of the basic reproduction number (R0) and eco-environmental variables in Colombian municipalities "
+},
+{
+"id": "PMC6863932",
+"journal": "Frontiers in Immunology",
+"title": "Recombinant Haemagglutinin Derived From the Ciliated Protozoan Tetrahymena thermophila Is Protective Against I"
+},
+{
+"id": "PMC6905541",
+"journal": "PLoS ONE",
+"title": "Re-introduction of dengue virus serotype 2 in the state of Rio de Janeiro after almost a decade of epidemiolog"
+},
+{
+"id": "PMC6912104",
+"journal": "Journal of Virology",
+"title": "Differential Modulation of Innate Immune Responses in Human Primary Cells by Influenza A Viruses Carrying Huma"
+},
+{
+"id": "PMC6925897",
+"journal": "Virology Journal",
+"title": "Changes in RNA secondary structure affect NS1 protein expression during early stage influenza virus infection"
+},
+{
+"id": "PMC6955097",
+"journal": "Virus Evolution",
+"title": "Frequent cross-species transmissions of foamy virus between domestic and wild felids"
+},
+{
+"id": "PMC6956279",
+"journal": "Microorganisms",
+"title": "Development and Evaluation of a Duo Zaire ebolavirus Real-Time RT-PCR Assay Targeting Two Regions within the G"
+},
+{
+"id": "PMC6959905",
+"journal": "Medicine",
+"title": "Towards ending the human immunodeficiency virus epidemic in the US"
+},
+{
+"id": "PMC6968431",
+"journal": "Emerging Microbes &#x00026; Infections",
+"title": "Return of the founder Chikungunya virus to its place of introduction into Brazil is revealed by genomic charac"
+},
+{
+"id": "PMC6971842",
+"journal": "Wellcome Open Research",
+"title": "Randomized, double-blinded, controlled non-inferiority trials evaluating the immunogenicity and safety of frac"
+},
+{
+"id": "PMC7000767",
+"journal": "Scientific Reports",
+"title": "Association of past dengue fever epidemics with the risk of Zika microcephaly at the population level in Brazi"
+},
+{
+"id": "PMC7002310",
+"journal": "mSphere",
+"title": "Influenza A Virus Field Surveillance at a Swine-Human Interface"
+},
+{
+"id": "PMC7010294",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "An investigation into the knowledge, perceptions and role of personal protective technologies in Zika preventi"
+},
+{
+"id": "PMC7012450",
+"journal": "PLoS ONE",
+"title": "Assessing antigenic drift and phylogeny of influenza A (H1N1) pdm09 virus in Kenya using HA1 sub-unit of the h"
+},
+{
+"id": "PMC7019302",
+"journal": "Viruses",
+"title": "Multi-Approach Investigation Regarding the West Nile Virus Situation in Hungary, 2018"
+},
+{
+"id": "PMC7069216",
+"journal": "Virus Evolution",
+"title": "Public health in genetic spaces: a statistical framework to optimize cluster-based outbreak detection"
+},
+{
+"id": "PMC7075273",
+"journal": "Frontiers in Microbiology",
+"title": "Intra-Host Evolution of Norovirus GII.4 in a Chronic Infected Patient With Hematopoietic Stem Cell Transplanta"
+},
+{
+"id": "PMC7124917",
+"journal": "The American Journal of Tropical Medicine and Hygiene",
+"title": "Entomological Investigation Detects Dengue Virus Type 1 in Aedes (Stegomyia) albopictus (Skuse) during the 201"
+},
+{
+"id": "PMC7125191",
+"journal": "Scientific Reports",
+"title": "Epidemics with mutating infectivity on small-world networks"
+},
+{
+"id": "PMC7143501",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Nine-Year Nationwide Environmental Surveillance of Hepatitis E Virus in Urban Wastewaters in Italy (2011&#x020"
+},
+{
+"id": "PMC7150925",
+"journal": "Viruses",
+"title": "Peste des Petits Ruminants at the Wildlife&#x02013;Livestock Interface in the Northern Albertine Rift and Nile"
+},
+{
+"id": "PMC7160973",
+"journal": "Infectious Diseases of Poverty",
+"title": "Changes in smoking patterns after HIV diagnosis or antiretroviral treatment initiation: a global systematic re"
+},
+{
+"id": "PMC7182600",
+"journal": "Influenza and Other Respiratory Viruses",
+"title": "Antigenic variants of influenza B viruses isolated in Japan during the 2017&#x02010;2018 and 2018&#x02010;2019"
+},
+{
+"id": "PMC7187655",
+"journal": "Frontiers in Cellular and Infection Microbiology",
+"title": "An Investigation of the Effect of Transfected Defective, Ebola Virus Genomes on Ebola Replication"
+},
+{
+"id": "PMC7232498",
+"journal": "Microorganisms",
+"title": "Epidemiology and Genetic Variability of Circulating Influenza B Viruses in Uruguay, 2012&#x02013;2019"
+},
+{
+"id": "PMC7236111",
+"journal": "Virology Journal",
+"title": "Human immunodeficiency virus is a driven factor of human papilloma virus among women: evidence from a cross-se"
+},
+{
+"id": "PMC7246361",
+"journal": "Journal of Clinical Laboratory Analysis",
+"title": "Role of hematological parameters in the diagnosis of influenza virus infection in patients with respiratory tr"
+},
+{
+"id": "PMC7248199",
+"journal": "Frontiers in Cellular and Infection Microbiology",
+"title": "NLRC5 Serves as a Pro-viral Factor During Influenza Virus Infection in Chicken Macrophages"
+},
+{
+"id": "PMC7266596",
+"journal": "Virus Research",
+"title": "Porcine epidemic diarrhea virus (PEDV): An update on etiology, transmission, pathogenesis, and prevention and "
+},
+{
+"id": "PMC7290434",
+"journal": "Viruses",
+"title": "Seroprevalence of Dromedary Camel HEV in Domestic and Imported Camels from Saudi Arabia"
+},
+{
+"id": "PMC7296759",
+"journal": "Parasites &#x00026; Vectors",
+"title": "Age-structured vectorial capacity reveals timing, not magnitude of within-mosquito dynamics is critical for ar"
+},
+{
+"id": "PMC7316273",
+"journal": "PLoS ONE",
+"title": "High prevalence of DS-1-like rotavirus infection in Thai adults between 2016 and 2019"
+},
+{
+"id": "PMC7319105",
+"journal": "Ecology and Evolution",
+"title": "Prior evolution in stochastic versus constant temperatures affects RNA virus evolvability at a thermal extreme"
+},
+{
+"id": "PMC6805005",
+"journal": "PLoS Neglected Tropical Diseases",
+"title": "A systematic review and evaluation of Zika virus forecasting and prediction research during a public health em"
+},
+{
+"id": "PMC7088641",
+"journal": "Chinese Journal of Integrative Medicine",
+"title": "Can Chinese Medicine Be Used for Prevention of Corona Virus Disease 2019 (COVID-19)? A Review of Historical Cl"
+},
+{
+"id": "PMC7129118",
+"journal": "The Lancet. Planetary Health",
+"title": "Origins of MERS-CoV, and lessons for 2019-nCoV"
+},
+{
+"id": "PMC7151357",
+"journal": "The Journal of Infection",
+"title": "Herd immunity &#x02013; estimating the level required to halt the COVID-19 epidemics in affected countries"
+},
+{
+"id": "PMC7151436",
+"journal": "American Journal of Obstetrics and Gynecology",
+"title": "Care of the pregnant woman with coronavirus disease 2019 in labor and delivery: anesthesia, emergency&#x000a0;"
+},
+{
+"id": "PMC7162790",
+"journal": "International Journal of Infectious Diseases",
+"title": "The effectiveness of quarantine and isolation determine the trend of the COVID-19 epidemics in the final phase"
+},
+{
+"id": "PMC7181975",
+"journal": "Journal of Visceral Surgery",
+"title": "What do surgeons need to know about the digestive disorders and paraclinical abnormalities induced by COVID-19"
+},
+{
+"id": "PMC7182052",
+"journal": "Cureus",
+"title": "Focus on Mental Health During the Coronavirus (COVID-19) Pandemic: Applying Learnings from the Past Outbreaks"
+},
+{
+"id": "PMC7183950",
+"journal": "Digestive and Liver Disease",
+"title": "Endoscopy during the Covid-19 outbreak: experience and recommendations from a single center in a high-incidenc"
+},
+{
+"id": "PMC7192118",
+"journal": "Journal of Clinical Virology",
+"title": "A RT-PCR assay for the detection of coronaviruses from four genera"
+},
+{
+"id": "PMC7194707",
+"journal": "Research in Social &#x00026; Administrative Pharmacy",
+"title": "Pharmacists&#x02019; readiness to deal with the coronavirus pandemic: Assessing awareness and perception of ro"
+},
+{
+"id": "PMC7194797",
+"journal": "Diabetes &#x00026; Metabolic Syndrome",
+"title": "COVID-19: From bench to bed side"
+},
+{
+"id": "PMC7195990",
+"journal": "Turkish Journal of Medical Sciences",
+"title": "Coronaviruses and SARS-COV-2"
+},
+{
+"id": "PMC7196844",
+"journal": "Deutsches &#x000c4;rzteblatt International",
+"title": "Medication for COVID-19&#x02014;an Overview of Approaches Currently Under Study"
+},
+{
+"id": "PMC7198196",
+"journal": "Journal of Clinical Virology",
+"title": "Rapid and sensitive detection of SARS-CoV-2 RNA using the Simplexa&#x02122; COVID-19 direct assay"
+},
+{
+"id": "PMC7213624",
+"journal": "Chinese Medical Journal",
+"title": "Six weeks into the 2019 coronavirus disease outbreak: it is time to consider strategies to impede the emergenc"
+},
+{
+"id": "PMC7213628",
+"journal": "Chinese Medical Journal",
+"title": "Extracorporeal membrane oxygenation support in 2019 novel coronavirus disease: indications, timing, and implem"
+},
+{
+"id": "PMC7216567",
+"journal": "Eye",
+"title": "COVID19 and ophthalmology: a brief summary of the literature"
+},
+{
+"id": "PMC7218355",
+"journal": "Asian Cardiovascular &#x00026; Thoracic Annals",
+"title": "General thoracic surgery services across Asia during the 2020 COVID-19 pandemic"
+},
+{
+"id": "PMC7219790",
+"journal": "PLoS Computational Biology",
+"title": "Inference on dengue epidemics with Bayesian regime switching models"
+},
+{
+"id": "PMC7224512",
+"journal": "PLoS ONE",
+"title": "Herd immunity and a vaccination game: An experimental study"
+},
+{
+"id": "PMC7229974",
+"journal": "European Journal of Internal Medicine",
+"title": "Why should we use convalescent plasma for COVID-19?"
+},
+{
+"id": "PMC7234687",
+"journal": "Western Journal of Emergency Medicine",
+"title": "Definitive Airway Management of Patients with a King Laryngeal Tube&#x02122; in Place in the COVID-19 Pandemic"
+},
+{
+"id": "PMC7238743",
+"journal": "Eurosurveillance",
+"title": "Mortality impacts of the coronavirus disease (COVID-19) outbreak by sex and age: rapid mortality surveillance "
+},
+{
+"id": "PMC7246053",
+"journal": "Journal of Oral and Maxillofacial Surgery",
+"title": "Considerations for Oral and Maxillofacial Surgeons in COVID-19 Era: Can We Sustain the Solutions to Keep Our P"
+},
+{
+"id": "PMC7246223",
+"journal": "International Orthopaedics",
+"title": "Loud and silent epidemics in the third millennium: tuning-up the volume"
+},
+{
+"id": "PMC7263255",
+"journal": "Life Sciences",
+"title": "Potential therapeutic targets for combating SARS-CoV-2: Drug repurposing, clinical trials and recent advanceme"
+},
+{
+"id": "PMC7278986",
+"journal": "International Journal of Molecular Sciences",
+"title": "The Role of Lipid Metabolism in COVID-19 Virus Infection and as a Drug Target"
+},
+{
+"id": "PMC6743794",
+"journal": "PLoS Pathogens",
+"title": "The NLRP3 inflammasome is involved with the pathogenesis of Mayaro virus"
+},
+{
+"id": "PMC7345099",
+"journal": "Diagnostics",
+"title": "NS1 Recombinant Proteins Are Efficiently Produced in Pichia pastoris and Have Great Potential for Use in Diagn"
+},
+{
+"id": "PMC7189021",
+"journal": "Zeitschrift Fur Gesundheitswissenschaften",
+"title": "Will the antimalarial drug take over to combat COVID-19?"
+},
+{
+"id": "PMC7236853",
+"journal": "Journal of Hypertension",
+"title": "Influence of inhibitors of the renin&#x02013;angiotensin system on risk of acute respiratory distress syndrome"
+},
+{
+"id": "PMC7264920",
+"journal": "Molecular Cancer",
+"title": "Severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2): a review"
+},
+{
+"id": "PMC7266578",
+"journal": "Medicine in Drug Discovery",
+"title": "Vitamin D Levels and COVID-19 Susceptibility: Is there any Correlation?"
+},
+{
+"id": "PMC7267122",
+"journal": "Reviews in Medical Virology",
+"title": "Three months of COVID&#x02010;19: A systematic review and meta&#x02010;analysis"
+},
+{
+"id": "PMC7280142",
+"journal": "European Urology Focus",
+"title": "COVID-19 and Kidney Disease: Molecular Determinants and Clinical Implications in Renal Cancer"
+},
+{
+"id": "PMC7318922",
+"journal": "International Journal of Women's Dermatology",
+"title": "The rise and evolution of COVID-19"
+},
+{
+"id": "PMC7319644",
+"journal": "Journal of Gynecology Obstetrics and Human Reproduction",
+"title": "SARS-CoV, MERS-CoV and SARS-CoV-2 infections in pregnancy and fetal development"
+},
+{
+"id": "PMC7320840",
+"journal": "Sn Comprehensive Clinical Medicine",
+"title": "Novel Coronavirus (nCoV): a Bitter Old Enemy in a New Avatar"
+},
+{
+"id": "PMC7328712",
+"journal": "Drugs in Context",
+"title": "Coronavirus disease 2019 (COVID-19): latest developments in potential treatments"
+},
+{
+"id": "PMC7332457",
+"journal": "Cell Reports",
+"title": "Potential Causes and Consequences of Gastrointestinal Disorders during a SARS-CoV-2 Infection"
+},
+{
+"id": "PMC7335730",
+"journal": "Current Tropical Medicine Reports",
+"title": "Obesity, Cardiovascular Disease, and Influenza: How Are They Connected?"
+},
+{
+"id": "PMC7343578",
+"journal": "Reviews in Endocrine &#x00026; Metabolic Disorders",
+"title": "Endocrine and metabolic aspects of the COVID-19 pandemic"
+},
+{
+"id": "PMC7346995",
+"journal": "Allergy, Asthma &#x00026; Immunology Research",
+"title": "Management of Allergic Patients During the COVID-19 Pandemic in Asia"
+},
+{
+"id": "PMC7359800",
+"journal": "Journal of Infection and Public Health",
+"title": "Immune response in COVID-19: A review"
+},
+{
+"id": "PMC7360125",
+"journal": "Rheumatology International",
+"title": "Autoimmune and rheumatic musculoskeletal diseases as a consequence of SARS-CoV-2 infection and its treatment"
+},
+{
+"id": "PMC7361338",
+"journal": "Journal of Clinical Apheresis",
+"title": "Convalescent plasma therapy in patients with COVID&#x02010;19"
+},
+{
+"id": "PMC7369569",
+"journal": "Infectious Diseases of Poverty",
+"title": "Biological, clinical and epidemiological features of COVID-19, SARS and MERS and AutoDock simulation of ACE2"
+},
+{
+"id": "PMC7370876",
+"journal": "Nature Reviews. Cardiology",
+"title": "COVID-19 and cardiovascular disease: from basic mechanisms to clinical perspectives"
+},
+{
+"id": "PMC7377207",
+"journal": "Biological Procedures Online",
+"title": "Potential Drugs and Remedies for the Treatment of COVID-19: a Critical Review"
+},
+{
+"id": "PMC7392210",
+"journal": "Biochemical Pharmacology",
+"title": "COVID-19: An overview of the current pharmacological interventions, vaccines, and clinical trials"
+},
+{
+"id": "PMC7400365",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Hepatitis C Reinfection in People Who Inject Drugs in Resource-Limited Countries: A Systematic Review and Anal"
+},
+{
+"id": "PMC7403001",
+"journal": "Innovation (New York, N.y.)",
+"title": "Early Research on COVID-19: A Bibliometric Analysis"
+},
+{
+"id": "PMC7405037",
+"journal": "Depression and Anxiety",
+"title": "A health care workers mental health crisis line in the age of COVID&#x02010;19"
+},
+{
+"id": "PMC7405653",
+"journal": "Revista da Sociedade Brasileira de Medicina Tropical",
+"title": "Update on the treatment of musculoskeletal manifestations in\nchikungunya fever: a guideline"
+},
+{
+"id": "PMC7410434",
+"journal": "The American Journal of Tropical Medicine and Hygiene",
+"title": "Responding to the Challenge of the Dual COVID-19 and Ebola Epidemics in the Democratic Republic of Congo&#x020"
+},
+{
+"id": "PMC7410516",
+"journal": "Neurological Sciences",
+"title": "Challenges and management of neurological and psychiatric manifestations in SARS-CoV-2 (COVID-19) patients"
+},
+{
+"id": "PMC7412427",
+"journal": "Viruses",
+"title": "Combinatory Treatment with Oseltamivir and Itraconazole Targeting Both Virus and Host Factors in Influenza A V"
+},
+{
+"id": "PMC7413162",
+"journal": "Journal of the Neurological Sciences",
+"title": "Neurological complications of coronavirus infection; a comparative review and lessons learned during the COVID"
+},
+{
+"id": "PMC7414743",
+"journal": "BMC Infectious Diseases",
+"title": "What is needed to achieve HCV microelimination among HIV-infected populations in Andalusia, Spain: a modeling "
+},
+{
+"id": "PMC7419580",
+"journal": "Frontiers in Medicine",
+"title": "Secondary Bacterial Infections in Patients With Viral Pneumonia"
+},
+{
+"id": "PMC7426275",
+"journal": "Antiviral Research",
+"title": "Development of antibody-based assays for high throughput discovery and mechanistic study of antiviral agents a"
+},
+{
+"id": "PMC7428753",
+"journal": "Indian Pacing and Electrophysiology Journal",
+"title": "Incidence and impact of cardiac arrhythmias in coronavirus disease 2019 (COVID-19): A systematic review and me"
+},
+{
+"id": "PMC7432271",
+"journal": "International Journal of Molecular Sciences",
+"title": "COVID-19: The Immune Responses and Clinical Therapy Candidates"
+},
+{
+"id": "PMC7439087",
+"journal": "Phytomedicine",
+"title": "Prevention and treatment of COVID-19 using Traditional Chinese Medicine: A review"
+},
+{
+"id": "PMC7444586",
+"journal": "PLoS ONE",
+"title": "Age could be driving variable SARS-CoV-2 epidemic trajectories worldwide"
+},
+{
+"id": "PMC7445369",
+"journal": "Neuroepidemiology",
+"title": "COVID-19 Infection and Neurological Complications: Present Findings and Future Predictions"
+},
+{
+"id": "PMC7446744",
+"journal": "Pulmonary Therapy",
+"title": "The Interplay Between Coagulation and Inflammation Pathways in COVID-19-Associated Respiratory Failure: A Narr"
+},
+{
+"id": "PMC7453465",
+"journal": "The Journal of International Medical Research",
+"title": "Understanding the epidemiology, pathophysiology, diagnosis and management of SARS-CoV-2"
+},
+{
+"id": "PMC7458227",
+"journal": "Medicine",
+"title": "Traditional Chinese medicine for corona virus disease 2019"
+},
+{
+"id": "PMC7459861",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "The Global Emergency of Novel Coronavirus (SARS-CoV-2): An Update of the Current Status and Forecasting"
+},
+{
+"id": "PMC7460939",
+"journal": "Journal of Public Affairs",
+"title": "The role of university teaching staff members in cognitive awareness and raising the level of health protectio"
+},
+{
+"id": "PMC7462115",
+"journal": "Biological Procedures Online",
+"title": "Potential Diagnostic Systems for Coronavirus Detection: a Critical Review"
+},
+{
+"id": "PMC7462660",
+"journal": "Heart Failure Reviews",
+"title": "Renin-angiotensin-system inhibition in the context of corona virus disease-19: experimental evidence, observat"
+},
+{
+"id": "PMC7463108",
+"journal": "Journal of Neuroimmune Pharmacology",
+"title": "Opioid and neuroHIV Comorbidity &#x02013; Current and Future Perspectives"
+},
+{
+"id": "PMC7464724",
+"journal": "Microorganisms",
+"title": "Epidemic Alphaviruses: Ecology, Emergence and Outbreaks"
+},
+{
+"id": "PMC7472261",
+"journal": "Viruses",
+"title": "Genetic Features of HIV-1 Integrase Sub-Subtype A6 Predominant in Russia and Predicted Susceptibility to INSTI"
+},
+{
+"id": "PMC7478670",
+"journal": "Medicine",
+"title": "Qingfei Paidu decoction for treating COVID-19"
+},
+{
+"id": "PMC7479474",
+"journal": "Canadian Respiratory Journal",
+"title": "Tuberculosis and COVID-19: Lessons from the Past Viral Outbreaks and Possible Future Outcomes"
+},
+{
+"id": "PMC7480504",
+"journal": "Infection Ecology &#x00026; Epidemiology",
+"title": "Role of Environmental Temperature on the Attack rate and Case fatality rate of Coronavirus Disease 2019 (COVID"
+},
+{
+"id": "PMC7485819",
+"journal": "PLoS ONE",
+"title": "Development of a multiplex isothermal amplification molecular diagnosis method for on-site diagnosis of influe"
+},
+{
+"id": "PMC7493780",
+"journal": "Journal of the Chinese Medical Association",
+"title": "Cardiovascular manifestation and treatment in COVID-19"
+},
+{
+"id": "PMC7498210",
+"journal": "Archives of Medical Research",
+"title": "Targeting SARS-CoV-2 Main Protease: A Computational Drug Repurposing Study"
+},
+{
+"id": "PMC7502134",
+"journal": "BioMed Research International",
+"title": "Towards Targeted Interventions in Low- and Middle-Income Countries: Risk Profiles of People Who Inject Drugs i"
+},
+{
+"id": "PMC7505804",
+"journal": "Omega",
+"title": "Optimising the assignment of swabs and reagent for PCR testing during a viral epidemic&#x02606;"
+},
+{
+"id": "PMC7509820",
+"journal": "Infectious Agents and Cancer",
+"title": "Clinical management of lung cancer patients during the outbreak of COVID-19 epidemic"
+},
+{
+"id": "PMC7511040",
+"journal": "Annals of Saudi Medicine",
+"title": "Saudi Heart Rhythm Society Task Force on Management of Potential Arrhythmogenicity Associated with Pharmacothe"
+},
+{
+"id": "PMC7512176",
+"journal": "Journal of Clinical Microbiology",
+"title": "A Comprehensive Genomics Solution for HIV Surveillance and Clinical Monitoring in Low-Income Settings"
+},
+{
+"id": "PMC7518803",
+"journal": "Life Sciences",
+"title": "Mechanisms and treatments of myocardial injury in patients with corona virus disease 2019"
+},
+{
+"id": "PMC7536932",
+"journal": "Reviews in Medical Virology",
+"title": "Azithromycin in viral infections"
+},
+{
+"id": "PMC7558548",
+"journal": "Journal of Translational Medicine",
+"title": "A painful lesson from the COVID-19 pandemic: the need for broad-spectrum, host-directed antivirals"
+},
+{
+"id": "PMC2802127",
+"journal": "Drug design, development and therapy",
+"title": "Effect of combinations of antiviral drugs on herpes simplex encephalitis"
+},
+{
+"id": "PMC3184032",
+"journal": "Mayo Clinic Proceedings",
+"title": "Antiviral Drugs for Viruses Other Than Human Immunodeficiency Virus"
+},
+{
+"id": "PMC3322031",
+"journal": "Emerging Infectious Diseases",
+"title": "Rare Influenza A (H3N2) Variants with Reduced Sensitivity to Antiviral Drugs"
+},
+{
+"id": "PMC4531042",
+"journal": "Infection and Drug Resistance",
+"title": "Letermovir and inhibitors of the terminase complex: a promising new class of investigational antiviral drugs a"
+},
+{
+"id": "PMC7033915",
+"journal": "Open Forum Infectious Diseases",
+"title": "Frequency of Potential Drug&#x02013;Drug Interactions in the Changing Field of HCV Therapy"
+},
+{
+"id": "PMC7049676",
+"journal": "Hepatology Communications",
+"title": "Chronic Viral Hepatitis: Current Management and Future Directions"
+},
+{
+"id": "PMC7077210",
+"journal": "Viruses",
+"title": "Antiviral Ranpirnase TMR-001 Inhibits Rabies Virus Release and Cell-to-Cell Infection In Vitro"
+},
+{
+"id": "PMC7102522",
+"journal": "Drug Discovery Today",
+"title": "Recent discovery and development of inhibitors targeting coronaviruses"
+},
+{
+"id": "PMC7105343",
+"journal": "ecancermedicalscience",
+"title": "Associations between immune-suppressive and stimulating drugs and novel COVID-19&#x02014;a systematic review o"
+},
+{
+"id": "PMC7127483",
+"journal": "PeerJ",
+"title": "Prediction of antiviral drugs against African swine fever viruses based on protein&#x02013;protein interaction"
+},
+{
+"id": "PMC7128395",
+"journal": "Kidney International Reports",
+"title": "Management of Patients on Dialysis and With Kidney Transplantation During the SARS-CoV-2 (COVID-19) Pandemic i"
+},
+{
+"id": "PMC7129535",
+"journal": "Journal of Microbiology, Immunology, and Infection",
+"title": "Treatment options for COVID-19: The reality and challenges"
+},
+{
+"id": "PMC7139247",
+"journal": "International Journal of Antimicrobial Agents",
+"title": "Coronavirus disease 2019 (COVID-19): current status and future perspectives"
+},
+{
+"id": "PMC3561042",
+"journal": "PLoS Computational Biology",
+"title": "Integrating Phylodynamics and Epidemiology to Estimate Transmission Diversity in Viral Epidemics"
+},
+{
+"id": "PMC7157669",
+"journal": "Pathogens",
+"title": "Evolutionary Trajectory for the Emergence of Novel Coronavirus SARS-CoV-2"
+},
+{
+"id": "PMC7190753",
+"journal": "Vaccine: X",
+"title": "Reduction of foot-and-mouth disease virus transmission in cattle vaccinated one or two weeks before challenge "
+},
+{
+"id": "PMC7190947",
+"journal": "World Journal of Clinical Cases",
+"title": "Stability and infectivity of coronaviruses in inanimate environments"
+},
+{
+"id": "PMC7200363",
+"journal": "Schizophrenia Research",
+"title": "The potential impact of COVID-19 on psychosis: A rapid review of contemporary epidemic and pandemic research"
+},
+{
+"id": "PMC7228390",
+"journal": "Journal of Medical Virology",
+"title": "The transmission and diagnosis of 2019 novel coronavirus infection disease (COVID&#x02010;19): A Chinese persp"
+},
+{
+"id": "PMC7239023",
+"journal": "Journal of Anxiety Disorders",
+"title": "Health anxiety, cyberchondria, and coping in the current COVID-19 pandemic: Which factors are related to coron"
+},
+{
+"id": "PMC7258754",
+"journal": "The Indian Journal of Medical Research",
+"title": "Laboratory preparedness for SARS-CoV-2 testing in India: Harnessing a network of Virus Research &#x00026; Diag"
+},
+{
+"id": "PMC7268841",
+"journal": "Annals of Surgery",
+"title": "Personal Protective Equipment and COVID-19"
+},
+{
+"id": "PMC7292941",
+"journal": "Cardiology and Therapy",
+"title": "Cardiovascular Implications and Therapeutic Considerations in COVID-19 Infection"
+},
+{
+"id": "PMC7297137",
+"journal": "Journal of Neurovirology",
+"title": "The &#x0201c;Three Italy&#x0201d; of the COVID-19 epidemic and the possible involvement of SARS-CoV-2 in trigg"
+},
+{
+"id": "PMC7305905",
+"journal": "Current Research in Translational Medicine",
+"title": "COVID-19 paraclinical diagnostic tools: Updates and future trends"
+},
+{
+"id": "PMC7308593",
+"journal": "Frontiers in Immunology",
+"title": "Immune Response, Inflammation, and the Clinical Spectrum of COVID-19"
+},
+{
+"id": "PMC7309765",
+"journal": "Biologicals",
+"title": "SARS-CoV-2: Virology, epidemiology, immunology and vaccine development"
+},
+{
+"id": "PMC7311007",
+"journal": "BMJ Paediatrics Open",
+"title": "Role of children in the transmission of the COVID-19 pandemic: a rapid scoping review"
+},
+{
+"id": "PMC7313005",
+"journal": "International Journal of Environmental Research and Public Health",
+"title": "Preparedness and Preventive Behaviors for a Pandemic Disaster Caused by COVID-19 in Serbia"
+},
+{
+"id": "PMC7314503",
+"journal": "Turkish Journal of Biology",
+"title": "SARS-CoV-2 neutralizing antibody development strategies"
+},
+{
+"id": "PMC7326396",
+"journal": "Infection and Drug Resistance",
+"title": "Indicators of Critical Illness and Predictors of Mortality in COVID-19 Patients"
+},
+{
+"id": "PMC2927599",
+"journal": "BMC Infectious Diseases",
+"title": "Ferret badger rabies origin and its revisited importance as potential source of rabies transmission in Southea"
+}
+]
+}

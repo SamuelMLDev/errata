@@ -64,6 +64,7 @@ export function Reader(p: ReaderProps) {
     return { top: top - v.top, h: Math.max(160, bottom - top) }
   }
   const show = (rects: Rect[], ms = 460): number => {
+    if (!rects.length) return 0
     const v = view.current!, u = union(rects), z = zone(), y = u.y * fit.s - v.scrollTop, h = u.h * fit.s
     if (y > z.top + 34 && y + h < z.top + z.h - 40) return 0
     const want = h < z.h - 90 ? u.y * fit.s - z.top - (z.h - h) * .42 : rects[0]!.y * fit.s - z.top - z.h * .36
@@ -139,7 +140,7 @@ export function Reader(p: ReaderProps) {
   const chains = useMemo(() => all.map((f, i) => {
     const c = report.claims.find(k => k.id === f.verdict.claim); if (!f.chain || !c) return null
     const n = geo.get(f.chain.number), r = geo.get(f.chain.result), cl = geo.get(c.anchor); if (!n || !r || !cl) return null
-    return { f, one: n === r ? '' : wire(n, r, pages, fit.margin * .7, i + 9).main, two: wire(r, cl, pages, fit.margin, i + 12).main }
+    return { f, one: n === r ? '' : wire(n, r, pages, fit.margin * .7, i + 9).main, two: wire(r, { ...cl, rects: cl.rects.slice(-1) }, pages, fit.margin, i + 12).main }
   }), [geo, fit.margin, all, report.claims])
   const threads = useMemo(() => report.claims.map((c, i) => { const a = geo.get(c.anchor), b = c.result ? geo.get(c.result) : null; return a && b ? wire(a, b, pages, fit.margin * (.35 + i * .2), i + 21).main : '' }), [geo, fit.margin, report.claims])
   const holes = useMemo(() => {

@@ -5,7 +5,7 @@ export const KIND_NAME: Record<Kind, string> = { trial: 'a randomised trial', ob
 export function kindOf(c: Ctx): Kind {
   const own = c.P.sentences.filter(s => ['abstract', 'methods', 'front', 'front2'].includes(s.section)).map(s => s.text).join(' ') + ' ' + c.T.slice(...c.P.title), n = (r: RegExp) => (own.match(r) ?? []).length
   if (/systematic review|meta-analy|scoping review|literature review|narrative review/i.test(c.T.slice(...c.P.title)) || n(/\b(we|databases?|pubmed|medline)\b[^.]{0,60}\b(search|review)/gi) >= 2) return 'review'
-  if (n(/randomi[sz]ed|randomly (assigned|allocated)|assigned (at random|using a random)|at random to/gi) >= 1 && n(/\b(trial|arm|placebo|allocation|intervention group|control group|patients)\b/gi) >= 2 && !/non-?randomi/i.test(own)) return 'trial'
+  if (n(/were randomi[sz]ed|randomi[sz]ed (controlled |clinical |double|trial|to\b|placebo|open)|randomly (assigned|allocated)|assigned (at random|using a random|to [^.]{3,60}using a random)|at random to/gi) >= 1 && n(/\b(trial|arm|placebo|allocation|intervention group|control group|patients)\b/gi) >= 2 && !/non-?randomi/i.test(own)) return 'trial'
   if (n(/sensitivity and specificity|diagnostic accuracy|reference standard|gold standard/gi) >= 2) return 'diagnostic'
   if (n(/randomly (assigned|allocated)|between-(subjects|participants)|within-(subjects|participants)|experimental condition/gi) >= 1) return 'experiment'
   if (n(/cohort|case-control|cross-sectional|retrospective|prospective|observational|registry|surveillance|medical records/gi) >= 1) return 'observational'
@@ -16,7 +16,7 @@ export function kindOf(c: Ctx): Kind {
 const plain = (over: Partial<Raw> & Pick<Raw, 'key' | 'check' | 'name' | 'headline' | 'explain' | 'innocent' | 'action'>): Raw => ({ label: 'likely', size: .05, marks: [], evidence: [], evidenceName: '', correction: null, effect: { kind: 'other' }, numberText: '', resultText: '', weight: 'minor', ...over })
 /** Looks through the whole paper, with several wordings, before saying that something is missing. */
 export function missing(c: Ctx, kind: Kind): Result & { items: string[] } {
-  const all = c.T, n = c.P.pages.length, title: Span = { a: c.P.title[0], b: Math.min(c.P.title[1], c.P.title[0] + 90) }, found: Raw[] = [], items: string[] = []
+  const all = c.T, n = c.P.pages.length, found: Raw[] = [], items: string[] = []
   const people = new RegExp('\\b(participants?|patients?|volunteers?|respondents?|informed consent)\\b', 'i').test(all) && kind !== 'review', where = `We searched all ${n} pages`
   const want: { id: string; item: string; when: boolean; r: RegExp; what: string; todo: string; ask: string; inn: string }[] = [
     { id: 'funding', item: 'Funding', when: true, r: /\b(funding|funded|funder|financial(ly)? support|supported (by|in part)|grants?\b|sponsor|no (specific )?(financial )?support|financial disclosure|received no)/i, what: 'who paid for the study', todo: 'Add a funding statement, even if there was none.', ask: 'Ask who paid for the study.', inn: 'It may be on the journal’s web page, or in a separate file.' },
@@ -27,7 +27,7 @@ export function missing(c: Ctx, kind: Kind): Result & { items: string[] } {
     { id: 'registration', item: 'Trial registration', when: kind === 'trial', r: /NCT\s?\d{8}|ISRCTN|EudraCT|ACTRN|ChiCTR|clinical ?trials\.gov|registered (at|with|in|on)|registration|\bregister(ed)?\b|IRCT|DRKS|UMIN|CTRI/i, what: 'a trial registration number', todo: 'Add the registration number, or say that the trial wasn’t registered.', ask: 'Ask whether the trial was registered beforehand.', inn: 'Older or smaller trials were often not registered.' },
   ]
   for (const w of want) { if (!w.when) continue; items.push(w.item); if (w.r.test(all)) continue
-    found.push(plain({ key: `m-${w.id}`, check: 'missing', label: w.id === 'registration' ? 'expert' : 'likely', name: `No mention of ${w.what.replace(/^why that number of people was chosen$/, 'how the size was chosen').replace(/^(who paid for the study)$/, 'who paid')}`, headline: `The paper doesn't seem to say ${/^(ethics|a trial)/.test(w.what) ? `anything about ${w.what}` : w.what}.`, explain: `${where} for it, using several wordings, and didn't find one.`, innocent: w.inn, action: { they: w.todo, ask: w.ask }, marks: title.b > title.a ? [title] : [] })) }
+    found.push(plain({ key: `m-${w.id}`, check: 'missing', label: w.id === 'registration' ? 'expert' : 'likely', name: `No mention of ${w.what.replace(/^why that number of people was chosen$/, 'how the size was chosen').replace(/^(who paid for the study)$/, 'who paid')}`, headline: `The paper doesn't seem to say ${/^(ethics|a trial)/.test(w.what) ? `anything about ${w.what}` : w.what}.`, explain: `${where} for it, using several wordings, and didn't find one.`, innocent: w.inn, action: { they: w.todo, ask: w.ask } })) }
   return { found, looked: items.length, what: 'Things a paper should say', items }
 }
 /** Several outcomes compared, with nothing said about allowing for it. */

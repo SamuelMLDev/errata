@@ -3,7 +3,7 @@ import { cellNum, context, dataRows, DEC, INT, int, match, NUMWORD, PEOPLE, roun
 import { etaP, grim, maxSD, num, overlaps, pChi, pF, pR, prints, pT, pZ, showP, type Num } from '../stats/dist'
 import type { Paper, Sentence } from '../pdf/types'
 
-const P_VAL = 'p(?:\\s?-?\\s?values?)?\\s*(=|<|>|≤|≥)\\s*(1\\.0+|0?\\.\\d+)'
+const P_VAL = '[pP](?:\\s?-?\\s?[Vv]alues?)?\\s*(=|<|>|≤|≥)\\s*(1\\.0+|0?\\.\\d+)'
 const correctionsUsed = (c: Ctx) => c.has(/bonferroni|holm|false discovery|benjamini|tukey|scheff|greenhouse|huynh|sidak|šid|adjusted p|corrected p|multiple comparisons? (was|were|correction)|permutation|bootstrap/i)
 const oneSided = (c: Ctx) => c.has(/one[- ](tailed|sided)|1[- ](tailed|sided)|directional (test|hypothes)/i)
 
@@ -58,21 +58,24 @@ const dedupe = (f: Raw[]) => f.filter((x, i) => f.findIndex(y => y.marks[0]!.a =
 /** 1a. Percentages printed beside their own counts. */
 export function percentages(c: Ctx): Result {
   const found: Raw[] = []; let looked = 0; const weighted = c.has(/\bweighted (percent|proportion|prevalence|estimate)|survey weights?|age-(adjusted|standardi[sz]ed)/i)
-  const forms = [{ r: new RegExp(`${INT}\\s?(/|of|out of)\\s?(?:the |a total of |all )?${INT}([^.;()%\\d]{0,45})[(\\[]\\s?(\\d+(?:\\.\\d+)?)\\s?%`), x: 1, n: 3, p: 5 }, { r: new RegExp(`(\\d+(?:\\.\\d+)?)\\s?%\\s?[(\\[]\\s?(?:n\\s?=\\s?)?${INT}\\s?(/|of|out of)\\s?(?:the )?${INT}\\s?[)\\],;]`), x: 2, n: 4, p: 1 }]
+  const forms = [{ r: new RegExp(`${INT}\\s?(/|of|out of)\\s?(?:the |a total of |all )?${INT}([^.;()%\\d]{0,45})[(\\[]\\s?(\\d+(?:\\.\\d+)?)\\s?%\\s?(?=[)\\],;:])`), x: 1, n: 3, p: 5 }, { r: new RegExp(`(\\d+(?:\\.\\d+)?)\\s?%\\s?[(\\[]\\s?(?:n\\s?=\\s?)?${INT}\\s?(/|of|out of)\\s?(?:the )?${INT}\\s?[)\\],;]`), x: 2, n: 4, p: 1 }]
   for (const { r, x, n, p } of forms) for (const h of match(c, r)) {
-    const X = int(h.m[x]!), N = int(h.m[n]!), pct = num(h.m[p]!); if (!N || X > N || N < 4 || pct.v > 100 || (X > 1899 && N < 2100 && N - X < 40) || /[-–.\d]$/.test(c.T.slice(h.a - 1, h.a))) continue
-    looked++; const real = (100 * X) / N, u = 10 ** -pct.dp; if (Math.abs(real - pct.v) <= Math.max(.1, u) + 1e-9 || weighted) continue
+    const X = int(h.m[x]!), N = int(h.m[n]!), pct = num(h.m[p]!); if (!N || X > N || N < 4 || pct.v > 100 || (X > 1899 && N < 2100 && N - X < 40) || (N <= 100 && /scale|score|point|visual/i.test(h.m[0])) || /[<>≥≤]\s?$/.test(c.T.slice(h.a - 2, h.a)) || /\b(almost|about|nearly|around|approximately|roughly|over|more than|less than|up to|at least|circa|some|~)\s?$/i.test(c.T.slice(Math.max(0, h.at(p).a - 16), h.at(p).a)) || /[-–.\d]$/.test(c.T.slice(h.a - 1, h.a))) continue
+    looked++; const real = (100 * X) / N, u = 10 ** -pct.dp; if (Math.abs(real - pct.v) <= Math.max(.15, u) + 1e-9 || weighted) continue
     // The percentage may leave out people with no answer. That can only make it larger.
     const missing = pct.v > real && (100 * X) / pct.v > N * .8, d = Math.abs(real - pct.v), good = round(real, pct.dp), at = { a: h.at(p).a, b: h.at(p).b + 1 }
     found.push(shareFinding(c, { X, N, was: pct, good, at, xAt: h.at(x), nAt: h.at(n), label: missing ? 'likely' : 'proven', slight: d < 2 && d / real < .1, evidenceName: c.where(h.at(x).a), extra: '' }))
   }
+  // Tables: a cell that gives the count, the total and the percentage together.
+  if (!weighted) for (const t of c.P.tables) for (const r of t.rows) for (const cell of r.cells) { const m = cell.text.match(/^(?:=\s?)?(\d[\d,]*)\s?\/\s?(\d[\d,]*)\s?[(\[]\s?(\d+(?:\.\d+)?)\s?%?\s?[)\]]/); if (!m || (!/%/.test(cell.text) && !/%/.test(t.heads.join(' ') + c.T.slice(...t.caption) + (r.cells[0]?.text ?? '')))) continue; const X = int(m[1]!), N = int(m[2]!), pct = num(m[3]!); if (!N || X > N || N < 4 || pct.v > 100) continue; looked++; const real = (100 * X) / N; if (Math.abs(real - pct.v) <= Math.max(.15, 10 ** -pct.dp) + 1e-9) continue
+    const d = Math.abs(real - pct.v), p0 = cell.a + cell.text.indexOf(m[3]!, m[0].search(/[(\[]/)), n0 = cell.a + cell.text.indexOf(m[2]!, cell.text.indexOf('/')), x0 = cell.a + cell.text.indexOf(m[1]!); found.push(shareFinding(c, { X, N, was: pct, good: round(real, pct.dp), at: { a: p0, b: p0 + m[3]!.length }, xAt: { a: x0, b: x0 + m[1]!.length }, nAt: { a: n0, b: n0 + m[2]!.length }, label: pct.v > real && (100 * X) / pct.v > N * .8 ? 'likely' : 'proven', slight: d < 2 && d / Math.max(.01, real) < .1, evidenceName: t.id, extra: '' })) }
   // Tables: "24 (53.3)" under a heading that gives the size of the group.
   for (const t of c.P.tables) { if (!t.sure) continue
     for (let k = 1; k < t.cols; k++) {
       const m = t.heads[k]!.match(/\bn\s?=\s?(\d{1,3}(?:,\d{3})+|\d+)/i); if (!m || (t.heads[k]!.match(/\bn\s?=/gi) ?? []).length > 1) continue; const N = int(m[1]!); let good = 0; const bad: { X: number; p: Num; at: Span; xAt: Span; row: string }[] = []
       for (const r of dataRows(t)) { const cell = r.cells.find(q => q.c === k); if (!cell || !r.sure || r.cells.some(q => q.c === 0 && /\bn\s?=|median|mean|IQR|SD|range|years|week/i.test(q.text))) continue
         const q = cell.text.match(/^(\d{1,3}(?:,\d{3})+|\d+)\s?\(\s?(\d+(?:\.\d+)?)\s?%?\s?\)/); if (!q) continue; const X = int(q[1]!), p = num(q[2]!); if (X > N || p.v > 100) continue; looked++
-        if (Math.abs((100 * X) / N - p.v) <= Math.max(.1, 10 ** -p.dp) + 1e-9) good++; else bad.push({ X, p, at: { a: cell.a + q[0].indexOf('(') + 1, b: cell.a + q[0].lastIndexOf(q[2]!) + q[2]!.length }, xAt: { a: cell.a, b: cell.a + q[1]!.length }, row: r.cells.find(q => q.c === 0)?.text ?? '' }) }
+        if (Math.abs((100 * X) / N - p.v) <= Math.max(.15, 10 ** -p.dp) + 1e-9) good++; else bad.push({ X, p, at: { a: cell.a + q[0].indexOf('(') + 1, b: cell.a + q[0].lastIndexOf(q[2]!) + q[2]!.length }, xAt: { a: cell.a, b: cell.a + q[1]!.length }, row: r.cells.find(q => q.c === 0)?.text ?? '' }) }
       if (good < 5 || bad.length > Math.max(2, good * .25)) continue // the heading isn't the total for these rows
       for (const b of bad) if (b.p.v < (100 * b.X) / N - 10 ** -b.p.dp) found.push(shareFinding(c, { X: b.X, N, was: b.p, good: round((100 * b.X) / N, b.p.dp), at: b.at, xAt: b.xAt, nAt: null, label: 'likely', slight: true, evidenceName: t.id, extra: ` This is the row "${clip(b.row, 50)}".` }))
     } }
@@ -141,7 +144,7 @@ export function intervals(c: Ctx): Interval[] {
   for (const h of match(c, r)) {
     const est = val(h.m[1]!), lo = val(h.m[2]!), hi = val(h.m[4]!); if (!(lo.v < hi.v)) continue
     const before = c.T.slice(Math.max(h.s.a, h.a - 60), h.a), ratio = [...before.matchAll(new RegExp(RATIO, 'g'))].at(-1)?.[1] ?? null
-    if (/number needed|NNT|NNH/i.test(h.s.text.slice(Math.max(0, h.a - h.s.a - 200), h.a - h.s.a)) || /\d\s?$/.test(before)) continue
+    if (/number needed|NNT|NNH/i.test(h.s.text.slice(Math.max(0, h.a - h.s.a - 200), h.a - h.s.a)) || /\d\s*$/.test(before) || /(±|\+\/-|\bs\.?d\.?|\bs\.?e\.?(m\.?)?|deviation|error)\s*[=:(]?\s*$/i.test(before) || (/^\d{4}$/.test(h.m[1]!) && est.v > 1899 && est.v < 2100)) continue
     if (/[=<>]\s?$/.test(before) && /\bp\s?[=<>]\s?$/i.test(before)) continue
     const after = c.T.slice(h.at(4).b, h.at(4).b + 26), pm = after.match(/^[)\]%\s,;]*p\s?(=|<|>)\s?(0?\.\d+)/i), pa = pm ? h.at(4).b + pm.index! : 0
     out.push({ est, lo, hi, ratio, at: { a: h.at(1).a, b: h.at(4).b }, estAt: h.at(1), ciAt: { a: h.at(2).a, b: h.at(4).b }, s: h.s, p: pm ? { sign: pm[1]!, v: num(pm[2]!), at: { a: pa + pm[0].search(/p/i), b: pa + pm[0].length } } : undefined })
@@ -155,10 +158,13 @@ export function intervalChecks(c: Ctx, all: Interval[]): Result {
   const found: Raw[] = []
   for (const i of all) {
     const text = `${i.lo.s.trim()} to ${i.hi.s.trim()}`, out = i.est.hi < i.lo.lo || i.est.lo > i.hi.hi
-    if (out) { const flip = prints(-i.est.v, { ...i.est, lo: i.lo.lo, hi: i.hi.hi }), far = i.est.v > i.hi.v * 8 && i.est.v > 100
-      if (far || (i.ratio === null && i.table === undefined && /mean|median|age|years|total|n =/i.test(i.s!.text.slice(Math.max(0, i.at.a - i.s!.a - 25), i.at.a - i.s!.a)) && i.est.dp === 0 && i.lo.dp > 0)) continue
+    if (out) { const flip = prints(-i.est.v, { ...i.est, lo: i.lo.lo, hi: i.hi.hi }) || (i.lo.v > 0 && !i.ratio && i.est.v > -i.lo.v && i.est.v < i.hi.v), far = i.est.v > i.hi.v * 8 && i.est.v > 100
+      if (i.s && /^\s?%?\s?(?:and|,|;)\s?[-−–]?\d|respectively/i.test(c.T.slice(i.at.b, i.at.b + 60))) continue
+      const width = i.hi.v - i.lo.v, away = i.est.v < i.lo.v ? i.lo.v - i.est.v : i.est.v - i.hi.v
+      if (far || (away > width * 1.5 && !i.ratio) || (i.est.dp === 0 && i.lo.dp > 0) || (i.ratio === null && i.table === undefined && /mean|median|age|years|total|n =/i.test(i.s!.text.slice(Math.max(0, i.at.a - i.s!.a - 25), i.at.a - i.s!.a)) && i.est.dp === 0 && i.lo.dp > 0)) continue
       found.push({ key: `ci${i.at.a}`, check: 'interval', label: flip ? 'likely' : 'proven', size: Math.min(1, Math.abs(i.est.v - (i.est.v < i.lo.v ? i.lo.v : i.hi.v)) / (i.hi.v - i.lo.v)), marks: [i.estAt], evidence: [i.ciAt], evidenceName: c.where(i.ciAt.a), working: [{ t: i.est.s.trim(), kind: 'num', at: i.estAt }, { t: 'is outside', kind: 'op' }, { t: text, kind: 'ans', at: i.ciAt }],
         name: 'A result outside its own range', headline: { they: `The paper gives ${i.est.s.trim()}, with a range of ${text}. The result has to be inside it.`, you: `You give ${i.est.s.trim()}, with a range of ${text}. The result has to be inside it.` }, explain: 'A 95% interval is the range of values that fit the data. It is built around the result, so the result can’t sit outside it.', innocent: flip ? 'A minus sign may have been left out.' : 'The result and the interval may come from two different analyses. The paper doesn’t say so here.', action: { they: 'Check both against the original output, and correct the one that’s wrong.', ask: 'Ask which is right, the result or its interval.' }, correction: null, effect: { kind: 'interval', text }, numberText: `${i.est.s.trim()}, outside ${text}`, resultText: i.s ? clip(i.s.text, 90) : `${i.table}`, weight: 'trust' }); continue }
+    if (c.has(/meta-analy|heterogeneity|random[- ]effects/i) || (!i.ratio && i.lo.v > 0)) continue
     if (!i.p || (!i.ratio && !/difference|effect|coefficient|β|beta|\bb\b/i.test(i.s?.text ?? ''))) continue
     const L = i.ratio ? Math.log : (x: number) => x, nul = i.ratio ? 1 : 0; if (i.ratio && i.lo.lo <= 0) continue
     const inside = i.lo.hi < nul && i.hi.lo > nul, outside = i.lo.lo > nul || i.hi.hi < nul, z = Math.abs(L(i.est.v) - L(nul || 0 || (i.ratio ? 1 : 0))) / ((L(i.hi.v) - L(i.lo.v)) / 3.92), p = i.ratio ? pZ(Math.abs(Math.log(i.est.v)) / ((Math.log(i.hi.v) - Math.log(i.lo.v)) / 3.92)) : pZ(z), says = i.p.v.v
@@ -216,7 +222,7 @@ export function repeats(c: Ctx, all: Interval[]): Result {
     if (rest.some(r => eq(r.est, i.est) && eq(r.lo, i.lo) && eq(r.hi, i.hi))) continue
     const near = rest.filter(r => [eq(r.est, i.est), eq(r.lo, i.lo), eq(r.hi, i.hi)].filter(Boolean).length === 2 && Math.min(i.est.dp, r.est.dp) >= 1 && (i.ratio === null || r.ratio === null || i.ratio[i.ratio.length - 1] === r.ratio[r.ratio.length - 1])); if (new Set(near.map(r => `${r.est.v}|${r.lo.v}|${r.hi.v}`)).size !== 1) continue
     const r = near[0]!, k = !eq(r.est, i.est) ? 'est' : !eq(r.lo, i.lo) ? 'lo' : 'hi', a = i[k].s.trim(), b = r[k].s.trim(), at = k === 'est' ? i.estAt : i.ciAt, bt = k === 'est' ? r.estAt : r.ciAt; if (Math.abs(i[k].v - r[k].v) < 10 ** -Math.min(i[k].dp, r[k].dp) * 1.01) continue
-    found.push(clash(c, a, b, at, bt, Math.min(1, Math.abs(i[k].v - r[k].v) / Math.max(1e-9, Math.abs(r[k].v))))) }
+    found.push(clash(c, a, b, at, bt, Math.min(1, Math.abs(i[k].v - r[k].v) / Math.max(1e-9, Math.abs(r[k].v))))); if (k !== 'est') found[found.length - 1]!.label = 'expert' }
   // Percentages and counts of people: the same words around a different number.
   const stop = new Set('the a an of in and or for to with was were is are that this from by at on as than had have has not no who which their its it be been'.split(' ')), bag = (s: string) => new Set((s.toLowerCase().match(/[a-z][a-z-]{2,}/g) ?? []).filter(w => !stop.has(w)))
   const grab = (ss: Sentence[]) => ss.flatMap(s => [...s.text.matchAll(/(?<![\d.,–-])(\d+(?:\.\d+)?)\s?%(?!\s?(CI|confidence))/g)].map(m => ({ s, v: num(m[1]!), at: { a: s.a + m.index, b: s.a + m.index + m[0].length }, w: bag(s.text.slice(Math.max(0, m.index - 70), m.index + 80)) })))

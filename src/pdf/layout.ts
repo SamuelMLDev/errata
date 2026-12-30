@@ -12,7 +12,7 @@ interface Piece extends Seg { chars: Ch[]; text: string }
 interface Line { segs: Piece[]; y: number; x0: number; x1: number; fs: number; text: string; bold: boolean }
 
 const toChars = (it: Item): Ch[] => {
-  const src = [...it.s.normalize('NFC')].flatMap(c => [...(LIG[c] ?? c)].map(d => d)), ws = src.map(c => weight(c, !!it.sans)), tot = ws.reduce((n, c) => n + c, 0) || 1, gaps = src.filter(c => c === ' ').length, extra = gaps ? Math.max(0, it.w - tot * it.fs) : 0, k = (it.w - extra) / tot; let x = it.x
+  const src = [...it.s.normalize('NFC').replace(/(\d)[·¢∙⋅•](?=\d)/g, '$1.')].flatMap(c => [...(LIG[c] ?? c)].map(d => d)), ws = src.map(c => weight(c, !!it.sans)), tot = ws.reduce((n, c) => n + c, 0) || 1, gaps = src.filter(c => c === ' ').length, extra = gaps ? Math.max(0, it.w - tot * it.fs) : 0, k = (it.w - extra) / tot; let x = it.x
   return src.map((c, i) => { const w = ws[i]! * k + (c === ' ' ? extra / gaps : 0), r = { c, x0: x, x1: x + w, y: it.y, fs: it.fs, font: it.font }; x += w; return r })
 }
 const median = (a: number[]) => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1] ?? 0 }
@@ -34,7 +34,7 @@ function rowsOf(items: Item[], body: number, split: number, g: number | null = n
   }
   return bands.sort((a, b) => a.y - b.y).map(b => {
     b.items.sort((p, q) => p.it.x - q.it.x); const segs: Piece[] = []; let cur: Ch[] = [], end = -1e9, was = false
-    const close = () => { while (cur.length && cur[cur.length - 1]!.c === ' ') cur.pop(); while (cur.length && cur[0]!.c === ' ') cur.shift(); if (cur.length) segs.push({ a: 0, b: 0, x0: cur[0]!.x0, x1: cur[cur.length - 1]!.x1, y: b.y, fs: median(cur.map(c => c.fs)), chars: cur, text: cur.map(c => c.c).join('') }); cur = [] }
+    const close = () => { while (cur.length && cur[cur.length - 1]!.c === ' ') cur.pop(); while (cur.length && cur[0]!.c === ' ') cur.shift(); cur.forEach((c, i) => { if ('·¢∙⋅•'.includes(c.c) && /\d/.test(cur[i - 1]?.c ?? '') && /\d/.test(cur[i + 1]?.c ?? '')) c.c = '.' }); if (cur.length) segs.push({ a: 0, b: 0, x0: cur[0]!.x0, x1: cur[cur.length - 1]!.x1, y: b.y, fs: median(cur.map(c => c.fs)), chars: cur, text: cur.map(c => c.c).join('') }); cur = [] }
     for (const { it, sup } of b.items) {
       const cs = toChars({ ...it, y: b.y, fs: sup ? b.fs : it.fs }); if (!cs.length) continue
       const lead = cs.findIndex(c => c.c !== ' '), x = cs[Math.max(0, lead)]!.x0, gap = x - end
@@ -103,7 +103,7 @@ export function readPaper(input: PageIn[]): Paper {
     const tries = [...new Set(found.map(g => Math.round(g)))].map(g => ({ g, ...crossings(rowsOf(p.items, body, 1, g), g) })).sort((a, b) => b.both - b.cross * .2 - (a.both - a.cross * .2))[0]; return tries && tries.both >= 4 ? tries.g : null })
   const raw = input.map((p, n) => { const all = rowsOf(p.items, body, 1, gut[n]!); for (const l of all) if (l.y < p.h * .1 || l.y > p.h * .9) for (const s of l.segs) { const k = key(s.text); if (!seen.has(k)) seen.set(k, new Set()); seen.get(k)!.add(n) } return all })
   const many = Math.max(2, Math.min(4, Math.ceil(input.length * .3)))
-  const junk = (l: Line, h: number) => (l.y < h * .1 || l.y > h * .9) && l.segs.every(s => { const k = key(s.text); return (seen.get(k)?.size ?? 0) >= many || /^(page )?#( of #)?$/.test(k) || /^(downloaded from|https?:\/\/|doi:|©|copyright)/.test(k) })
+  const junk = (l: Line, h: number) => ((l.y < h * .13 || l.y > h * .88) && /(^|\s)\d+ of \d+$/.test(l.text) && l.text.length < 90) || (l.y < h * .1 || l.y > h * .9) && l.segs.every(s => { const k = key(s.text); return (seen.get(k)?.size ?? 0) >= many || /^(page )?#( of #)?$/.test(k) || /^(downloaded from|https?:\/\/|doi:|©|copyright)/.test(k) })
   const streams: { line: Line; page: number }[] = [], tabs: { page: number; cap: Line[]; rows: Line[] }[] = [], pages: Paper['pages'] = [], imagePages: number[] = []; let firstLines: Line[] = []
 
   input.forEach((p, n) => {
@@ -182,7 +182,8 @@ export function readPaper(input: PageIn[]): Paper {
   const refsSec = sections.filter(s => s.name === 'references').at(-1), refs: [number, number][] = []
   if (refsSec) { let a = refsSec.a; for (const m of T.slice(refsSec.a, refsSec.b).matchAll(/\n/g)) { const b = refsSec.a + m.index; if (b - a > 25) refs.push([a, b]); a = b + 1 } if (refsSec.b - a > 25) refs.push([a, refsSec.b]) }
   if (!sections.some(s => s.name === 'abstract')) { // no heading: the first long paragraph before the introduction
-    const intro = sections.find(s => s.name !== 'front'), end = intro?.a ?? Math.min(prose, 6000); let a = title[1]; for (const para of T.slice(title[1], end).split('\n')) { if (para.length > 380) { sections.push({ name: 'abstract', a, b: a + para.length }); break } a += para.length + 1 } }
+    const intro = sections.find(s => s.name !== 'front'), end = intro?.a ?? Math.min(prose, 6000); const paras: { a: number; t: string }[] = []; { let q = title[1]; for (const t of T.slice(title[1], end).split('\n')) { paras.push({ a: q, t }); q += t.length + 1 } } const s0 = paras.findIndex(k => /^\s*(Background|Objectives?|Aims?|Importance|Purpose|Introduction|Context)\s?[.:]\s/i.test(k.t)); if (s0 >= 0) { let e = s0; while (paras[e + 1] && /^\s*(Methods?|Design|Setting|Participants|Patients|Main|Results?|Findings|Interpretation|Conclusions?|Measurements|Interventions?|Discussion)\b/i.test(paras[e + 1]!.t)) e++; if (e > s0) sections.push({ name: 'abstract', a: paras[s0]!.a, b: paras[e]!.a + paras[e]!.t.length }) }
+    let a = title[1]; if (!sections.some(s => s.name === 'abstract')) for (const para of T.slice(title[1], end).split('\n')) { if (para.length > 380) { sections.push({ name: 'abstract', a, b: a + para.length }); break } a += para.length + 1 } }
   const secAt = (i: number) => sections.filter(s => s.a <= i && s.b > i && s.b > s.a).sort((x, y) => x.b - x.a - (y.b - y.a))[0]?.name ?? 'front', sentences: Sentence[] = []
   const ABB = /(\b(vs|e\.g|i\.e|cf|al|Fig|Figs|Eq|No|Dr|Mr|Mrs|St|approx|resp|ca|Ref|Refs|Tab|SD|Prof|Inc|Ltd|etc|n|N|p|P|M|d)|\b[A-Z])\.$/; let a = 0
   for (let i = 0; i < prose; i++) { const c = T[i]!; const br = c === '\n' || (/[.!?]/.test(c) && /^["”)\]]*(\^[\d,–\-\s]+)?\s+["“(\[]?[A-Z0-9]/.test(T.slice(i + 1, i + 14)) && !ABB.test(T.slice(Math.max(0, i - 8), i + 1)) && !/\d\.$/.test(T.slice(i - 1, i + 1) + (/^\d/.test(T.slice(i + 1)) ? '' : 'x'))); if (br) { let s = a, e = i + (c === '\n' ? 0 : 1); while (s < e && /\s/.test(T[s]!)) s++; if (e - s > 2) sentences.push({ a: s, b: e, text: T.slice(s, e), section: secAt(s) }); a = i + 1 } }

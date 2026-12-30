@@ -48,7 +48,7 @@ export function Note(p: Props) {
         : p.aiOff ? <p>{say(v.why, p.who)}</p> : <p class="fade-in"><b>{v.value === 'no' && !v.firm ? c.mayNot : verdicts[v.value]}.</b> {say(v.why, p.who)}</p>}
       <h3>{c.innocent}</h3><p>{f.innocent}</p>
       <h3>{c.todo[p.who]}</h3><p>{say(f.action, p.who)}</p>
-      <h3>{c.quotes}</h3>
+      {f.quotes.length > 0 && <h3>{c.quotes}</h3>}
       <ul class="quotes">{f.quotes.map(q => <li><button type="button" onClick={() => { if (innerWidth < 860) setSnap('peek'); p.onQuote(q.anchor) }}><q>{q.text}</q><span>{copy.results.whereNext(q.where, q.page)}</span></button></li>)}</ul>
     </div></div>
     <div class="note-do">
