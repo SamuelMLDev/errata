@@ -15,7 +15,7 @@ export interface Services { ask?(r: AiRequest): Promise<AiReply>; refs?(items: {
 export type Step = { step: 'numbers'; n: number } | { step: 'math'; n: number; at: { page: number; x: number; y: number }[] } | { step: 'claims'; n: number } | { step: 'refs'; n: number } | { step: 'again' }
 export interface Log { dropped: { key: string; why: string }[]; usage: { task: string; input: number; output: number }[]; answers: Record<string, unknown> }
 export interface Done { report: Report; log: Log }
-export async function check(pages: PageIn[], file: { id: string; name: string; date: number }, s: Services, on: { step?(x: Step): void; early?(r: Report): void; madeUp?: boolean } = {}, site = '1.0'): Promise<Done> {
+export async function check(pages: PageIn[], file: { id: string; name: string; date: number }, s: Services, on: { step?(x: Step): void; early?(r: Report, log: Log): void; madeUp?: boolean } = {}, site = '1.0'): Promise<Done> {
   const P: Paper = readPaper(pages), c = context(P), nums = runNumbers(P, c), n = countNumbers(P), log: Log = { dropped: [], usage: [], answers: {} }, prose = plainClaims(c)
   const meta: Meta = { paperId: file.id, fileName: file.name, date: file.date, numbers: n, calculations: nums.looked, references: readRefs(P).length, version: { site, prompts: '', model: '' } }
   on.step?.({ step: 'numbers', n })
@@ -28,7 +28,7 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
 
   const early = build(c, rank(c, judge(c, nums.found, prose, false)), prose, meta, { checked: [numbers], unchecked: gaps, claimsBy: s.ask ? 'checked' : 'off', stage: 'numbers' })
   on.step?.({ step: 'math', n: nums.looked, at: early.findings.flatMap(f => f.marks.slice(0, 1)).map(m => early.anchors[m]!).filter(Boolean).slice(0, 12).map(a => ({ page: a.page, x: a.rects[0]!.x + a.rects[0]!.w, y: a.rects[0]!.y + a.rects[0]!.h - early.pages[a.page - 1]!.top })) })
-  on.early?.(early)
+  on.early?.(early, log)
 
   const kind = kindOf(c); let claims: Main[] = prose, found: Raw[] = [...nums.found], by: Report['claimsBy'] = s.ask ? 'checked' : 'off'; const checked: Checked[] = [numbers]
   const ask = async <T>(name: string, r: AiRequest): Promise<T | null> => { if (!s.ask || by !== 'checked') return null; const x = await s.ask(r).catch((): AiReply => ({ error: 'failed' })); if ('error' in x) { if (x.error === 'used-up') by = 'used-up'; else if (name === 'claims') by = 'failed'; return null } log.usage.push({ task: name, ...x.usage }); log.answers[name] = x.answer; meta.version = { site, prompts: x.prompts, model: x.model }; return x.answer as T }
@@ -65,6 +65,6 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
   const why = { checked: '', off: 'Checking claims with AI is switched off in settings.', 'used-up': 'Today’s free checks of this kind are used up.', failed: 'The service that checks claims didn’t give a usable answer. Try again later.' }[by]; if (by !== 'checked') gaps.unshift({ what: 'Main claims and study design', why })
   // References can take a while, so the rest is shown first and they join when they're ready.
   const make = (stage: Report['stage']) => build(c, rank(c, judge(c, found, claims, by === 'checked')), claims, meta, { checked, unchecked: gaps, claimsBy: by, stage })
-  let ready = false; void refWork.then(() => { ready = true }); await Promise.resolve(); await Promise.resolve(); if (!ready) on.early?.(make('claims'))
+  let ready = false; void refWork.then(() => { ready = true }); await Promise.resolve(); await Promise.resolve(); if (!ready) on.early?.(make('claims'), log)
   const look = await refWork; found.push(...look.out); checked.push(...look.list); gaps.push(...look.miss); return { report: make('done'), log }
 }
