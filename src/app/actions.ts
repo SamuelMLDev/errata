@@ -6,7 +6,7 @@ import { SAMPLE_ID, openPaper, stopJob } from './job'
 const HASH: Record<Screen, string> = { home: '', checking: '', results: '', report: '', missing: '' }
 export const SECTIONS = ['how-it-works', 'what-we-check', 'sample-preview', 'your-privacy', 'questions', 'your-papers']
 let ignoreHash = false
-const writeHash = (h: string) => { if (location.hash.slice(1) !== h) { ignoreHash = true; location.hash = h; setTimeout(() => { ignoreHash = false }, 60) } }
+const writeHash = (h: string) => { if (location.pathname !== '/') history.replaceState(null, '', '/'); if (location.hash.slice(1) !== h) { ignoreHash = true; location.hash = h; setTimeout(() => { ignoreHash = false }, 60) } }
 const hashFor = (s: Screen) => (s === 'results' ? (state.report?.paperId === SAMPLE_ID ? 'sample' : 'results') : s === 'report' ? 'report' : HASH[s])
 export function go(screen: Screen, extra: Partial<typeof state> = {}, after?: () => void) {
   const from = state.screen; if (from === 'checking' && screen === 'home') stopJob()

@@ -26,11 +26,16 @@ export async function addFile(file: File) {
 }
 /** Carries on with a paper that didn't look right. */
 export function checkAnyway() { const w = waiting; if (w) void hash(w.data).then(id => start(w.file, w.data, id, true)) }
+/** Fetches the reading code. If the site has been updated since this page was opened, the old files are gone, so the page is loaded again. */
+async function reading() {
+  try { const [a, b] = await Promise.all([import('../pdf/open'), import('../pdf/items')]); return { openPdf: a.openPdf, readItems: b.readItems } } catch { try { if (!sessionStorage.getItem('fresh')) { sessionStorage.setItem('fresh', '1'); location.reload(); return null } } catch { /* carry on */ } fail('trouble'); return null }
+}
 async function start(file: File, data: ArrayBuffer, id: string, skip: boolean) {
   stopJob(); const me = run, s = { ai: state.settings.ai, lookups: state.settings.lookups }, job: Job = { id, name: file.name, doc: null, pages: 0, read: 0, numbers: null, calculations: null, claims: null, refs: null, again: false, spots: [], settings: s, sample: id === SAMPLE_ID }, on = () => me === run, up = (p: Partial<Job>) => { if (on() && state.job) set({ job: { ...state.job, ...p } }) }
   if (state.screen !== 'results' || state.report?.paperId !== id) go('checking', { job, error: null, selected: null, message: '', returning: null })
   let doc: PaperDoc, pages: PageIn[]
-  try { const [{ openPdf }, { readItems }] = await Promise.all([import('../pdf/open'), import('../pdf/items')]); doc = await openPdf(data.slice(0)); if (!on()) return doc.close(); up({ doc, pages: doc.pages }); pages = await readItems(doc.doc as never, n => up({ read: n }), () => !on()) } catch (e) { if (!on()) return; const k = (e as { kind?: UploadError }).kind; return fail(k ?? 'damaged') }
+  const code = await reading(); if (!code) return; const { openPdf, readItems } = code
+  try { doc = await openPdf(data.slice(0)); if (!on()) return doc.close(); up({ doc, pages: doc.pages }); pages = await readItems(doc.doc as never, n => up({ read: n }), () => !on()) } catch (e) { if (!on()) return; const k = (e as { kind?: UploadError }).kind; return fail(k ?? 'damaged') }
   if (!on()) return
   const letters = pages.reduce((n, p) => n + p.items.reduce((k, i) => k + i.s.trim().length, 0), 0); if (letters < 60 * pages.length && letters < 1500) return fail('scan')
   if (!skip) { const t = pages.slice(0, 8).flatMap(p => p.items.map(i => i.s)).join(' ').toLowerCase(), w = t.match(/\p{L}+/gu) ?? [], common = w.filter(k => /^(the|of|and|in|to|a|was|were|with|for|that|is|we|on|this|are|by|as)$/.test(k)).length, all = pages.flatMap(p => p.items.map(i => i.s)).join(' '), signs = [/abstract|summary/i, /\bmethods?\b|methodology/i, /\bresults\b|findings/i, /references|bibliography/i, /discussion|conclusion/i].filter(r => r.test(all)).length
@@ -51,7 +56,7 @@ export async function startSample() { set({ error: null }); try { const data = a
 export async function openPaper(id: string) {
   if (state.report?.paperId === id && state.doc) return go('results', { selected: state.selected ?? state.report.findings[0]?.id ?? null })
   const row = await readRow(id); if (!row?.report || !row.file) return id === SAMPLE_ID ? startSample() : set({ papers: state.papers.filter(p => p.id !== id) })
-  set({ opening: true }); try { const { openPdf } = await import('../pdf/open'), doc = await openPdf(await row.file.arrayBuffer()); go('results', { opening: false, report: row.report, doc, job: null, selected: serious(row.report.findings)[0]?.id ?? row.report.findings[0]?.id ?? null }) } catch { set({ opening: false }); fail('damaged') }
+  set({ opening: true }); try { const code = await reading(); if (!code) return; const doc = await code.openPdf(await row.file.arrayBuffer()); go('results', { opening: false, report: row.report, doc, job: null, selected: serious(row.report.findings)[0]?.id ?? row.report.findings[0]?.id ?? null }) } catch { set({ opening: false }); fail('damaged') }
 }
 export function forget(id: string) { void dropRow(id); const progress = { ...state.progress }; delete progress[id]; set({ papers: state.papers.filter(p => p.id !== id), progress, returning: null, ...(state.report?.paperId === id && state.screen !== 'results' ? { report: null, doc: null } : {}) }) }
 export function forgetAll() { void dropAll(); set({ papers: [], progress: {}, returning: null, ...(state.screen !== 'results' && state.screen !== 'report' ? { report: null, doc: null } : {}) }) }

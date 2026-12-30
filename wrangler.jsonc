@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "build": { "command": "npm run build" },
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "single-page-application" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "404-page" },
   "ai": { "binding": "AI" },
   // The AI model. Change it here only.
   "vars": { "MODEL": "@cf/zai-org/glm-4.7-flash" },

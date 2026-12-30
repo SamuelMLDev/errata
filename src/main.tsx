@@ -14,5 +14,5 @@ function App() { const S = SCREENS[state.screen]; return <><TopBar screen={state
 const root = document.getElementById('app')!
 const draw = () => { document.documentElement.classList.toggle('still', still()); render(<App />, root) }
 subscribe(draw); void allRows().then(r => set({ papers: r.map(({ id, title, date, serious, sample }) => ({ id, title, date, serious, sample })) })); onMotionChange(draw); draw()
-addEventListener('hashchange', route); if (location.hash.length > 1) route()
+addEventListener('hashchange', route); if (location.pathname !== '/') set({ screen: 'missing' }); else if (location.hash.length > 1) route()
 watchFrames()
