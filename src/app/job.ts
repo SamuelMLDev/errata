@@ -1,4 +1,5 @@
 /* Runs one paper from file to results. */
+import { VERSION } from '../config'
 import type { Report } from '../findings/types'
 import { MAX_MB } from '../config'
 import { serious } from '../findings/summary'
@@ -21,7 +22,7 @@ export async function addFile(file: File) {
   if (file.size > MAX_MB * 1024 * 1024) return fail('size')
   let data: ArrayBuffer; try { data = await file.arrayBuffer() } catch { return fail('damaged') }
   if (!new TextDecoder('latin1').decode(data.slice(0, 1024)).includes('%PDF-')) return fail('damaged')
-  const id = await hash(data), old = await readRow(id); if (old?.report && old.file && old.report.claimsBy !== 'used-up' && old.report.claimsBy !== 'failed' && (old.report.claimsBy === 'checked') === state.settings.ai) return openPaper(id)
+  const id = await hash(data), old = await readRow(id); if (old?.report && old.file && old.report.claimsBy !== 'used-up' && old.report.claimsBy !== 'failed' && (old.report.claimsBy === 'checked') === state.settings.ai && old.report.version.site === VERSION) return openPaper(id)
   void start(file, data, id, false)
 }
 /** Carries on with a paper that didn't look right. */

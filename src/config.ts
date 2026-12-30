@@ -1,3 +1,4 @@
 export const NAME = 'Errata'
-export const VERSION = '1.0'
+/** Change this whenever a check changes, so that a saved paper is checked again instead of showing old results. */
+export const VERSION = '1.1'
 export const MAX_MB = 40
