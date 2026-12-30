@@ -4,6 +4,8 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 export class OpenError extends Error { constructor(public kind: 'password' | 'damaged' | 'scan') { super(kind) } }
 export interface PaperDoc { doc: PDFDocumentProxy; pages: number; draw(n: number, host: HTMLElement, width: number): Promise<void>; close(): void }
 const base = new URL('pdf/', document.baseURI).href
+/** Gets the reading code ready, so that opening a paper feels quick. */
+export const ready = () => Promise.all([import('pdfjs-dist'), fetch(workerUrl, { priority: 'low' } as RequestInit).then(r => r.arrayBuffer())])
 export async function openPdf(data: ArrayBuffer): Promise<PaperDoc> {
   const js = await import('pdfjs-dist'); js.GlobalWorkerOptions.workerSrc = workerUrl
   let doc: PDFDocumentProxy

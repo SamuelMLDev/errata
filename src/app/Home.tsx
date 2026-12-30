@@ -5,7 +5,7 @@ import { active, serious } from '../findings/summary'
 import { Chev, Close, Field, Lines, PenStrike, PenWord, Under, Wordmark } from '../design/Art'
 import { set, state, type UploadError } from '../store/store'
 import { goSection, openSample } from './actions'
-import { addFile, checkAnyway, forget, forgetAll, openPaper, samplePreview, startSample } from './job'
+import { addFile, checkAnyway, forget, forgetAll, openPaper, samplePreview, startSample, warm } from './job'
 import type { Report } from '../findings/types'
 import type { PaperDoc } from '../pdf/open'
 import { Reader } from './Reader'
@@ -18,7 +18,7 @@ export function Home() {
   const [over, setOver] = useState(false), depth = useRef(0)
   useEffect(() => {
     const has = (x: DragEvent) => !!x.dataTransfer?.types.includes('Files')
-    const inn = (x: DragEvent) => { if (!has(x)) return; x.preventDefault(); depth.current++; setOver(true) }
+    const inn = (x: DragEvent) => { warm(); if (!has(x)) return; x.preventDefault(); depth.current++; setOver(true) }
     const out = (x: DragEvent) => { if (!has(x)) return; if (--depth.current <= 0) { depth.current = 0; setOver(false) } }
     const hold = (x: DragEvent) => { if (has(x)) x.preventDefault() }
     const drop = (x: DragEvent) => { if (!has(x)) return; x.preventDefault(); depth.current = 0; setOver(false); const f = x.dataTransfer!.files[0]; if (f) void addFile(f) }
@@ -26,7 +26,7 @@ export function Home() {
     return () => { removeEventListener('dragenter', inn); removeEventListener('dragleave', out); removeEventListener('dragover', hold); removeEventListener('drop', drop) }
   }, [])
   return <>
-    <div class={'hero' + (state.papers.length ? ' has-papers' : '')}>
+    <div class={'hero' + (state.papers.length ? ' has-papers' : '')} onPointerMove={warm} onPointerDown={warm} onFocusCapture={warm}>
       <Field kind="upload" />
       <div class="wrap">
         <div class="hero-words"><h1><Lines>{h.headline}</Lines></h1><p class="lede rise" style={{ animationDelay: '200ms' }}>{h.sub}</p></div>

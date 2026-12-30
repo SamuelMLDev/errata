@@ -31,6 +31,9 @@ export function checkAnyway() { const w = waiting; if (w) void hash(w.data).then
 async function reading() {
   try { const [a, b] = await Promise.all([import('../pdf/open'), import('../pdf/items')]); return { openPdf: a.openPdf, readItems: b.readItems } } catch { try { if (!sessionStorage.getItem('fresh')) { sessionStorage.setItem('fresh', '1'); location.reload(); return null } } catch { /* carry on */ } fail('trouble'); return null }
 }
+let warmed = false
+/** Called when someone reaches for the upload sheet or the sample. */
+export function warm() { if (warmed) return; warmed = true; void import('../pdf/open').then(m => m.ready()).catch(() => { warmed = false }); void import('../pdf/items').catch(() => {}) }
 async function start(file: File, data: ArrayBuffer, id: string, skip: boolean) {
   stopJob(); const me = run, s = { ai: state.settings.ai, lookups: state.settings.lookups }, job: Job = { id, name: file.name, doc: null, pages: 0, read: 0, numbers: null, calculations: null, claims: null, refs: null, again: false, spots: [], settings: s, sample: id === SAMPLE_ID }, on = () => me === run, up = (p: Partial<Job>) => { if (on() && state.job) set({ job: { ...state.job, ...p } }) }
   if (state.screen !== 'results' || state.report?.paperId !== id) go('checking', { job, error: null, selected: null, message: '', returning: null })
