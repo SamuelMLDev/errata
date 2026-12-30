@@ -22,11 +22,11 @@ const isNum = (s: string) => /^[<>=≤≥~]?\s*[-−–+]?[\d.,]*\d/.test(s.repl
 function rowsOf(items: Item[], body: number, split: number, g: number | null = null): Line[] {
   const main = items.filter(i => i.s.trim() && i.fs > 0 && !/^a1{6,}/.test(i.s.trim())).sort((a, b) => a.y - b.y || a.x - b.x), bands: { y: number; fs: number; items: { it: Item; sup: boolean }[] }[] = []
   for (const it of main) {
-    if (it.fs < body * .78 && it.s.trim().length < 9) continue
+    if (it.fs < body * .86 && it.s.trim().length < 9) continue
     const b = bands.findLast(k => Math.abs(k.y - it.y) < Math.min(k.fs, it.fs) * .3); if (b) b.items.push({ it, sup: false }); else bands.push({ y: it.y, fs: it.fs, items: [{ it, sup: false }] })
   }
   for (const it of main) {
-    if (!(it.fs < body * .78 && it.s.trim().length < 9)) continue
+    if (!(it.fs < body * .86 && it.s.trim().length < 9)) continue
     let best = null as (typeof bands)[0] | null, d = 1e9
     for (const b of bands) { const dy = b.y - it.y; if (dy > -b.fs * .45 && dy < b.fs * .75 && it.fs < b.fs * .86 && b.items.some(k => Math.abs(k.it.x + k.it.w - it.x) < b.fs * .6 || Math.abs(it.x + it.w - k.it.x) < b.fs * .6)) { if (Math.abs(dy) < d) { d = Math.abs(dy); best = b } } }
     if (best) best.items.push({ it, sup: best.y - it.y > best.fs * .17 })
@@ -105,10 +105,12 @@ export function readPaper(input: PageIn[]): Paper {
   const many = Math.max(2, Math.min(4, Math.ceil(input.length * .3)))
   const junk = (l: Line, h: number) => ((l.y < h * .13 || l.y > h * .88) && /(^|\s)\d+ of \d+$/.test(l.text) && l.text.length < 90) || (l.y < h * .1 || l.y > h * .9) && l.segs.every(s => { const k = key(s.text); return (seen.get(k)?.size ?? 0) >= many || /^(page )?#( of #)?$/.test(k) || /^(downloaded from|https?:\/\/|doi:|©|copyright)/.test(k) })
   const streams: { line: Line; page: number }[] = [], tabs: { page: number; cap: Line[]; rows: Line[] }[] = [], pages: Paper['pages'] = [], imagePages: number[] = []; let firstLines: Line[] = []
+  // Some copies have a cover sheet added in front. The paper starts on the next page.
+  const cover = input.length > 2 && /Elsevier has created a COVID-19 resource|see discussions, stats, and author profiles|this version is available (at|from)|deposited in .{0,60}repository/i.test(raw[0]!.map(l => l.text).join(' ')) && raw[0]!.map(l => l.text).join(' ').length < 2600 ? 1 : 0
 
   input.forEach((p, n) => {
-    const lines = raw[n]!.filter(l => !junk(l, p.h)); if (p.items.reduce((k, i) => k + i.s.trim().length, 0) < 40) imagePages.push(n + 1)
-    const g = gut[n]!; if (n === 0) firstLines = lines
+    const lines = n < cover ? [] : raw[n]!.filter(l => !junk(l, p.h)); if (p.items.reduce((k, i) => k + i.s.trim().length, 0) < 40) imagePages.push(n + 1)
+    const g = gut[n]!; if (n === cover) firstLines = lines
     const L: Line[] = [], ordered: Line[] = [], cut = (l: Line, segs: Piece[]): Line => ({ ...l, segs, x0: segs[0]!.x0, x1: segs[segs.length - 1]!.x1, text: segs.map(s => s.text).join('  '), fs: median(segs.map(s => s.fs)) })
     const table = (list: Line[], i: number) => {
       let t = tableAt(list, i, body); if (!t) { const up = tableAbove(ordered, list[i]!, body); if (!up) return null; ordered.length -= ordered.length - ordered.indexOf(up[0]!); t = { rows: up, cap: [list[i]!], end: i + 1 } }
@@ -137,7 +139,8 @@ export function readPaper(input: PageIn[]): Paper {
   })
 
   // Title: the largest type near the top of page 1 that reads like a title.
-  const cand = firstLines.filter(l => l.y < (input[0]?.h ?? 0) * .62 && l.text.split(' ').length >= 2 && l.text.length > 8 && !/^(journal|research article|original|open access|vol)/i.test(l.text)), top = [...cand].sort((a, b) => b.fs - a.fs).find(l => cand.filter(k => Math.abs(k.fs - l.fs) < .6 && Math.abs(k.y - l.y) < l.fs * 6).map(k => k.text).join(' ').split(' ').length >= 4)
+  const above = Math.max(0, ...firstLines.filter(l => l.y < (input[cover]?.h ?? 0) * .4 && /home\s?page|h\s?o\s?m\s?e\s?p\s?a\s?g\s?e/i.test(l.text)).map(l => l.y))
+  const cand = firstLines.filter(l => l.y < (input[cover]?.h ?? 0) * .62 && l.text.split(' ').length >= 2 && l.text.length > 8 && l.y > above && !/^(journal|research article|original|open access|vol|letter to the editor$)|homepage|available online|contents lists/i.test(l.text)), top = [...cand].sort((a, b) => b.fs - a.fs).find(l => cand.filter(k => Math.abs(k.fs - l.fs) < .6 && Math.abs(k.y - l.y) < l.fs * 6).map(k => k.text).join(' ').split(' ').length >= 4)
   const titleLines = top ? cand.filter(k => Math.abs(k.fs - top.fs) < .6 && Math.abs(k.y - top.y) < top.fs * 6) : []; let title: [number, number] = [0, 0]
 
   // Lines become paragraphs. A hyphen at the end of a line is closed up.
@@ -154,9 +157,9 @@ export function readPaper(input: PageIn[]): Paper {
       const same = prev.page === s.page, dy = l.y - prev.line.y, flow = !same || dy < 0 || dy > pitch * 3 ? !/[.!?:]["”)]?(\^[\d,–-]+)?$/.test(prev.line.text) && /^[a-z(\d]/.test(t) : dy < pitch * 1.45 && Math.abs(l.fs - prev.line.fs) < body * .14 && !(l.x0 - prev.line.x0 > body * .8 && /[.!?:]["”)]?(\^[\d,–-]+)?$/.test(prev.line.text))
       if (now === 'references' && same && dy > 0 && !(/^\[?\d{1,3}[\].)]?\s/.test(t) || l.x0 < prev.line.x0 - 4)) joinTo(s.page); else if (flow) joinTo(s.page); else put('\n', s.page)
     }
-    if (titleLines.length && l === titleLines[0]) title = [text.length, text.length]
+    const isTitle = s.page === cover + 1 && titleLines.some(k => k === l || (Math.abs(k.y - l.y) < 1 && Math.abs(k.fs - l.fs) < .6)); if (isTitle && !title[1]) title = [text.length, text.length]
     l.segs.forEach((seg, i) => { if (i) put(' ', s.page); seg.a = text.length; seg.chars.forEach((c, j) => { if (i || j >= start) put(c.c, s.page, c) }) })
-    if (titleLines.includes(l) || (titleLines[0] && Math.abs(l.y - titleLines[0].y) < 1 && s.page === 1)) title[1] = text.length
+    if (isTitle) title[1] = text.length
     if (h && strong) { put('\n', s.page); prev = null } else prev = s
   }
   function joinTo(page: number) { let e = text.length - 1; while (e > 0 && text[e] === ' ') e--; if (text[e] === '-' && /[a-z]/.test(text[e - 1] ?? '')) { for (const a of [text, pg, X0, X1, Y, F]) a.length = e } else if (text[text.length - 1] !== ' ') put(' ', page) }

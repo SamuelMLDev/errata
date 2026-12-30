@@ -40,21 +40,35 @@ export function skepticRequest(c: Ctx, raws: Raw[]): { req: AiRequest; book: Boo
 }
 
 /** Without the AI: the sentences that state a conclusion in the abstract. */
+const NOT_CLAIM = /^(trial registration|registration|keywords?|funding|data availability|competing|conflicts?|copyright|doi|received|accepted|published|available online|e-?mail|abbreviations?|the (authors?|funders?)|this is an open access)|creativecommons|open access article|reports? grants|competing interests|no specific funding|\bdoi[:.]|@|resource centre|\b(aimed|aims|sought|objectives? (was|were|is)) to\b/i
 export function plainClaims(c: Ctx): Main[] {
-  const abs = c.body.filter(s => s.section === 'abstract'), tail = abs.slice(-3), con = c.body.filter(s => s.section === 'conclusion').slice(0, 1); return [...tail, ...con].filter(s => s.text.length < 400 && !/^(trial registration|registration|keywords?)/i.test(s.text)).map((s, i) => main(c, `c${i + 1}`, s, null, null, false))
+  const fit = (s: Sentence) => s.text.length > 40 && s.text.length < 400 && !NOT_CLAIM.test(s.text), tail = c.body.filter(s => s.section === 'abstract').filter(fit).slice(-3), con = c.body.filter(s => s.section === 'conclusion').filter(fit).slice(0, 1); return [...tail, ...con].map((s, i) => main(c, `c${i + 1}`, s, null, null, false))
+}
+const SAYS = '(?:show(?:s|ed|n)?|f(?:ind|inds|ound)|suggest(?:s|ed)?|indicate[sd]?|demonstrate[sd]?|reveal(?:s|ed)?|confirm(?:s|ed)?|conclude[sd]?|highlight(?:s|ed)?|observed?|report(?:ed)?|noted?|support(?:s|ed)?|provide[sd]?)'
+/** The claim as it reads after "The paper doesn't show that". Empty if the sentence can't be turned into one safely. */
+export function clauseOf(t: string, c: Pick<Ctx, 'T'>): string {
+  let cl = t.replace(/[.;]\s*$/, '').replace(/^(what this study adds|the new|new findings?|key points?)\s?:\s*/i, '').replace(/^(in (conclusion|summary)|overall|therefore|thus|taken together|to conclude|importantly|finally|additionally|moreover|furthermore|in addition|however|also|notably|more important(ly)?),?\s+/i, '')
+  const that = cl.match(new RegExp(`^(?:[^.;:]{0,90}?\\b)?${SAYS}(?: \\w+ly)?(?: \\w+){0,2}? that (?!was|were|is|are|had|have|has)\\s*`, 'i')), lead = /^(we|our|these|this|the|their|it|results?|findings?|data|analys[ie]s|here)\b/i.test(cl)
+  if (that && lead) cl = cl.slice(that[0].length)
+  else if (/^(we|our|here,? we)\b/i.test(cl) || new RegExp(`^(the |these |this |present |current )*(present |current )?(results?|study|findings?|data|analys[ie]s|evidence)\\b[^,;]{0,40}\\b${SAYS}\\b`, 'i').test(cl)) return ''
+  if (!/\b(is|are|was|were|has|have|had|can|may|might|could|does|did|do|appears?|seems?|remains?|leads?|led|causes?|works?|worked|shows?|showed|differs?|differed|declined|fell|rose|[a-z]{3,}(ed|es))\b/i.test(cl) && !/\b(improves?|reduces?|increases?|decreases?|affects?|predicts?|protects?|prevents?)\b/i.test(cl)) return ''
+  const w = cl.split(/[\s,]/)[0]!; if (/^[A-Z][a-z]*$/.test(w) && (new RegExp(`[a-z,] ${w.toLowerCase()}\\b`).test(c.T) || /^(The|A|An|In|After|Among|There|Of|No|Most|More|Compared|Both|All|Patients|Participants|People|This|These)$/.test(w))) cl = cl[0]!.toLowerCase() + cl.slice(1)
+  return cl
 }
 function main(c: Ctx, id: string, s: Sentence, support: Sentence | null, other: Sentence | null, ai: boolean): Main {
-  const t = strip(s.text), off = Math.max(0, s.text.length - s.text.replace(/^(background|objectives?|aims?|methods?|results?|findings?|conclusions?|interpretation|discussion|significance|importance)\s?[:.—–-]\s*/i, '').length); let cl = t.replace(/[.;]\s*$/, '').replace(/^(in (conclusion|summary)|overall|therefore|thus|taken together|to conclude|importantly|finally|additionally|moreover|furthermore|in addition|however|also|notably),?\s+/i, '').replace(/^(the )?(results?|study|findings?|data|analysis)\s(also\s)?(showed|shows?|revealed|reveals?|suggests?|indicates?|demonstrates?|highlights?)\s(that\s)?/i, '').replace(/^(we|our|these|this|the|their)\s(?:\w+\s){0,3}?(found|find|findings?|results?|study|data|analysis|show|shows|showed|suggests?|indicates?|demonstrates?|confirms?|confirm|concludes?|conclude|highlight|highlights)\s(?:(?:show|shows|showed|suggests?|indicates?|demonstrates?|confirms?|found)\s)?(?:that\s+)?/i, '')
-  const w = cl.split(/[\s,]/)[0]!; if (/^[A-Z][a-z]*$/.test(w) && (new RegExp(`[a-z,] ${w.toLowerCase()}\\b`).test(c.T) || /^(The|A|An|In|After|Among|There|Of|No|Most|More|Compared|Both|All|Patients|Participants|People|This|These)$/.test(w))) cl = cl[0]!.toLowerCase() + cl.slice(1)
+  const t = strip(s.text), off = Math.max(0, s.text.length - s.text.replace(/^(background|objectives?|aims?|methods?|results?|findings?|conclusions?|interpretation|discussion|significance|importance)\s?[:.—–-]\s*/i, '').length), cl = clauseOf(t, c)
   return { id, s, span: { a: s.a + off, b: s.b - (/[.]$/.test(s.text) ? 1 : 0) }, support, other, text: t.replace(/\.$/, ''), clause: cl, ai }
 }
 /** Accepts only claims that point at real sentences in the right part of the paper. */
 export function readClaims(c: Ctx, a: ClaimAnswer, book: Book): { claims: Main[]; problems: Raw[] } {
   const claims: Main[] = [], problems: Raw[] = [], used = new Set<Sentence>()
   for (const x of a.claims) {
-    const s = book.get(x.claim); if (!s || used.has(s) || !(s.section === 'title' || c.key(s.a) || s.section === 'discussion') || s.text.length > 520 || /\?$/.test(s.text)) continue
+    let s = book.get(x.claim), from: Sentence | null = null
+    // Pointed at a result instead of the claim it supports: use the closest sentence in the title, abstract or conclusion.
+    if (s && s.section !== 'title' && !c.key(s.a) && s.section !== 'discussion') { const r = s; from = r; s = [...book.values()].filter(k => (k.section === 'title' || c.key(k.a)) && !used.has(k)).map(k => ({ k, o: overlap(k.text, r.text) })).filter(k => k.o >= .4).sort((p, q) => q.o - p.o)[0]?.k }
+    if (!s || used.has(s) || !(s.section === 'title' || c.key(s.a) || s.section === 'discussion') || s.text.length > 520 || /\?$/.test(s.text)) continue
     if (/^(we (aimed|aim|sought|investigated|examined|tested)|the (aim|objective|purpose)|objective|aim)/i.test(strip(s.text)) || (claims.some(k => overlap(k.s.text, s.text) > .8))) continue
-    used.add(s); let sup = book.get(x.support) ?? null; if (sup === s || (sup && c.key(sup.a) && s.section === 'title')) sup = sup === s ? null : sup; if (sup && overlap(sup.text, s.text) < .12) sup = null
+    used.add(s); let sup = book.get(x.support) ?? from; if (sup === s || (sup && c.key(sup.a) && s.section === 'title')) sup = sup === s ? null : sup; if (sup && overlap(sup.text, s.text) < .12) sup = null
     let oth = book.get(x.other) ?? null; if (oth === s || oth === sup || (oth && overlap(oth.text, s.text) < .2) || (oth && c.key(oth.a))) oth = null
     if (claims.some(k => (sup && k.support === sup && overlap(k.s.text, s.text) >= .3) || overlap(k.s.text, s.text) > .62)) continue
     const m = main(c, `c${claims.length + 1}`, s, sup, oth, true); claims.push(m); const r = claimProblem(c, m, x.problem, x.why); if (r) problems.push(r); if (claims.length === 5) break
@@ -121,7 +135,7 @@ export function judge(c: Ctx, raws: Raw[], claims: Main[], checked: boolean): Ju
     if (e.kind === 'share') { if (e.close) return out('weaker', false, `With ${e.now.toFixed(1).replace(/\.0$/, '')}% in place of ${e.was}%, the claim needs a small correction.`, affects)
       const none = c.has(/no (untreated|control|comparison) group|was no untreated/i); return out('no', r.label === 'proven' && !!r.correction, `The paper supports ${e.now.toFixed(0)}%, not ${e.was}%.${none && /improv|better|recover/i.test(claim.text) ? ' That people improved at all is a separate point, and there was no untreated group to compare them with.' : ' The number needs correcting before the claim can stand as written.'}`, affects) }
     if (e.kind === 'p') { const show = e.now < .001 ? 'below .001' : e.now.toFixed(3).replace(/^0/, ''); if (!e.crossed) return out('stands', true, 'The corrected value is on the same side of the cut-off, so the claim reads the same way.', 'minor')
-      if (e.now >= e.alpha) { const firm = r.label === 'proven' && e.backed && direct && alone; return out('no', firm, `With p = ${show}, this paper doesn't show that ${claim.clause.length < 130 ? claim.clause : 'this is so'}. It may still be true${alone ? ', but we found nothing else in the paper that supports it' : ''}.`, direct ? 'result' : affects) }
+      if (e.now >= e.alpha) { const firm = r.label === 'proven' && e.backed && direct && alone; return out('no', firm, `With p = ${show}, this paper doesn't show that ${claim.clause && claim.clause.length < 130 ? claim.clause : 'this is so'}. It may still be true${alone ? ', but we found nothing else in the paper that supports it' : ''}.`, direct ? 'result' : affects) }
       return out('stands', false, 'The corrected value makes the result stronger, not weaker. The claim may need rewording.', affects) }
     if (e.kind === 'people') { if (e.rate) return out('weaker', false, `The overall rate barely moves. If all ${count(e.missing)} had ${e.word} it would be ${e.rate[2].toFixed(0)}%, and if none had it would be ${e.rate[1].toFixed(0)}%. ${claims.length > 1 ? 'The comparison between groups is less certain, because the paper doesn’t say which groups they were in.' : ''}`.trim(), 'trust'); return out('unclear', false, 'The paper doesn’t say enough about the missing people to tell.', 'trust') }
     if (r.check === 'many') return out('weaker', false, 'A stricter cut-off would make this comparison less certain.', 'trust')

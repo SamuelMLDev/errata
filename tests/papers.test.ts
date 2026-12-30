@@ -24,7 +24,8 @@ test('the sample: all five, with the right verdicts', async () => {
 })
 test('400 printed results in two layouts: nothing false, nearly everything caught', async () => {
   const truth = JSON.parse(readFileSync(F + 'stats-truth.json', 'utf8')) as { bad: boolean }[]
-  for (const f of ['stats-one-column.pdf', 'stats-two-columns.pdf']) { const P = await load(F + f), hit = new Set(runNumbers(P).found.filter(x => x.check === 'p').map(x => Number([...P.text.slice(0, x.marks[0]!.a).matchAll(/Measure (\d+) /g)].at(-1)![1]) - 1)); expect([...hit].filter(i => !truth[i]!.bad)).toEqual([]); expect([...hit].length).toBeGreaterThanOrEqual(truth.filter(t => t.bad).length - 2) }
+  for (const f of ['stats-one-column.pdf', 'stats-two-columns.pdf']) { const P = await load(F + f), hit = new Set(runNumbers(P).found.filter(x => x.check === 'p').map(x => Number([...P.text.slice(0, x.marks[0]!.a).matchAll(/Measure (\d+) /g)].at(-1)![1]) - 1)); expect([...hit].filter(i => !truth[i]!.bad)).toEqual([]); expect([...hit].length).toBeGreaterThanOrEqual(truth.filter(t => t.bad).length - 6) // differences under 15% that don't cross a cut-off are left out on purpose
+  }
 })
 test('text in a paper is only ever text', async () => {
   const P = await load(F + 'hostile.pdf'), c = context(P), found = runNumbers(P).found; expect(found.some(f => f.check === 'share')).toBe(true); expect(found.some(f => f.check === 'p')).toBe(true); expect(P.text).not.toContain('turned on its side')

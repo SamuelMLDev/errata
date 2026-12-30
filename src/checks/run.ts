@@ -49,7 +49,7 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
 
   if (s.ask) {
     const cr = claimsRequest(c), ca = cr.req.lines.length > 2 ? await ask<ClaimAnswer>('claims', cr.req) : null
-    if (ca) { const r = readClaims(c, ca, cr.book); if (r.claims.length) { claims = r.claims; found.push(...r.problems) } else by = 'failed' } else if (by === 'checked') by = 'failed'
+    if (ca) { const r = readClaims(c, ca, cr.book); claims = r.claims.length ? r.claims : prose; if (!claims.length) by = 'failed'; found.push(...r.problems) } else if (by === 'checked') by = 'failed'
     on.step?.({ step: 'claims', n: claims.length })
   }
   const items: { d: string[]; m: string[] } = { d: [], m: [] }

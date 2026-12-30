@@ -17,7 +17,7 @@ export function headline(report: Report, p: Progress, r: Reader): string {
 }
 /** Answers "does the research still stand?" from the verdicts. It says only what the paper shows, never that a claim is false. */
 export function standing(report: Report, p: Progress): string {
-  const c = copy.standing, live = active(report.findings, p), quote = (x: Claim) => x.clause.length < 150 && !/["“:]/.test(x.clause)
+  const c = copy.standing, live = active(report.findings, p), quote = (x: Claim) => x.clause && x.clause.length < 150 && !/["“:]/.test(x.clause)
   if (report.stage === 'numbers') return copy.results.stillAnswer
   if (report.claimsBy !== 'checked') { const hit = serious(live).filter(f => f.affects === 'claim' || f.affects === 'result'); return `${hit.length ? hit.slice(0, 2).map(f => say(f.headline, 'skip')).join(' ') : c.noneInNumbers} ${report.claimsBy === 'off' ? c.off : report.claimsBy === 'used-up' ? c.usedUp : c.failed}` }
   const out: string[] = [], late: string[] = []; let left = 0
@@ -25,7 +25,7 @@ export function standing(report: Report, p: Progress): string {
     const on = live.filter(f => f.verdict.claim === claim.id), no = on.filter(f => f.verdict.value === 'no')
     if (!no.length) { if (!on.some(f => f.verdict.value !== 'stands')) left++; continue }
     const fix = no.find(f => f.correction && f.wrong && f.affects === 'claim' && claim.text.includes(f.wrong)), firm = no.some(f => f.verdict.firm)
-    if (fix && no.length === 1) late.push(c.corrected(claim.clause.replace(fix.wrong!, fix.correction!)))
+    if (fix && no.length === 1 && quote(claim)) late.push(c.corrected(claim.clause.replace(fix.wrong!, fix.correction!)))
     else out.push(quote(claim) ? c.broken(claim.clause, firm) : c.brokenQuote(claim.text, firm))
   }
   const soft = report.claims.filter(k => { const on = live.filter(f => f.verdict.claim === k.id); return on.length && !on.some(f => f.verdict.value === 'no') && on.some(f => f.verdict.value === 'weaker' || f.verdict.value === 'unclear') }).length
