@@ -13,7 +13,7 @@ export const labels: Record<Label, string> = { proven: 'Proven', likely: 'Likely
 export const verdicts: Record<Verdict, string> = smart({ no: "Doesn't hold", weaker: 'Weaker', stands: 'Still stands', unclear: "Can't tell" })
 
 export const copy = smart({
-  title: { home: `${NAME}: check a research paper for mistakes`, checking: `Checking your paper, ${NAME}`, results: `Results, ${NAME}`, report: `Report, ${NAME}`, missing: `Page not found, ${NAME}`, states: `Messages, ${NAME}` },
+  title: { home: `${NAME}: check a research paper for mistakes`, checking: `Checking your paper, ${NAME}`, results: `Results, ${NAME}`, report: `Report, ${NAME}`, missing: `Page not found, ${NAME}` },
   nav: { how: 'How it works', sample: 'Sample report', papers: 'Your papers', settings: 'Settings', check: 'Check a paper', another: 'Check another', menu: 'Menu', close: 'Close', skip: 'Skip to the page', home: `${NAME}, home` },
   home: {
     headline: ['Check a research', 'paper for mistakes'],
@@ -61,7 +61,7 @@ export const copy = smart({
       ['Does a mistake mean the paper is wrong?', "Often it doesn't. Many mistakes change nothing important, so each one says whether the main claim still stands."],
     ],
   },
-  foot: { line: `${NAME} can make mistakes. Check each problem yourself.`, states: 'Preview only: see every message' },
+  foot: { line: `${NAME} can make mistakes. Check each problem yourself.` },
   errors: {
     type: ["That isn't a PDF", 'Only PDF files work here. If you have the paper in another format, save it as a PDF and add that.'],
     size: ['That file is too large', `The limit is ${MAX_MB} MB. A version without high-quality images is often much smaller.`],
@@ -70,26 +70,27 @@ export const copy = smart({
     scan: ['That PDF is a scan', "It's made of pictures, so there's no text to check. Look for a version where you can select the words."],
     language: ["This paper doesn't look like it's in English", "We can still check the numbers, but we may miss things in the text."],
     notPaper: ["This doesn't look like a research paper", "We didn't find an abstract, methods or references. You can check it anyway, but there may not be much to find."],
-    notConnected: ["Checking your own papers isn't connected yet", 'This is a preview of the design. For now it only works with the sample paper.'],
+    trouble: ['Something stopped us from checking that PDF', 'Try adding it again. If it happens twice, try another copy of the paper.'],
     again: 'Choose another file', anyway: 'Check it anyway', sample: 'Try the sample paper', cancel: 'Cancel',
   },
   checking: {
     title: 'Checking', stop: 'Stop', stopped: 'Stopped. Nothing was saved.',
-    reading: (n: number) => ['Reading', plural(n, 'page'), 'Read'] as const,
+    reading: 'Reading', read: 'Read', opening: 'Opening the paper',
     found: 'Found', numbers: 'numbers', finding: 'Finding the numbers',
-    math: 'Checking the math', mathDone: ['Checked', 'calculations'], claims: (n: number) => `Checking ${n} main claims`,
-    refs: (n: number) => `Looking up ${n} references`, again: 'Double-checking the results', soFar: (n: number) => plural(n, 'problem') + ' so far',
+    math: 'Checking the math', mathDone: ['Checked', 'calculations'], claims: 'Checking the main claims', claimsDone: (n: number) => `Checked ${plural(n, 'main claim')}`,
+    refs: 'Looking up the references', refsN: (n: number) => `Looking up ${plural(n, 'reference')}`, again: 'Double-checking the results', soFar: (n: number) => plural(n, 'problem') + ' so far',
   },
   results: {
     oneBroken: (r: Reader) => `One number changes ${your(r)} main claim`,
     manyBroken: (n: number, r: Reader) => `${count(n)} problems affect ${your(r)} main claims`,
     closer: (n: number) => (n === 1 ? 'One thing needs a closer look' : `${count(n)} things need a closer look`),
+    nothingNumbers: 'We found no serious problems in the numbers',
     nothing: (r: Reader) => `Nothing here breaks ${your(r)} main claims`,
     question: 'Does the research still stand?',
     next: 'Start with the first one. Each shows what to do about it.',
     nextNone: 'You can still look through the minor issues below.',
     still: 'Still checking the claims', stillAnswer: "We're still working out what this means for the main claims.",
-    save: 'Save as PDF', list: 'Serious problems', rest: 'Show the rest', pages: (n: number) => plural(n, 'page'),
+    noneFound: 'None found.', save: 'Save as PDF', list: 'Serious problems', rest: 'Show the rest', pages: (n: number) => plural(n, 'page'),
     done: (a: number, b: number, r: Reader) => `${a} of ${b} marked as ${r === 'reviewer' ? 'dealt with' : 'fixed'}`,
     claimsSwitch: 'Show main claims', claimsHint: 'Pick a problem to see which claim it reaches.',
     paper: 'The paper', page: (n: number) => `Page ${n}`, mapPage: (n: number, k: number) => `Go to page ${n}${k ? `, ${plural(k, 'problem')}` : ''}`,
@@ -99,7 +100,7 @@ export const copy = smart({
   },
   note: {
     affects: { claim: (r: Reader) => (r === 'author' ? 'This affects your main claim.' : 'This affects a main claim.'), result: (_: Reader) => 'This affects the main result.', trust: (_: Reader) => 'This makes the results less certain.', minor: (_: Reader) => "This doesn't affect a main claim." },
-    stands: 'Does the main claim still stand?', mayNot: 'This may not hold', working: 'Working this out now.', notWorked: "We didn't work this out, because checking claims is switched off.",
+    stands: 'Does the main claim still stand?', mayNot: 'This may not hold', working: 'Working this out now.', notWorked: "We didn't work this out, because the main claims weren't checked.",
     innocent: 'Is there a simple explanation?', todo: { author: 'What to do', skip: 'What to do', reviewer: 'What to ask the authors' } as Record<Reader, string>,
     quotes: 'Where this comes from', fix: { author: 'Mark as fixed', skip: 'Mark as fixed', reviewer: 'Mark as dealt with' } as Record<Reader, string>,
     undo: 'Undo', next: 'Next problem', not: 'Not a mistake', reason: 'Why not? (optional)', aside: 'Set it aside', cancel: 'Cancel',
@@ -124,5 +125,12 @@ export const copy = smart({
   },
   report: { back: 'Back to the results', print: 'Print or save as PDF', blocked: "This preview window can't print. It will on the finished site.", heading: 'Problems to look at', made: (d: string, p: string, v: string) => `Checked on ${d}. ${p}. ${NAME} version ${v}.`, page: 'page', stands: 'Does the main claim still stand?', innocent: 'A simple explanation?', fixed: 'Marked as fixed', asideNote: (n: number) => `${plural(n, 'problem')} set aside by the reader and left out.` },
   missing: { title: "This page doesn't exist", text: 'The link may be old, or mistyped.', go: 'Go to the home page' },
-  states: { title: 'Every message, for review', text: 'This page is only in the preview. It shows what people see when something goes wrong or there is nothing to show yet.', tryIt: 'Show it on the home page', empty: 'No papers yet', used: "Today's free AI checks are used up", usedText: (t: string) => `The number checks still work, and the rest will be back at ${t}.`, lookup: "We couldn't look up the references", lookupText: 'The public record is not answering. The references are listed under "What we couldn\'t check".', retry: 'Try again', loading: 'Opening the paper', missing: 'Page not found' },
+standing: {
+    corrected: (t: string) => `Corrected, it can still say that ${t}.`, broken: (t: string, firm: boolean) => `The paper ${firm ? "doesn't" : 'may not'} show that ${t}.`, brokenQuote: (t: string, firm: boolean) => `This claim ${firm ? "isn't supported" : 'may not be supported'} by the paper: "${t}"`,
+    others: (n: number) => (n === 1 ? "We didn't find a problem with its other main claim." : `We didn't find a problem with its other ${count(n).toLowerCase()} main claims.`), all: (n: number) => `We checked ${n === 1 ? 'its main claim' : `its ${count(n).toLowerCase()} main claims`} and found nothing that rules ${n === 1 ? 'it' : 'them'} out.`,
+    soft: (n: number, all: number) => `${n === all ? (n === 1 ? 'Its main claim has' : 'Its main claims have') : n === 1 ? 'One of its main claims has' : `${count(n)} of its main claims have`} less support than it seems, or can't be settled from what the paper gives.`.replace('have less support than it seems', 'have less support than they seem to'), noneInNumbers: 'We found nothing in the numbers that changes what the paper says.',
+    off: "We didn't work out the rest, because checking claims is switched off.", usedUp: "We couldn't work out the rest, because today's free checks of this kind are used up.", failed: "We couldn't work out the rest this time.",
+  },
+  used: { title: "Today's free AI checks are used up", text: (t: string) => `The number checks still work, and the rest will be back at ${t}.` },
+  opening: 'Opening the paper',
 })

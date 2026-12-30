@@ -7,7 +7,11 @@ export type Say = string | { they: string; you?: string; ask?: string }
 
 export interface Rect { x: number; y: number; w: number; h: number }
 /** A stored position in the paper, in page units measured from the top of page 1. */
-export interface Anchor { id: string; page: number; rects: Rect[] }
+export interface Anchor {
+  id: string; page: number; rects: Rect[]
+  /** The edges of the column it sits in, which margin a line can leave by, and the white space between lines. */
+  l: number; r: number; side: 'l' | 'r' | 'both'; gap: number
+}
 export interface Quote { anchor: string; text: string; where: string; page: number }
 export interface Token { t: string; kind: 'num' | 'op' | 'ans'; from?: string }
 
@@ -32,18 +36,25 @@ export interface Finding {
   correction: string | null
   /** The exact words the correction replaces, when a mark covers more than that. */
   replaces?: string[]
+  /** Those words as printed, for the saved report. */
+  wrong?: string
   /** From the wrong number, to the result, to the claim. */
   chain: { number: string; result: string; numberText: string; resultText: string } | null
   quotes: Quote[]
   needs?: 'claims'
 }
-export interface Claim { id: string; anchor: string; result: string; text: string; resultText: string; tag: string }
+export interface Claim { id: string; anchor: string; result: string | null; text: string; resultText: string; clause: string; alone: boolean }
 export interface Checked { name: string; summary: string; items: string[] }
 export interface Unchecked { what: string; why: string }
+/** Pages are measured in units of 640 to the width, whatever the size of the PDF. */
+export interface PageSize { h: number; top: number; left: number; right: number; mid: number | null }
 export interface Report {
-  paperId: string; fileName: string; title: string; pages: number; numbers: number; calculations: number
-  findings: Finding[]; claims: Claim[]; checked: Checked[]; unchecked: Unchecked[]
-  /** One sentence for each claim, used to answer "does the research still stand?" */
-  overall: { broken: Record<string, string>; intact: Record<string, string>; codeOnly: string }
+  paperId: string; fileName: string; title: string; pages: PageSize[]; numbers: number; calculations: number; references: number; date: number
+  findings: Finding[]; claims: Claim[]; checked: Checked[]; unchecked: Unchecked[]; anchors: Record<string, Anchor>
+  /** What is left to do: 'claims' while the later checks are running. */
+  stage: 'numbers' | 'done'
+  /** Whether the claims were worked out, and if not, why. */
+  claimsBy: 'checked' | 'off' | 'used-up' | 'failed'
+  version: { site: string; prompts: string; model: string }
 }
 export interface Progress { fixed: string[]; aside: Record<string, string> }

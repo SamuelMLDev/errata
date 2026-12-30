@@ -38,14 +38,14 @@ export function Note(p: Props) {
   return <aside class={`note ${p.embedded ? '' : 'is-sheet'} ${snap}${near ? ' near' : ''}`} ref={box} aria-label={c.panel} style={p.embedded ? undefined : { viewTransitionName: 'note' }}>
     {!p.embedded && <button type="button" class="note-grip" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => { if (!drag.current) setSnap(s => (s === 'up' ? 'peek' : 'up')) }} aria-expanded={snap === 'up'}><i /><span class="sr">{snap === 'up' ? c.down : c.up}</span></button>}
     <div class="note-scroll" tabIndex={-1}><div ref={inner}>
-      <p class="note-label"><span class="lab"><b>{labels[f.label]}</b><Under label={f.label} w={{ proven: 53, likely: 42, expert: 103 }[f.label]} /></span>{known || f.affects === 'minor' ? c.affects[f.affects](p.who) : ''}</p>
+      <p class="note-label"><span class="lab"><b>{labels[f.label]}</b><Under label={f.label} w={{ proven: 53, likely: 42, expert: 103 }[f.label]} /></span>{known ? c.affects[f.affects](p.who) : ''}</p>
       <h2 class="note-headline">{say(f.headline, p.who)}</h2>
       {p.claims && f.chain && claim ? <Ladder f={f} claim={claim.text} climb={p.climb} quick={p.quick} /> : <Working f={f} state={p.assemble} />}
       {p.claims && !f.chain && <p class="no-claim">{c.noClaim}</p>}
       <p>{f.explain}</p>
       <h3>{c.stands}</h3>
       {!p.ready ? <p class="pending">{c.working}</p> : p.aiOff && f.affects !== 'minor' ? <p>{c.notWorked}</p>
-        : <p class="fade-in"><b>{v.value === 'no' && !v.firm ? c.mayNot : verdicts[v.value]}.</b> {say(v.why, p.who)}</p>}
+        : p.aiOff ? <p>{say(v.why, p.who)}</p> : <p class="fade-in"><b>{v.value === 'no' && !v.firm ? c.mayNot : verdicts[v.value]}.</b> {say(v.why, p.who)}</p>}
       <h3>{c.innocent}</h3><p>{f.innocent}</p>
       <h3>{c.todo[p.who]}</h3><p>{say(f.action, p.who)}</p>
       <h3>{c.quotes}</h3>

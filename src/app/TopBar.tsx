@@ -10,7 +10,7 @@ export function TopBar({ screen }: { screen: string }) {
   useEffect(() => { const f = () => setLine(scrollY > 6); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
   const on = (f: () => void) => () => { setMenu(false); f() }
   const links: [string, () => void][] = [[n.how, () => goSection('how-it-works')], [n.sample, openSample], [n.papers, () => goSection('your-papers')], [n.settings, () => set({ settingsOpen: true })]]
-  const check = () => { if (state.screen === 'home') { scrollTo({ top: 0, behavior: 'instant' }); document.getElementById('file')?.click() } else if (state.screen === 'checking') go('home'); else checkAnother() }
+  const check = () => { if (state.screen === 'home') { scrollTo({ top: 0, behavior: 'instant' }); document.getElementById('file')?.click() } else if (state.screen === 'checking') go('home', { job: null }); else checkAnother() }
   return <header class={'top' + (line ? ' scrolled' : '') + (menu ? ' open' : '')}>
     <a class="skip" href="#page" onClick={e => { e.preventDefault(); document.getElementById('page')?.focus() }}>{n.skip}</a>
     <div class="wrap">

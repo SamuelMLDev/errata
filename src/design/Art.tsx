@@ -52,7 +52,7 @@ export function PenWord({ text, x, y, scale = .92, on, delay = 0 }: { text: stri
   </g>
 }
 export function PenStrike({ r, seed, on }: { r: Rect; seed: number; on: boolean }) { return <path class={'pen-line' + (on ? ' on' : '')} pathLength={1} d={strike(r, seed)} /> }
-export function PenCaret({ x, y, on }: { x: number; y: number; on: boolean }) { return <path class={'pen-line' + (on ? ' on' : '')} pathLength={1} d={caret(x, y)} /> }
+export function PenCaret({ x, y, on, k }: { x: number; y: number; on: boolean; k?: number }) { return <path class={'pen-line' + (on ? ' on' : '')} pathLength={1} d={caret(x, y, k)} /> }
 /** The proofreader's marks, used where other sites use icons. */
 export const Tick = () => <svg class="mk" viewBox="0 0 18 16" aria-hidden="true"><path pathLength={1} d="M2 9.2C3.6 10.6 4.9 12 6 13.8C8 8.6 11.4 4.6 16.4 1.8" /></svg>
 export function Under({ label, w = 56 }: { label: Label; w?: number }) { return <svg class={'under ' + label} viewBox={`0 0 ${w} 6`} width={w} height={6} aria-hidden="true"><path d={wobble(1, w - 1, 3, w + label.length)} /></svg> }

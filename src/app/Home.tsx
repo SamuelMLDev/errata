@@ -4,10 +4,12 @@ import type { Reader as Who } from '../findings/types'
 import { active, serious } from '../findings/summary'
 import { Chev, Close, Field, Lines, PenStrike, PenWord, Under, Wordmark } from '../design/Art'
 import { set, state, type UploadError } from '../store/store'
-import { addFile, go, goSection, openSample, startSample } from './actions'
+import { goSection, openSample } from './actions'
+import { addFile, checkAnyway, forget, forgetAll, openPaper, samplePreview, startSample } from './job'
+import type { Report } from '../findings/types'
+import type { PaperDoc } from '../pdf/open'
 import { Reader } from './Reader'
 import { SamplePage } from '../sample/paper'
-import { sampleReport } from '../sample/report'
 
 const h = copy.home, e = copy.errors
 const day = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
@@ -28,7 +30,7 @@ export function Home() {
       <Field kind="upload" />
       <div class="wrap">
         <div class="hero-words"><h1><Lines>{h.headline}</Lines></h1><p class="lede rise" style={{ animationDelay: '200ms' }}>{h.sub}</p></div>
-        <div class="hero-more"><button type="button" class="text-link" onClick={startSample}>{h.sample}</button>{state.message && <p role="status" class="said">{state.message}</p>}</div>
+        <div class="hero-more"><button type="button" class="text-link" onClick={() => void startSample()}>{h.sample}</button>{state.message && <p role="status" class="said">{state.message}</p>}</div>
         <Sheet over={over} />
       </div>
     </div>
@@ -60,7 +62,7 @@ function Sheet({ over }: { over: boolean }) {
 export function Failure({ kind }: { kind: UploadError }) {
   const [t, b] = e[kind] as [string, string], soft = kind === 'language' || kind === 'notPaper'
   return <div role="alert"><p class="sheet-title">{t}</p><p class="why">{b}</p>
-    {kind === 'notConnected' || soft ? <button type="button" class="btn" onClick={startSample}>{soft ? e.anyway : e.sample}</button> : <label for="file" class="btn">{e.again}</label>}
+    {soft ? <button type="button" class="btn" onClick={checkAnyway}>{e.anyway}</button> : <label for="file" class="btn">{e.again}</label>}
     <button type="button" class="quiet" onClick={() => set({ error: null })}>{e.cancel}</button></div>
 }
 function Papers() {
@@ -69,9 +71,9 @@ function Papers() {
     {state.papers.length ? <div><ul>{state.papers.map(p => <li key={p.id}>
       <span class="mini" style={{ viewTransitionName: state.returning === p.id ? 'paper' : undefined }} aria-hidden="true"><i /><i /><i /><i /></span>
       <span class="p-title">{p.title}</span><span class="p-date">{day(p.date)}</span><span class="p-n">{p.serious ? copy.papers.problems(p.serious) : copy.papers.none}</span>
-      <button type="button" class="text-link" aria-label={`${copy.papers.open} ${p.title}`} onClick={openSample}>{copy.papers.open}</button>
-      <button type="button" class="x" aria-label={`${copy.papers.remove} ${p.title}`} onClick={() => { const prog = { ...state.progress }; delete prog[p.id]; set({ papers: state.papers.filter(q => q.id !== p.id), progress: prog, returning: null }); setSaid(copy.papers.removed(p.title)) }}><Close /></button></li>)}</ul>
-      <p class="under-list">{copy.papers.kept} <button type="button" class="text-link inline" onClick={() => set({ papers: [], progress: {}, returning: null })}>{copy.papers.clear}</button></p></div>
+      <button type="button" class="text-link" aria-label={`${copy.papers.open} ${p.title}`} onClick={() => void openPaper(p.id)}>{copy.papers.open}</button>
+      <button type="button" class="x" aria-label={`${copy.papers.remove} ${p.title}`} onClick={() => { forget(p.id); setSaid(copy.papers.removed(p.title)) }}><Close /></button></li>)}</ul>
+      <p class="under-list">{copy.papers.kept} <button type="button" class="text-link inline" onClick={forgetAll}>{copy.papers.clear}</button></p></div>
       : <p class="none">{copy.papers.empty}</p>}
     <p class="sr" role="status">{said}</p></section>
 }
@@ -88,10 +90,11 @@ const Piece3 = ({ on }: { on: boolean }) => <div class="pic-strip"><p class="q">
 
 /** The working sample. It keeps its own marks, separate from the full report. */
 function Preview() {
-  const [r, near] = useSeen<HTMLDivElement>(.01), [sel, setSel] = useState('pvalue'), [hover, setHover] = useState<string | null>(null), [prog, setProg] = useState<{ fixed: string[]; aside: Record<string, string> }>({ fixed: [], aside: {} })
-  const [rep] = useState(() => sampleReport({ ai: true, lookups: true, claimsReady: true, numbers: 0 })), list = serious(active(rep.findings, prog))
-  return <section class="preview" id="sample-preview" ref={r}><Field kind="results" haze={.3 * (1 - prog.fixed.length / 4)} /><div class="wrap"><div class="preview-head"><h2>{copy.sample.title}</h2><p>{copy.sample.text}</p></div>
-    <div class="panel">{near && <Reader embedded report={rep} who="skip" progress={prog} selected={sel} hover={hover} ready aiOff={false} onSelect={setSel} onHover={setHover}
+  const [r, near] = useSeen<HTMLDivElement>(.01), [sel, setSel] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null), [prog, setProg] = useState<{ fixed: string[]; aside: Record<string, string> }>({ fixed: [], aside: {} }), [got, setGot] = useState<{ report: Report; doc: PaperDoc } | null>(null), [bad, setBad] = useState(false)
+  useEffect(() => { if (!near || got) return; let on = true; samplePreview().then(x => { if (!on) return x.doc.close(); setGot(x); const s = serious(x.report.findings); setSel((s[1] ?? s[0])?.id ?? null) }).catch(() => on && setBad(true)); return () => { on = false } }, [near])
+  const rep = got?.report, list = rep ? serious(active(rep.findings, prog)) : [], total = Math.max(1, list.length)
+  return <section class="preview" id="sample-preview" ref={r}><Field kind="results" haze={.3 * (1 - prog.fixed.length / total)} /><div class="wrap"><div class="preview-head"><h2>{copy.sample.title}</h2><p>{copy.sample.text}</p></div>
+    <div class="panel">{!got && <p class="panel-wait">{bad ? copy.errors.trouble[0] : copy.opening}{!bad && <span class="loading" aria-hidden="true"><i /><i /><i /></span>}</p>}{got && rep && <Reader embedded report={rep} doc={got.doc} who="skip" progress={prog} selected={sel} hover={hover} ready aiOff={false} onSelect={setSel} onHover={setHover}
       onFix={id => setProg(p => ({ ...p, fixed: p.fixed.includes(id) ? p.fixed.filter(x => x !== id) : [...p.fixed, id] }))} onAside={(id, w) => setProg(p => { const a = { ...p.aside }; if (w === null) delete a[id]; else a[id] = w; return { ...p, aside: a } })}
       onNext={() => { const i = list.findIndex(f => f.id === sel); setSel(list[(i + 1) % list.length]?.id ?? sel) }} />}</div>
     <button type="button" class="btn light" onClick={openSample}>{copy.sample.open}</button></div></section>
@@ -99,5 +102,5 @@ function Preview() {
 export function Foot() {
   const n = copy.nav
   return <footer class="foot"><div class="wrap"><Wordmark /><nav aria-label="Footer"><button type="button" onClick={() => goSection('how-it-works')}>{n.how}</button><button type="button" onClick={openSample}>{n.sample}</button><button type="button" onClick={() => goSection('your-papers')}>{n.papers}</button><button type="button" onClick={() => goSection('your-privacy')}>{copy.privacy.title}</button><button type="button" onClick={() => goSection('questions')}>{copy.questions.title}</button><button type="button" onClick={() => set({ settingsOpen: true })}>{n.settings}</button></nav>
-    <p>{copy.foot.line}</p><p><button type="button" class="text-link inline" onClick={() => go('states')}>{copy.foot.states}</button></p></div></footer>
+    <p>{copy.foot.line}</p></div></footer>
 }
