@@ -20,9 +20,11 @@ const clean = (s: string) => s.replace(/\^\[?[\d,–\-\s]+\]?/g, '').replace(/\s
 const strip = (s: string) => clean(s).replace(/^(conclusions?|results|findings|interpretation)\s+(?=[A-Z])/i, m => (/^[A-Z]/.test(m) ? '' : m)).replace(/^(background|objectives?|aims?|methods?|results?|findings?|conclusions?|interpretation|discussion|significance|importance)\s?[:.—–-]\s*/i, '')
 const lines = (ss: Sentence[], max: number, room: number): { book: Book; lines: Line[] } => { const book: Book = new Map(), out: Line[] = []; let used = 0; for (const s of ss) { const t = clean(s.text).slice(0, 520); if (t.length < 15 || used + t.length > room || out.length >= max) continue; used += t.length; const n = out.length + 1; book.set(n, s); out.push({ n, t }) } return { book, lines: out } }
 
+/** Publishing details that sit inside or beside an abstract. */
+const DETAILS = /^(article (history|info)|received|accepted|available online|keywords?|editors?:|citation:|copyright|©|e-?mail|corresponding)|creativecommons|open access article|@/i
 /** Chooses what to send for the claims: title, abstract, conclusion, and the results most like them. */
 export function claimsRequest(c: Ctx): { req: AiRequest; book: Book } {
-  const S = c.body, title: Sentence = { a: c.P.title[0], b: c.P.title[1], text: c.T.slice(...c.P.title), section: 'title' }, abs = S.filter(s => s.section === 'abstract').slice(0, 16), con = S.filter(s => s.section === 'conclusion').slice(0, 5), end = con.length ? [] : S.filter(s => s.section === 'discussion').slice(-3), key = [...abs, ...con].map(s => s.text).join(' ')
+  const S = c.body, title: Sentence = { a: c.P.title[0], b: c.P.title[1], text: c.T.slice(...c.P.title), section: 'title' }, abs = S.filter(s => s.section === 'abstract' && !DETAILS.test(s.text)).slice(0, 16), con = S.filter(s => s.section === 'conclusion').slice(0, 5), end = con.length ? [] : S.filter(s => s.section === 'discussion').slice(-3), key = [...abs, ...con].map(s => s.text).join(' ')
   const res = S.filter(s => s.section === 'results' && STATS.test(s.text) && s.text.length < 520).map(s => ({ s, k: overlap(s.text, key) + (/\bp\s?[=<>]|\bCI\b/i.test(s.text) ? .35 : 0) + (/\d/.test(s.text) ? .15 : 0) })).sort((a, b) => b.k - a.k).slice(0, 12).map(x => x.s).sort((a, b) => a.a - b.a)
   const made = lines([title, ...abs, ...con, ...end, ...res], 40, 8200); return { req: { task: 'claims', lines: made.lines }, book: made.book }
 }
@@ -40,7 +42,7 @@ export function skepticRequest(c: Ctx, raws: Raw[]): { req: AiRequest; book: Boo
 }
 
 /** Without the AI: the sentences that state a conclusion in the abstract. */
-const NOT_CLAIM = /^(trial registration|registration|keywords?|funding|data availability|competing|conflicts?|copyright|doi|received|accepted|published|available online|e-?mail|abbreviations?|the (authors?|funders?)|this is an open access)|creativecommons|open access article|reports? grants|competing interests|no specific funding|\bdoi[:.]|@|resource centre|\b(aimed|aims|sought|objectives? (was|were|is)) to\b/i
+const NOT_CLAIM = /^(article (history|info)|editors?:|highlights|trial registration|registration|keywords?|funding|data availability|competing|conflicts?|copyright|doi|received|accepted|published|available online|e-?mail|abbreviations?|the (authors?|funders?)|this is an open access)|creativecommons|open access article|reports? grants|competing interests|no specific funding|\bdoi[:.]|@|resource centre|\b(aimed|aims|sought|objectives? (was|were|is)) to\b/i
 export function plainClaims(c: Ctx): Main[] {
   const fit = (s: Sentence) => s.text.length > 40 && s.text.length < 400 && !NOT_CLAIM.test(s.text), tail = c.body.filter(s => s.section === 'abstract').filter(fit).slice(-3), con = c.body.filter(s => s.section === 'conclusion').filter(fit).slice(0, 1); return [...tail, ...con].map((s, i) => main(c, `c${i + 1}`, s, null, null, false))
 }
@@ -67,6 +69,7 @@ export function readClaims(c: Ctx, a: ClaimAnswer, book: Book): { claims: Main[]
     // Pointed at a result instead of the claim it supports: use the closest sentence in the title, abstract or conclusion.
     if (s && s.section !== 'title' && !c.key(s.a) && s.section !== 'discussion') { const r = s; from = r; s = [...book.values()].filter(k => (k.section === 'title' || c.key(k.a)) && !used.has(k)).map(k => ({ k, o: overlap(k.text, r.text) })).filter(k => k.o >= .4).sort((p, q) => q.o - p.o)[0]?.k }
     if (!s || used.has(s) || !(s.section === 'title' || c.key(s.a) || s.section === 'discussion') || s.text.length > 520 || /\?$/.test(s.text)) continue
+    if (/^(we|this study|the study)\s(\w+ly\s)?(performed|conducted|used|included|collected|recruited|enrolled|analy[sz]ed|reviewed|searched|measured|assigned|interviewed|compared)\b/i.test(strip(s.text)) && !/\b(found|show|observed|revealed|was|were|higher|lower|associat|improv|reduc|increas)/i.test(s.text.replace(/^\S+\s+\S+\s+\S+/, ''))) continue
     if (/^(we (aimed|aim|sought|investigated|examined|tested)|the (aim|objective|purpose)|objective|aim)/i.test(strip(s.text)) || /\b(is|are|remains?|remained|was|were) (still |largely |mostly |currently |poorly )*(unknown|unclear|understood|debated|controversial)\b/i.test(s.text) || (claims.some(k => overlap(k.s.text, s.text) > .8))) continue
     used.add(s); let sup = book.get(x.support) ?? from; if (sup === s || (sup && c.key(sup.a) && s.section === 'title')) sup = sup === s ? null : sup; if (sup && overlap(sup.text, s.text) < .12) sup = null
     let oth = book.get(x.other) ?? null; if (oth === s || oth === sup || (oth && overlap(oth.text, s.text) < .2) || (oth && c.key(oth.a))) oth = null

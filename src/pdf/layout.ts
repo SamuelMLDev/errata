@@ -104,12 +104,22 @@ export function readPaper(input: PageIn[]): Paper {
   const raw = input.map((p, n) => { const all = rowsOf(p.items, body, 1, gut[n]!); for (const l of all) if (l.y < p.h * .1 || l.y > p.h * .9) for (const s of l.segs) { const k = key(s.text); if (!seen.has(k)) seen.set(k, new Set()); seen.get(k)!.add(n) } return all })
   const many = Math.max(2, Math.min(4, Math.ceil(input.length * .3)))
   const junk = (l: Line, h: number) => ((l.y < h * .13 || l.y > h * .88) && /(^|\s)\d+ of \d+$/.test(l.text) && l.text.length < 90) || (l.y < h * .1 || l.y > h * .9) && l.segs.every(s => { const k = key(s.text); return (seen.get(k)?.size ?? 0) >= many || /^(page )?#( of #)?$/.test(k) || /^(downloaded from|https?:\/\/|doi:|©|copyright)/.test(k) })
+  // Many journals print the article's history in a narrow strip beside the abstract. The two are read one after the other.
+  const cutAt = (l: Line, segs: Piece[]): Line => ({ ...l, segs, x0: segs[0]!.x0, x1: segs[segs.length - 1]!.x1, text: segs.map(s => s.text).join('  '), fs: median(segs.map(s => s.fs)) })
+  const beside = (lines: Line[], first: boolean, w: number): Line[] => {
+    if (!first) return lines
+    let X = 0, i = -1; for (let k = 0; k < lines.length && i < 0; k++) for (const s of lines[k]!.segs) if (/^(a\s?b\s?s\s?t\s?r\s?a\s?c\s?t|s\s?u\s?m\s?m\s?a\s?r\s?y)$/i.test(s.text.trim()) && s.x0 > w * .22 && s.x0 < w * .6) { X = s.x0; i = k; break }
+    if (i < 0 || !lines.slice(Math.max(0, i - 3), i + 5).some(l => l.segs.some(s => s.x1 < X && /article\s?info|a\s?r\s?t\s?i\s?c\s?l\s?e|key\s?words|history|received/i.test(s.text)))) return lines
+    const abs: Line[] = [], info: Line[] = []; let e = i, far = 0
+    for (; e < lines.length; e++) { const l = lines[e]!, L = l.segs.filter(s => s.x0 < X - 6), R = l.segs.filter(s => s.x0 >= X - 6); if (L.some(s => s.x1 > X + 8)) break; if (R.length && Math.abs(R[0]!.x0 - X) > 14 && !L.length) break; if (!R.length) { if (++far > 14) break } else far = 0; if (R.length) abs.push(cutAt(l, R)); if (L.length) info.push(cutAt(l, L)) }
+    return abs.length > 3 ? [...lines.slice(0, i), ...abs, ...info, ...lines.slice(e)] : lines
+  }
   const streams: { line: Line; page: number }[] = [], tabs: { page: number; cap: Line[]; rows: Line[] }[] = [], pages: Paper['pages'] = [], imagePages: number[] = []; let firstLines: Line[] = []
   // Some copies have a cover sheet added in front. The paper starts on the next page.
   const cover = input.length > 2 && /Elsevier has created a COVID-19 resource|see discussions, stats, and author profiles|this version is available (at|from)|deposited in .{0,60}repository/i.test(raw[0]!.map(l => l.text).join(' ')) && raw[0]!.map(l => l.text).join(' ').length < 2600 ? 1 : 0
 
   input.forEach((p, n) => {
-    const lines = n < cover ? [] : raw[n]!.filter(l => !junk(l, p.h)); if (p.items.reduce((k, i) => k + i.s.trim().length, 0) < 40) imagePages.push(n + 1)
+    const lines = n < cover ? [] : beside(raw[n]!.filter(l => !junk(l, p.h)), n === cover, p.w); if (p.items.reduce((k, i) => k + i.s.trim().length, 0) < 40) imagePages.push(n + 1)
     const g = gut[n]!; if (n === cover) firstLines = lines
     const L: Line[] = [], ordered: Line[] = [], cut = (l: Line, segs: Piece[]): Line => ({ ...l, segs, x0: segs[0]!.x0, x1: segs[segs.length - 1]!.x1, text: segs.map(s => s.text).join('  '), fs: median(segs.map(s => s.fs)) })
     const table = (list: Line[], i: number) => {

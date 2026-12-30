@@ -47,7 +47,7 @@ test('retractions, from stored answers', async () => {
   const by = (x: object) => retracted(c, [{ ...r3, ...x }], { found: [{ id: r3.id, works: [work] }], failed: 0 }).found; expect(by({})[0]!.label).toBe('likely'); expect(by({ doi: '10.1/X' })[0]!.label).toBe('proven'); expect(by({ text: r3.text + ' [Retracted]' })).toHaveLength(0)
 })
 test('a changed plan is likely, never proven', async () => {
-  const c = await paper(), rec = { found: true, id: 'NCT00000000', title: '', start: '2019-01-10', registered: '2020-06-01', updated: '', people: 300, peopleType: 'ACTUAL', allocation: '', primary: [{ measure: 'Hospital admission for stroke', time: '5 years' }], secondary: [], arms: [] }, r = planChanged(c, { id: 'NCT00000000', span: { a: 10, b: 20 } }, rec)
+  const c = await paper(), rec = { found: true, id: 'NCT00000000', title: '', start: '2019-01-10', registered: '2020-06-01', updated: '', people: 300, peopleType: 'ACTUAL', allocation: 'RANDOMIZED', primary: [{ measure: 'Hospital admission for stroke', time: '5 years' }], secondary: [], arms: [] }, r = planChanged(c, { id: 'NCT00000000', span: { a: 10, b: 20 } }, rec)
   expect(r.found.map(f => f.key).sort()).toEqual(['plan-late', 'plan-outcome', 'plan-size']); expect(r.found.every(f => f.label === 'likely')).toBe(true)
   expect(planChanged(c, { id: 'NCT00000000', span: { a: 10, b: 20 } }, { ...rec, registered: '2018-12-01', people: 90, primary: [{ measure: 'Fall in symptom score', time: '12 weeks' }] }).found).toHaveLength(0)
 })
