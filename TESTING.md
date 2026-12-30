@@ -39,4 +39,4 @@ Real figures from testing in December 2026, good and bad. The papers are listed 
 - With the processor slowed four times: results for a 13-page paper in 1.7 seconds, and a usual 60 frames a second while scrolling. On a real 2-core, 4 GB laptop: first screen in 1.4 seconds, or 4 to 8 when the laptop was busy with other things, choosing a problem in 14 to 77 ms. Real papers mostly took 4 to 12 seconds, and now and then 40 to 114 when the free AI service was slow.
 - First load: 48 KB of code and styles.
 - No accessibility faults found by axe on the first page, results, settings and error pages, on laptop and phone sizes. Works at 200% zoom and at 320 pixels wide.
-- 69 live checks used 23 units of the free daily allowance each on average, 45 at most. The allowance is 10,000 a day: about 400 papers, and at least 220.
+- The first 69 live checks used 23 units of the free daily allowance each on average, 45 at most. The allowance is 10,000 a day: about 400 papers, and at least 220.
