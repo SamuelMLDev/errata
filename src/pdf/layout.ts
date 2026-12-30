@@ -121,7 +121,12 @@ export function readPaper(input: PageIn[]): Paper {
     if (g === null) { for (let i = 0; i < lines.length; i++) { const l = lines[i]!; if (CAPTION.test(l.text)) { const t = table(lines, i); if (t) { i = t.end - 1; continue } } ordered.push(l) } }
     else {
       let left: Line[] = [], right: Line[] = []
-      const flush = () => { for (const col of [left, right]) for (let i = 0; i < col.length; i++) { const l = col[i]!; if (CAPTION.test(l.text)) { const t = table(col, i); if (t) { i = t.end - 1; continue } } ordered.push(l) } left = []; right = [] }
+      const mid = (a: Line[]) => median(a.filter(k => k.text.length > 15).map(k => k.fs))
+      const flush = () => { let cols = [left, right]
+        // Some journals finish the text across both columns, then start the references below it, again in both columns.
+        const r = left.findIndex(k => headOf(k.text) === 'references'), y0 = left[r]?.y ?? 0, up = right.filter(k => k.y < y0 - 4), low = right.filter(k => k.y >= y0 - 4), list = left.slice(r + 1)
+        if (r > 0 && up.length > 2 && low.length > 2 && list.length > 2 && Math.abs(mid(low) - mid(list)) < .35 && Math.abs(mid(up) - mid(list)) > .4) cols = [left.slice(0, r), up, left.slice(r), low]
+        for (const col of cols) for (let i = 0; i < col.length; i++) { const l = col[i]!; if (CAPTION.test(l.text)) { const t = table(col, i); if (t) { i = t.end - 1; continue } } ordered.push(l) } left = []; right = [] }
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i]!, spans = l.segs.some(s => s.x0 < g - 4 && s.x1 > g + 4)
         if (CAPTION.test(l.text) && l.x0 < g) { // a table across both columns
