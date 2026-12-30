@@ -17,16 +17,21 @@ export function scrollTo(el: HTMLElement | Window, top: number, ms: number): () 
   requestAnimationFrame(step); return stop
 }
 interface VT { ready: Promise<void>; finished: Promise<void>; skipTransition(): void }
-let current: VT | null = null
+let current: VT | null = null, pending: (() => void) | null = null
 /** Moves between screens. The paper, the note and the background carry through. */
 export function transition(change: () => void, kind = 'move') {
   const root = document.documentElement, d = document as Document & { startViewTransition?: (f: () => void) => VT }
-  current?.skipTransition()
-  if (!d.startViewTransition || document.hidden) {
+  // One movement at a time. If another change arrives while the page is still moving, finish at once and just make the change.
+  // Starting a second transition on top of a stopped one can crash Safari.
+  if (current) { const old = current; current = null; delete root.dataset.move; pending?.(); old.skipTransition(); change(); return }
+  // Safari on a phone can run out of memory while moving a whole page, so there the new page simply fades in.
+  const small = innerWidth < 760 && 'GestureEvent' in window || (innerWidth < 760 && /AppleWebKit/.test(navigator.userAgent) && !/Chrom|Android/.test(navigator.userAgent))
+  if (!d.startViewTransition || document.hidden || small) {
     change(); if (!still()) document.getElementById('page')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); return
   }
   root.dataset.move = kind
-  const v = d.startViewTransition(change); current = v
+  let ran = false; const once = () => { if (!ran) { ran = true; pending = null; change() } }; pending = once
+  const v = d.startViewTransition(once); current = v
   v.ready.catch(() => {})
   v.finished.catch(() => {}).finally(() => { if (current === v) { current = null; delete root.dataset.move } })
 }

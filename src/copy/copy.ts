@@ -118,7 +118,7 @@ export const copy = smart({
     decides: 'How Errata decides', decidesText: [
       ['Proven', 'The mistake can be shown with arithmetic from the paper itself, or with an exact match in an official record. No normal way of rounding explains it.'],
       ['Likely', 'The evidence points to a problem, but there could be an ordinary reason for it.'],
-      ['Ask an expert', 'It depends on judgement, or on what is usual in that field.'],
+      ['Ask an expert', 'It depends on judgement, or on what is usual in that subject.'],
     ],
     limits: 'Tables can be misread, and some papers explain things in a separate file we never see. "Doesn\'t hold" means this paper doesn\'t show the claim. The claim may still be true.',
     about: 'About', aboutText: `${NAME} checks psychology and clinical papers for mistakes. It's free, and it can be wrong.`,

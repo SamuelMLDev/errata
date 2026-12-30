@@ -67,7 +67,7 @@ export function readClaims(c: Ctx, a: ClaimAnswer, book: Book): { claims: Main[]
     // Pointed at a result instead of the claim it supports: use the closest sentence in the title, abstract or conclusion.
     if (s && s.section !== 'title' && !c.key(s.a) && s.section !== 'discussion') { const r = s; from = r; s = [...book.values()].filter(k => (k.section === 'title' || c.key(k.a)) && !used.has(k)).map(k => ({ k, o: overlap(k.text, r.text) })).filter(k => k.o >= .4).sort((p, q) => q.o - p.o)[0]?.k }
     if (!s || used.has(s) || !(s.section === 'title' || c.key(s.a) || s.section === 'discussion') || s.text.length > 520 || /\?$/.test(s.text)) continue
-    if (/^(we (aimed|aim|sought|investigated|examined|tested)|the (aim|objective|purpose)|objective|aim)/i.test(strip(s.text)) || (claims.some(k => overlap(k.s.text, s.text) > .8))) continue
+    if (/^(we (aimed|aim|sought|investigated|examined|tested)|the (aim|objective|purpose)|objective|aim)/i.test(strip(s.text)) || /\b(is|are|remains?|remained|was|were) (still |largely |mostly |currently |poorly )*(unknown|unclear|understood|debated|controversial)\b/i.test(s.text) || (claims.some(k => overlap(k.s.text, s.text) > .8))) continue
     used.add(s); let sup = book.get(x.support) ?? from; if (sup === s || (sup && c.key(sup.a) && s.section === 'title')) sup = sup === s ? null : sup; if (sup && overlap(sup.text, s.text) < .12) sup = null
     let oth = book.get(x.other) ?? null; if (oth === s || oth === sup || (oth && overlap(oth.text, s.text) < .2) || (oth && c.key(oth.a))) oth = null
     if (claims.some(k => (sup && k.support === sup && overlap(k.s.text, s.text) >= .3) || overlap(k.s.text, s.text) > .62)) continue

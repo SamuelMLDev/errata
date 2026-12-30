@@ -11,7 +11,7 @@ const say = (n: Note) => postMessage(n)
 const later = (ms: number) => new Promise(r => setTimeout(r, ms))
 async function post<T>(path: string, body: unknown, ms: number): Promise<{ ok: boolean; status: number; body: T }> { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }); return { ok: r.ok, status: r.status, body: (await r.json()) as T } }
 async function ask(req: AiRequest): Promise<AiReply> {
-  for (let i = 0; i < 2; i++) { const r = await post<AiReply & { error?: string }>('/api/ai', req, 60000).catch(() => null); if (!r) { await later(800); continue } if (r.ok) return r.body; if (r.body.error === 'used-up') return { error: 'used-up' }; if (r.body.error === 'slow-down') { await later(12000); continue } return { error: 'failed' } } return { error: 'failed' }
+  for (let i = 0; i < 2; i++) { const r = await post<AiReply & { error?: string }>('/api/ai', req, i ? 30000 : 45000).catch(() => null); if (!r) { await later(800); continue } if (r.ok) return r.body; if (r.body.error === 'used-up') return { error: 'used-up' }; if (r.body.error === 'slow-down') { await later(12000); continue } return { error: 'failed' } } return { error: 'failed' }
 }
 onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data, s: Services = {}
