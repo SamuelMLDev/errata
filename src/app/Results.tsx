@@ -36,7 +36,7 @@ export function Results() {
       <div class="head-words"><h1 key={headline(report, progress, who)}><Lines>{[headline(report, progress, who)]}</Lines></h1>
         <div class="answer"><h2>{c.question}</h2><p key={answer} class="fade-in">{answer}</p></div></div>
       <div class="head-list"><h2>{c.list}</h2>{ready && !ser.length && <p class="none-found">{c.noneFound}</p>}<ul>{(all ? ser : ser.slice(0, 8)).map(f => Row({ f }))}{!ready && <li class="wait" aria-hidden="true"><i /></li>}</ul>{ser.length > 8 && !all && <button type="button" class="text-link" onClick={() => setAll(true)}>{c.rest}</button>}
-        <p class="next-line">{fixed ? c.done(fixed, live.length, who) : live.length ? c.next : c.nextNone}</p></div>
+        <p class="next-line">{fixed ? c.done(fixed, live.length, who) : live.length ? c.next : min.length ? c.nextNone : ''}</p></div>
     </div>
     {report.claimsBy === 'used-up' && ready && <div class="wrap"><p class="notice" role="status"><b>{copy.used.title}.</b> {copy.used.text(reset())}</p></div>}
     <div class="stagebox"><Field kind="results" haze={live.length ? .42 * (1 - fixed / live.length) : 0} />
