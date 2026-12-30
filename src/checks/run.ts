@@ -3,6 +3,8 @@
 import type { Checked, Report, Unchecked } from '../findings/types'
 import type { AiRequest } from '../ai/tasks'
 import type { PageIn, Paper } from '../pdf/types'
+import { LIST_DATE } from '../lookups/list-date'
+import { listed } from '../lookups/list'
 import { readPaper } from '../pdf/layout'
 import { claimsRequest, designRequest, judge, plainClaims, rank, readClaims, readDesign, secondLook, skepticRequest, type ClaimAnswer, type DesignAnswer, type Main, type SkepticAnswer } from './claims'
 import { context, type Raw } from './context'
@@ -11,7 +13,7 @@ import { KIND_NAME, kindOf, manyTests, missing } from './paperwork'
 import { build, type Meta } from './report'
 import { otherTrialNumbers, planChanged, readRefs, retracted, trialNumbers, type RefOut, type TrialRecord } from '../lookups/lookups'
 export type AiReply = { answer: unknown; usage: { input: number; output: number }; model: string; prompts: string } | { error: 'used-up' | 'failed' }
-export interface Services { ask?(r: AiRequest): Promise<AiReply>; refs?(items: { id: number; doi?: string; text?: string; author?: string; year?: number }[]): Promise<RefOut | null>; trial?(id: string): Promise<TrialRecord | null> }
+export interface Services { ask?(r: AiRequest): Promise<AiReply>; refs?(items: { id: number; doi?: string; text?: string; author?: string; year?: number }[]): Promise<RefOut | null>; trial?(id: string): Promise<TrialRecord | null>; list?(): Promise<Uint8Array | null> }
 export type Step = { step: 'numbers'; n: number } | { step: 'math'; n: number; at: { page: number; x: number; y: number }[] } | { step: 'claims'; n: number } | { step: 'refs'; n: number } | { step: 'again' }
 export interface Log { dropped: { key: string; why: string }[]; usage: { task: string; input: number; output: number }[]; answers: Record<string, unknown> }
 export interface Done { report: Report; log: Log }
@@ -38,10 +40,17 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
     const out: Raw[] = [], list: Checked[] = [], miss: Unchecked[] = []
     if (on.madeUp) { miss.push({ what: `The ${refs.length} references`, why: 'They’re made up for this sample, so there are no records to look up.' }, { what: 'The original plan for the trial', why: 'A made-up trial has no public record to compare it with.' }); return { out, list, miss } }
     if (refs.length && !s.refs) miss.push({ what: `The ${refs.length} references`, why: 'Looking up references is switched off in settings.' })
-    if (refs.length && s.refs) { const got: RefOut = { found: [], failed: 0 }, withDoi = refs.filter(r => r.doi), rest = refs.filter(r => !r.doi).slice(0, 18), batch = <T,>(a: T[], k: number) => Array.from({ length: Math.ceil(a.length / k) }, (_, i) => a.slice(i * k, i * k + k)); let dead = 0
-      for (const b of [...batch(withDoi, 20).map(b => b.map(r => ({ id: r.id, doi: r.doi }))), ...batch(rest, 3).map(b => b.map(r => ({ id: r.id, text: r.text.slice(0, 300), author: r.author, year: r.year ?? undefined })))]) { if (dead > 1) { got.failed += b.length; continue } const x = await s.refs(b).catch(() => null); if (!x) { dead++; got.failed += b.length } else { got.found.push(...x.found); got.failed += x.failed } }
-      const r = retracted(c, refs, got), none = refs.length - r.matched; out.push(...r.found); if (r.matched) list.push({ name: 'Retracted references', summary: `${r.matched} of ${refs.length} references`, items: ['Retractions', 'Warnings from the journal'] })
-      if (none > 0) miss.push({ what: none === refs.length ? `The ${none} references` : `${none} of the ${refs.length} references`, why: got.failed >= none && got.failed ? 'The public record didn’t answer. Try again later.' : 'We couldn’t find an exact match in the public record. That doesn’t mean anything is wrong with them.' }) }
+    if (refs.length && s.refs) {
+      // Every reference is compared with the public list of retracted papers on this device. Those with an identifier, and any title on the list, are also looked up.
+      const list0 = s.list ? await s.list().catch(() => null) : null, onList = new Set(list0 ? refs.filter(r => listed(list0, r.text)).map(r => r.id) : []), got: RefOut = { found: [], failed: 0 }, withDoi = refs.filter(r => r.doi), rest = refs.filter(r => !r.doi && (onList.has(r.id) || !list0)).slice(0, 18), batch = <T,>(a: T[], k: number) => Array.from({ length: Math.ceil(a.length / k) }, (_, i) => a.slice(i * k, i * k + k)); let dead = 0
+      const ask1 = async (b: { id: number; doi?: string; text?: string; author?: string; year?: number }[]) => { if (dead > 1) { got.failed += b.length; return } const x = await s.refs!(b).catch(() => null); if (!x) { dead++; got.failed += b.length } else { for (const f of x.found) { const o = got.found.find(k => k.id === f.id); o ? o.works.push(...f.works) : got.found.push(f) } got.failed += x.failed } }, asText = (r: (typeof refs)[0]) => ({ id: r.id, text: r.text.slice(0, 300), author: r.author, year: r.year ?? undefined })
+      for (const b of batch(withDoi, 20)) await ask1(b.map(r => ({ id: r.id, doi: r.doi })))
+      for (const b of batch(rest, 3)) await ask1(b.map(asText))
+      const r = retracted(c, refs, got), seen = list0 ? refs.length : r.matched, unsure = refs.filter(x => onList.has(x.id) && !got.found.some(f => f.id === x.id && f.works.length)); out.push(...r.found)
+      if (seen) list.push({ name: 'Retracted references', summary: `${seen} of ${refs.length} references`, items: list0 ? [`The public list of retracted papers, ${LIST_DATE}`, ...(r.matched ? [`${r.matched} also looked up in the live record`] : [])] : ['Retractions', 'Warnings from the journal'] })
+      if (unsure.length) miss.push({ what: unsure.length === 1 ? `One reference (${unsure[0]!.author || 'no author found'}${unsure[0]!.year ? `, ${unsure[0]!.year}` : ''})` : `${unsure.length} references`, why: 'The title matches one on the list of retracted papers, but the public record didn’t confirm it. Look it up before relying on it.' })
+      else if (!list0 && refs.length > r.matched) miss.push({ what: r.matched ? `${refs.length - r.matched} of the ${refs.length} references` : `The ${refs.length} references`, why: 'The public record didn’t answer. Try again later.' })
+    }
     if (nct.length) { if (!s.trial) miss.push({ what: 'The original plan for the trial', why: 'Looking up trials is switched off in settings.' }); else { const t = await s.trial(nct[0]!.id).catch(() => null); if (!t?.found) miss.push({ what: `The original plan for the trial (${nct[0]!.id})`, why: t ? 'There’s no record under that number.' : 'The public record didn’t answer. Try again later.' }); else { const r = planChanged(c, nct[0]!, t); out.push(...r.found); if (r.looked.length) list.push({ name: 'Changed plans', summary: nct[0]!.id, items: r.looked }) } } }
     const other = otherTrialNumbers(P); if (other.length) miss.push({ what: `The original plan for the trial (${other[0]})`, why: 'We can only look up trials registered at ClinicalTrials.gov for now.' })
     return { out, list, miss }
