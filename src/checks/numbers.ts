@@ -32,7 +32,7 @@ export function pValues(c: Ctx): Result {
     const adj = correctionsUsed(c), label = half || adj || clash || k === 4 ? 'likely' : 'proven'
     found.push({
       key: `p${pAt.a}`, check: 'p', label, size: Math.abs(Math.log10(Math.max(mid, 1e-6)) - Math.log10(Math.max(printed.v, 1e-6))), marks: [pAt], evidence: ci && agrees ? [statAt, ci.at] : [statAt], evidenceName: ci && agrees ? c.where(ci.at.a) : c.where(statAt.a),
-      working: [{ t: name, kind: 'num', at: statAt }, { t: 'gives', kind: 'op' }, { t: eq, kind: 'ans' }], name: crossed ? 'A p-value on the wrong side of the line' : 'A p-value that doesn’t match its test',
+      working: [{ t: name, kind: 'num', at: statAt }, { t: 'gives', kind: 'op' }, { t: eq, kind: 'ans' }], name: 'A p-value that doesn’t match its test',
       headline: { they: `The paper says ${was}. Its own test gives ${show}.`, you: `You wrote ${was}. Your own test gives ${show}.` },
       explain: `A p-value says how surprising a result would be if nothing were really going on. ${crossed ? (mid >= c.alpha ? `This paper counts anything below ${String(c.alpha).replace(/^0/, '')}, and ${show} is above it.` : `This paper counts anything below ${String(c.alpha).replace(/^0/, '')}, and the corrected value is below it.`) : `Both values are on the same side of the usual cut-off, so the result reads the same way.`}${ci && agrees ? ` The 95% interval${c.where(ci.at.a) !== c.where(statAt.a) ? ` in ${c.where(ci.at.a)}` : ''} ${mid >= .05 ? 'includes zero' : 'leaves out zero'}, which agrees.` : ''}`,
       innocent: half ? `A one-sided test would give ${showP(mid / 2)}, which matches. The paper doesn't mention using one.` : tails ? `A one-sided test would give ${showP(mid / 2)}, so ${prints(Number(showP(mid / 2)), printed) ? 'that is close' : "it doesn't match either"}. The mistake could also be in the test value, with the p-value right.` : 'The mistake could be in the test value or its degrees of freedom, with the p-value right.',
@@ -200,13 +200,13 @@ export function people(c: Ctx): Result {
     if (end && inv > 0 && inv < joined.n * .5 && !told) {
       const rate = shareOf(c, end.n)
       found.push({ key: 'people', check: 'people', label: 'likely', size: inv / joined.n, marks: [joined.at], evidence: [end.at], evidenceName: end.name, working: [{ t: String(joined.n), kind: 'num', at: joined.at }, { t: '−', kind: 'op' }, { t: String(end.n), kind: 'num', at: end.at }, { t: '=', kind: 'op' }, { t: String(inv), kind: 'ans' }], name: `${cap(words(inv))} ${inv === 1 ? 'person goes' : 'people go'} missing`, headline: `${joined.n} people joined. Only ${end.n} were counted.`, explain: `The paper doesn't say what happened to the other ${words(inv)}, or which groups they were in.`,
-        innocent: "People often leave a study or miss the last visit. That would be ordinary, but the paper doesn't say so.", action: { they: 'Say how many people left each group, and why.', ask: 'Ask how many people left each group, and why.' }, correction: null, effect: { kind: 'people', missing: inv, of: joined.n, rate: rate === null ? undefined : [(100 * rate) / end.n, (100 * rate) / joined.n, (100 * (rate + inv)) / joined.n] }, numberText: `${joined.n} joined`, resultText: `${end.n} were counted`, weight: 'trust' })
+        innocent: "People often leave a study or miss the last visit. That would be ordinary, but the paper doesn't say so.", action: { they: 'Say how many people left each group, and why.', ask: 'Ask how many people left each group, and why.' }, correction: null, effect: { kind: 'people', missing: inv, of: joined.n, rate: rate === null ? undefined : [(100 * rate.n) / end.n, (100 * rate.n) / joined.n, (100 * (rate.n + inv)) / joined.n], word: rate?.word }, numberText: `${joined.n} joined`, resultText: `${end.n} were counted`, weight: 'trust' })
     }
   }
   return { found, looked, what: 'People enrolled against people counted' }
 }
 /** The count behind the main share, when a table gives it for everyone. */
-function shareOf(c: Ctx, n: number): number | null { for (const t of c.P.tables) for (const r of dataRows(t)) if (/^total\b/i.test(r.cells.find(k => k.c === 0)?.text ?? '')) { const v = r.cells.filter(k => k.c > 0).map(k => cellNum(k.text)); if (v.length === 2 && v[0] === n && v[1] !== null) return v[1]! } return null }
+function shareOf(c: Ctx, n: number): { n: number; word: string } | null { for (const t of c.P.tables) for (const r of dataRows(t)) if (/^total\b/i.test(r.cells.find(k => k.c === 0)?.text ?? '')) { const v = r.cells.filter(k => k.c > 0).map(k => cellNum(k.text)); const word = (t.heads[t.cols - 1] ?? '').trim().toLowerCase(); if (v.length === 2 && v[0] === n && v[1] !== null && /^[a-z]+ed$/.test(word)) return { n: v[1]!, word } } return null }
 
 /** 1h, continued. The same quantity in the abstract and in the paper. */
 export function repeats(c: Ctx, all: Interval[]): Result {

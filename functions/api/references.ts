@@ -9,6 +9,8 @@ export async function references(req: Request, env: Env): Promise<Response> {
   const items = b.items; if (!Array.isArray(items) || !items.length || items.length > 20 || !items.every(i => i && Number.isInteger(i.id) && (i.doi === undefined ? typeof i.text === 'string' && i.text.length <= 320 : typeof i.doi === 'string' && /^10\.\d{4,9}\/\S{1,160}$/.test(i.doi)))) return json({ error: 'shape' }, 400)
   const out: { id: number; works: ReturnType<typeof slim>[] }[] = []; let failed = 0
   const dois = items.filter(i => i.doi); if (dois.length) { const r = await polite(`${BASE}?filter=${dois.map(i => 'doi:' + encodeURIComponent(i.doi!)).join(',')}&rows=${dois.length}&${SELECT}`, env).catch(() => null); if (r?.ok) { const w = (((await r.json()) as Any).message?.items ?? []).map(slim); for (const i of dois) out.push({ id: i.id, works: w.filter((k: Any) => k.doi === i.doi!.toLowerCase()) }) } else failed += dois.length }
-  for (const i of items.filter(k => !k.doi).slice(0, 6)) { const r = await polite(`${BASE}?query.bibliographic=${encodeURIComponent(i.text!)}&rows=2&${SELECT}`, env, 7000).catch(() => null); if (r?.ok) out.push({ id: i.id, works: (((await r.json()) as Any).message?.items ?? []).map(slim) }); else failed++ }
+  // One at a time without a contact address, three at a time with one. Those are Crossref's own limits.
+  const queue = items.filter(k => !k.doi).slice(0, 6), one = async (i: RefIn) => { const r = await polite(`${BASE}?query.bibliographic=${encodeURIComponent(i.text!)}&rows=2&${SELECT}`, env, 7000).catch(() => null); if (r?.ok) out.push({ id: i.id, works: (((await r.json()) as Any).message?.items ?? []).map(slim) }); else failed++ }
+  await Promise.all(Array.from({ length: env.CONTACT_EMAIL ? 3 : 1 }, async () => { for (let i = queue.shift(); i; i = queue.shift()) await one(i) }))
   return json({ found: out, failed })
 }

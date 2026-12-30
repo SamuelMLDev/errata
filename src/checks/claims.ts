@@ -56,6 +56,7 @@ export function readClaims(c: Ctx, a: ClaimAnswer, book: Book): { claims: Main[]
     if (/^(we (aimed|aim|sought|investigated|examined|tested)|the (aim|objective|purpose)|objective|aim)/i.test(strip(s.text)) || (claims.some(k => overlap(k.s.text, s.text) > .8))) continue
     used.add(s); let sup = book.get(x.support) ?? null; if (sup === s || (sup && c.key(sup.a) && s.section === 'title')) sup = sup === s ? null : sup; if (sup && overlap(sup.text, s.text) < .12) sup = null
     let oth = book.get(x.other) ?? null; if (oth === s || oth === sup || (oth && overlap(oth.text, s.text) < .2) || (oth && c.key(oth.a))) oth = null
+    if (claims.some(k => (sup && k.support === sup && overlap(k.s.text, s.text) >= .3) || overlap(k.s.text, s.text) > .62)) continue
     const m = main(c, `c${claims.length + 1}`, s, sup, oth, true); claims.push(m); const r = claimProblem(c, m, x.problem, x.why); if (r) problems.push(r); if (claims.length === 5) break
   }
   return { claims, problems }
@@ -92,7 +93,7 @@ export function secondLook(raws: Raw[], a: SkepticAnswer, book: Book): { kept: R
     if (r.label === 'proven') return [r] // arithmetic stands
     if (real && x.plausible === 'yes') { dropped.push({ key: r.key, why: s!.text.slice(0, 200) }); return [] }
     const ai = r.check.startsWith('claim-') || r.check === 'design'; if (ai && x.plausible === 'yes') { dropped.push({ key: r.key, why: says }); return [] }
-    return [{ ...r, label: x.plausible === 'yes' && r.label === 'likely' ? 'expert' as const : r.label, innocent: ai && fine ? says.replace(/\.?$/, '.') : r.innocent }] })
+    return [{ ...r, label: real && x.plausible !== 'no' && r.label === 'likely' ? 'expert' as const : r.label, innocent: ai && fine ? says.replace(/\.?$/, '.') : r.innocent }] })
   return { kept, dropped }
 }
 const EXPLAINS = /because|due to|excluded|missing|not (all|available|answer|complete)|one[- ](sided|tailed)|adjusted|rounded|rounding|more than one|withdr|declin|weighted|subset|only \d+/i
@@ -122,7 +123,7 @@ export function judge(c: Ctx, raws: Raw[], claims: Main[], checked: boolean): Ju
     if (e.kind === 'p') { const show = e.now < .001 ? 'below .001' : e.now.toFixed(3).replace(/^0/, ''); if (!e.crossed) return out('stands', true, 'The corrected value is on the same side of the cut-off, so the claim reads the same way.', 'minor')
       if (e.now >= e.alpha) { const firm = r.label === 'proven' && e.backed && direct && alone; return out('no', firm, `With p = ${show}, this paper doesn't show that ${claim.clause.length < 130 ? claim.clause : 'this is so'}. It may still be true${alone ? ', but we found nothing else in the paper that supports it' : ''}.`, direct ? 'result' : affects) }
       return out('stands', false, 'The corrected value makes the result stronger, not weaker. The claim may need rewording.', affects) }
-    if (e.kind === 'people') { if (e.rate) return out('weaker', false, `The overall rate barely moves. If all ${count(e.missing)} had improved it would be ${e.rate[2].toFixed(0)}%, and if none had it would be ${e.rate[1].toFixed(0)}%. ${claims.length > 1 ? 'The comparison between groups is less certain, because the paper doesn’t say which groups they were in.' : ''}`.trim(), 'trust'); return out('unclear', false, 'The paper doesn’t say enough about the missing people to tell.', 'trust') }
+    if (e.kind === 'people') { if (e.rate) return out('weaker', false, `The overall rate barely moves. If all ${count(e.missing)} had ${e.word} it would be ${e.rate[2].toFixed(0)}%, and if none had it would be ${e.rate[1].toFixed(0)}%. ${claims.length > 1 ? 'The comparison between groups is less certain, because the paper doesn’t say which groups they were in.' : ''}`.trim(), 'trust'); return out('unclear', false, 'The paper doesn’t say enough about the missing people to tell.', 'trust') }
     if (r.check === 'many') return out('weaker', false, 'A stricter cut-off would make this comparison less certain.', 'trust')
     if (e.kind === 'interval') return out('unclear', false, 'The result and its interval can’t both be right, and the paper doesn’t show which one is.', affects)
     if (r.check === 'repeat') return out('unclear', false, 'The paper gives two values, and doesn’t show which one is right.', affects)

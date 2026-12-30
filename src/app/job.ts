@@ -41,7 +41,7 @@ async function start(file: File, data: ArrayBuffer, id: string, skip: boolean) {
   worker.onmessage = (e: MessageEvent<Note>) => { if (!on()) return; const n = e.data
     if (n.t === 'failed') return fail('trouble')
     if (n.t === 'step') { const x = n.x; up(x.step === 'numbers' ? { numbers: x.n } : x.step === 'math' ? { calculations: x.n, spots: x.at } : x.step === 'claims' ? { claims: x.n } : x.step === 'refs' ? { refs: x.n } : { again: true }) }
-    if (n.t === 'early' && n.r.findings.length) go('results', { report: n.r, doc, selected: first(n.r) })
+    if (n.t === 'early') { if (state.screen === 'results' && state.report?.paperId === id) set({ report: n.r, selected: n.r.findings.some(f => f.id === state.selected) ? state.selected : first(n.r) }); else if (state.screen === 'checking' && (n.r.findings.length || n.r.stage !== 'numbers')) go('results', { report: n.r, doc, selected: first(n.r) }); else if (state.report?.paperId === id) set({ report: n.r }) }
     if (n.t === 'done') { worker?.terminate(); worker = null; const extra = keep(n.r, n.log)
       if (state.screen === 'results' && state.report?.paperId === id) set({ report: n.r, job: null, ...extra, selected: n.r.findings.some(f => f.id === state.selected) ? state.selected : first(n.r) }); else if (state.screen === 'checking') go('results', { report: n.r, doc, job: null, ...extra, selected: first(n.r) }); else set({ job: null, ...extra, ...(state.report?.paperId === id ? { report: n.r } : {}) }) } }
   worker.onerror = () => { if (on()) fail('trouble') }

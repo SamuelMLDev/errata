@@ -5,7 +5,7 @@ export interface Tok { t: string; kind: 'num' | 'op' | 'ans'; at?: Span }
 export type Effect =
   | { kind: 'p'; now: number; range: [number, number]; was: string; alpha: number; crossed: boolean; backed: boolean }
   | { kind: 'share'; now: number; was: number; close: boolean }
-  | { kind: 'people'; missing: number; of: number; rate?: [number, number, number] }
+  | { kind: 'people'; missing: number; of: number; rate?: [number, number, number]; word?: string }
   | { kind: 'interval'; text: string } | { kind: 'other' }
 /** What a check returns, before the words and the main claims are worked out. */
 export interface Raw {

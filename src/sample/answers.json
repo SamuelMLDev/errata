@@ -1,1 +1,107 @@
-{}
+{
+ "claims": {
+  "answer": {
+   "claims": [
+    {
+     "claim": 6,
+     "support": 10,
+     "other": 5,
+     "problem": "none",
+     "why": "Sentence 10 reports a statistically significant difference in symptom reduction between daily and weekly sessions."
+    },
+    {
+     "claim": 8,
+     "support": 10,
+     "other": 5,
+     "problem": "none",
+     "why": "Sentence 10 provides the statistical evidence that daily sessions resulted in greater symptom reduction than weekly sessions."
+    },
+    {
+     "claim": 4,
+     "support": 7,
+     "other": 0,
+     "problem": "none",
+     "why": "Sentence 7 states that 60% of patients improved over twelve weeks, which is the reported result."
+    },
+    {
+     "claim": 5,
+     "support": 10,
+     "other": 0,
+     "problem": "none",
+     "why": "Sentence 10 explicitly states that symptoms fell more with daily sessions and provides the statistical data."
+    }
+   ]
+  },
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "prompts": "1"
+ },
+ "design": {
+  "answer": {
+   "type": "trial",
+   "answers": [
+    {
+     "id": "assigned",
+     "answer": "yes",
+     "line": 1
+    },
+    {
+     "id": "hidden",
+     "answer": "no",
+     "line": 0
+    },
+    {
+     "id": "blind",
+     "answer": "yes",
+     "line": 5
+    },
+    {
+     "id": "start",
+     "answer": "yes",
+     "line": 8
+    },
+    {
+     "id": "left",
+     "answer": "unclear",
+     "line": 0
+    },
+    {
+     "id": "itt",
+     "answer": "yes",
+     "line": 6
+    },
+    {
+     "id": "main",
+     "answer": "yes",
+     "line": 3
+    },
+    {
+     "id": "size",
+     "answer": "yes",
+     "line": 2
+    }
+   ]
+  },
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "prompts": "1"
+ },
+ "skeptic": {
+  "answer": {
+   "answers": [
+    {
+     "id": "people",
+     "explained": 2,
+     "plausible": "yes",
+     "explanation": "The text states the aim was for 90 patients, so the 94 enrolled may include dropouts or extra participants to ensure the target was met."
+    },
+    {
+     "id": "many",
+     "explained": 0,
+     "plausible": "yes",
+     "explanation": "The text does not specify a correction method, but it is common practice in some fields to use a Bonferroni correction or similar adjustment for multiple comparisons."
+    }
+   ]
+  },
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "prompts": "1"
+ }
+}

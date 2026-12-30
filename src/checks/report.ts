@@ -22,7 +22,7 @@ export class Anchors {
 export interface Lists { checked: Checked[]; unchecked: Unchecked[]; claimsBy: Report['claimsBy']; stage: Report['stage'] }
 export interface Meta { paperId: string; fileName: string; numbers: number; calculations: number; references: number; version: Report['version']; date: number }
 export function build(c: Ctx, judged: Judged[], claims: Main[], meta: Meta, lists: Lists): Report {
-  const P = c.P, pages = pageSizes(P), A = new Anchors(P, pages), findings: Finding[] = [], checked = lists.claimsBy === 'checked' && lists.stage === 'done'
+  const P = c.P, pages = pageSizes(P), A = new Anchors(P, pages), findings: Finding[] = [], checked = lists.claimsBy === 'checked' && lists.stage !== 'numbers'
   const quote = (s: Span) => { const id = A.add(s); if (!id) return null; let a = s.a, b = s.b; const sen = c.body.find(k => k.a <= s.a && k.b >= s.b); if (sen && sen.b - sen.a < 170) { a = sen.a; b = sen.b } else if (sen) { while (a > sen.a && s.a - a < 60) a--; while (b < sen.b && b - s.b < 60) b++; while (a > sen.a && /\S/.test(c.T[a - 1]!)) a--; while (b < sen.b && /\S/.test(c.T[b]!)) b++ } else { const t = P.tables.find(t => t.rows.some(r => r.cells.some(q => q.a <= s.a && s.a <= q.b))), r = t?.rows.find(r => r.cells.some(q => q.a <= s.a && s.a <= q.b)); if (r) return { anchor: id, page: A.all[id]!.page, where: c.where(s.a), text: r.cells.map(q => q.text).join(', ').replace(/\^\S*/g, '').slice(0, 150) } }
     return { anchor: id, page: A.all[id]!.page, where: c.where(s.a), text: c.T.slice(a, b).replace(/\^\[?[\d,–-]+\]?/g, '').replace(/\s+/g, ' ').trim() } }
   for (const j of judged) {

@@ -10,7 +10,7 @@ import { Working } from './Note'
 import { scrollTo } from './motion'
 const c = copy.results, n = copy.note
 export function Results() {
-  const report = state.report!, who = state.reader, progress = progressOf(report.paperId), ready = report.stage === 'done', aiOff = report.claimsBy !== 'checked'
+  const report = state.report!, who = state.reader, progress = progressOf(report.paperId), ready = report.stage !== 'numbers', aiOff = report.claimsBy !== 'checked'
   const [hover, setHover] = useState<string | null>(null), [all, setAll] = useState(false), panel = useRef<HTMLDivElement>(null)
   const ser = serious(report.findings), min = minor(report.findings), live = serious(active(report.findings, progress)), fixed = live.filter(f => progress.fixed.includes(f.id)).length
   const select = (id: string, move = false) => {
@@ -32,7 +32,7 @@ export function Results() {
       <span class="row-name">{f.name}{done && <Tick />}</span><span class="row-label">{off ? n.asideRow : <>{labels[f.label]}<Under label={f.label} w={{ proven: 46, likely: 38, expert: 88 }[f.label]} /></>}</span></button></li> }
   return <div class="results">
     <div class="wrap head">
-      <div class="file"><span>{report.fileName}</span><span>{c.pages(report.pages.length)}</span><button type="button" class="text-link" onClick={() => go('report')}>{c.save}</button>{!ready && <span class="still-checking" role="status"><i />{c.still}</span>}</div>
+      <div class="file"><span>{report.fileName}</span><span>{c.pages(report.pages.length)}</span><button type="button" class="text-link" onClick={() => go('report')}>{c.save}</button>{report.stage !== 'done' && state.job && <span class="still-checking" role="status"><i />{ready ? c.stillRefs : c.still}</span>}</div>
       <div class="head-words"><h1 key={headline(report, progress, who)}><Lines>{[headline(report, progress, who)]}</Lines></h1>
         <div class="answer"><h2>{c.question}</h2><p key={answer} class="fade-in">{answer}</p></div></div>
       <div class="head-list"><h2>{c.list}</h2>{ready && !ser.length && <p class="none-found">{c.noneFound}</p>}<ul>{(all ? ser : ser.slice(0, 8)).map(f => Row({ f }))}{!ready && <li class="wait" aria-hidden="true"><i /></li>}</ul>{ser.length > 8 && !all && <button type="button" class="text-link" onClick={() => setAll(true)}>{c.rest}</button>}

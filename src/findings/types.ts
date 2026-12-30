@@ -51,8 +51,8 @@ export interface PageSize { h: number; top: number; left: number; right: number;
 export interface Report {
   paperId: string; fileName: string; title: string; pages: PageSize[]; numbers: number; calculations: number; references: number; date: number
   findings: Finding[]; claims: Claim[]; checked: Checked[]; unchecked: Unchecked[]; anchors: Record<string, Anchor>
-  /** What is left to do: 'claims' while the later checks are running. */
-  stage: 'numbers' | 'done'
+  /** How far it has got: the number checks, then the claims, then the references. */
+  stage: 'numbers' | 'claims' | 'done'
   /** Whether the claims were worked out, and if not, why. */
   claimsBy: 'checked' | 'off' | 'used-up' | 'failed'
   version: { site: string; prompts: string; model: string }

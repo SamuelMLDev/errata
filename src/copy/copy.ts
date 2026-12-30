@@ -89,7 +89,7 @@ export const copy = smart({
     question: 'Does the research still stand?',
     next: 'Start with the first one. Each shows what to do about it.',
     nextNone: 'You can still look through the minor issues below.',
-    still: 'Still checking the claims', stillAnswer: "We're still working out what this means for the main claims.",
+    still: 'Still checking the claims', stillRefs: 'Still looking up the references', stillAnswer: "We're still working out what this means for the main claims.",
     noneFound: 'None found.', save: 'Save as PDF', list: 'Serious problems', rest: 'Show the rest', pages: (n: number) => plural(n, 'page'),
     done: (a: number, b: number, r: Reader) => `${a} of ${b} marked as ${r === 'reviewer' ? 'dealt with' : 'fixed'}`,
     claimsSwitch: 'Show main claims', claimsHint: 'Pick a problem to see which claim it reaches.',
