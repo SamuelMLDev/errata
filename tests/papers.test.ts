@@ -59,3 +59,8 @@ test('the list of retracted papers', async () => {
   expect(listed(d, 'Gautret P, Lagier JC, et al. Hydroxychloroquine and azithromycin as a treatment of COVID-19: results of an open-label non-randomized clinical trial. Int J Antimicrob Agents. 2020')).toBeGreaterThan(0)
   expect(listed(d, 'Student. The probable error of a mean. Biometrika. 1908;6:1-25')).toBe(0); expect(listed(d, 'Watson JD, Crick FH. Molecular structure of nucleic acids: a structure for deoxyribose nucleic acid. Nature. 1953')).toBe(0)
 })
+test('effect sizes and ratios worked out from their own numbers', async () => {
+  const { effects } = await import('../src/checks/numbers'), look = (t: string) => { const c = { T: t, body: [{ a: 0, b: t.length, text: t, section: 'results' }], key: () => false, has: (r: RegExp) => r.test(t), where: () => 'Results', alpha: .05, P: { sentences: [], tables: [], text: t } } as unknown as Parameters<typeof effects>[0]; return effects(c).found.length }
+  expect(look('The groups differed, t(88) = 1.80, p = .075, d = 0.38.')).toBe(0); expect(look('The groups differed, t(88) = 1.80, p = .075, d = 1.38.')).toBe(1)
+  expect(look('Improved: 24 of 45 (53%) versus 21 of 45 (47%), RR 1.14.')).toBe(0); expect(look('Improved: 24 of 45 (53%) versus 21 of 45 (47%), OR 1.31.')).toBe(0); expect(look('Improved: 24 of 45 (53%) versus 21 of 45 (47%), RR 2.14.')).toBe(1)
+})

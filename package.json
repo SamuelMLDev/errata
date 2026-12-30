@@ -1,2 +1,29 @@
-{"name":"errata","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite","test": "vitest run",
-    "typecheck":"tsc --noEmit","build":"node scripts/pdf-files.mjs && tsc --noEmit && tsc -p tsconfig.worker.json --noEmit && vite build && cp dist/index.html dist/404.html","preview-page":"npm run build && node scripts/inline.mjs"},"dependencies":{"pdfjs-dist":"^6.5.438","preact":"^11.3.0"},"devDependencies":{"@cloudflare/workers-types":"^5.20261227.1","@fontsource-variable/instrument-sans":"^6.0.0","@fontsource-variable/newsreader":"^6.0.2","playwright":"^1.63.0","tsx":"^4.23.18","typescript":"^7.1.2","vite":"^8.4.6","vitest":"^5.1.2","wrangler":"^4.177.0"}}
+{
+  "name": "errata",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/pdf-files.mjs && tsc --noEmit && tsc -p tsconfig.worker.json --noEmit && vite build && cp dist/index.html dist/404.html",
+    "preview-page": "npm run build && node scripts/inline.mjs",
+    "e2e": "node tests/e2e/run.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261227.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "playwright": "^1.63.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

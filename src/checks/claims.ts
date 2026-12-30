@@ -29,7 +29,7 @@ export function claimsRequest(c: Ctx): { req: AiRequest; book: Book } {
   const made = lines([title, ...abs, ...con, ...end, ...res], 40, 8200); return { req: { task: 'claims', lines: made.lines }, book: made.book }
 }
 export function designRequest(c: Ctx, kind: Kind): { req: AiRequest; book: Book } | null {
-  const qs = CHECKLIST[kind]; if (!qs.length) return null; const R = /random|assign|allocat|conceal|blind|mask|unaware|did not know|baseline|at the start|alike|control|comparison|intention|analy[sz]ed|group they|primary|main outcome|sample size|power|adjust|confound|missing|exclu|recruit|consecutive|eligib|enrol|respon|valid|questionnaire|reference standard|search|databases|quality|heterogene|publication bias|withdr|lost to|drop/i
+  const qs = CHECKLIST[kind]; if (!qs.length) return null; const R = /random|assign|allocat|conceal|blind|mask|unaware|did not know|baseline|at the start|alike|control|comparison|intention|analy[sz]ed|group they|primary|outcome|sample size|power|adjust|confound|missing|exclu|recruit|consecutive|eligib|enrol|respon|valid|questionnaire|reference standard|search|databases|quality|heterogene|publication bias|withdr|lost to|drop/i
   const made = lines(c.body.filter(s => ['methods', 'results', 'abstract'].includes(s.section) && R.test(s.text)).sort((a, b) => (a.section === 'methods' ? 0 : 1) - (b.section === 'methods' ? 0 : 1) || a.a - b.a).slice(0, 26), 24, 4600); if (made.lines.length < 3) return null
   return { req: { task: 'design', lines: made.lines, questions: qs.map(q => ({ id: q.id, text: q.q })) }, book: made.book }
 }
