@@ -64,3 +64,9 @@ test('effect sizes and ratios worked out from their own numbers', async () => {
   expect(look('The groups differed, t(88) = 1.80, p = .075, d = 0.38.')).toBe(0); expect(look('The groups differed, t(88) = 1.80, p = .075, d = 1.38.')).toBe(1)
   expect(look('Improved: 24 of 45 (53%) versus 21 of 45 (47%), RR 1.14.')).toBe(0); expect(look('Improved: 24 of 45 (53%) versus 21 of 45 (47%), OR 1.31.')).toBe(0); expect(look('Improved: 24 of 45 (53%) versus 21 of 45 (47%), RR 2.14.')).toBe(1)
 })
+test('what is missing, and what kind of study it is', async () => {
+  const { kindOf, missing } = await import('../src/checks/paperwork'); const look = (title: string, methods: string, end = '') => { const t = `${title}\n${methods}\n${end}`, S = methods.split(/(?<=\.) /).map(x => ({ a: t.indexOf(x), b: t.indexOf(x) + x.length, text: x, section: 'methods' })); const c = { T: t, body: S, P: { title: [0, title.length], sentences: S, pages: [1], tables: [], text: t }, has: (r: RegExp) => r.test(t) } as unknown as Parameters<typeof kindOf>[0], k = kindOf(c); return { k, m: missing(c, k).found.map(f => f.key) } }
+  const m = 'We conducted a randomized placebo controlled trial. Patients were randomly assigned to drug or placebo. Patients were enrolled in May. The sample size was 40. The trial was registered. Doses were given daily. Scores were taken. '
+  const a = look('Drug X for colds', m, 'The study was approved by the University Animal Care and Use Committee.'); expect(a.k).toBe('trial'); expect(a.m).not.toContain('m-ethics'); expect(look('Drug X for colds', m).m).toContain('m-ethics')
+  expect(look('Drugs for colds: a review of options', m).k).not.toBe('trial'); expect(look('Drugs for colds', 'In one study, 44 patients were randomly assigned to drug or placebo in a trial [12]. Other work agrees. More is needed. Doses vary. Scores vary. Time varies. Ages vary.').k).not.toBe('trial')
+})

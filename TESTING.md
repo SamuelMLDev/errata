@@ -18,6 +18,10 @@ Real figures from testing in December 2026, good and bad. The papers are listed 
 - Numbers in table cells: 8,386 of 11,329 (74.0%) and 10,048 of 12,987 (77.4%). Most misses are cells split over lines or tables not found. They are left unread, and not read wrongly.
 - References: 34,398 of 36,234 found (95%).
 
+## Missing information
+- Checked late, after a live run told a cattle trial that it had no ethics approval when it did. The same fault turned up reviews and guides taken for trials, and then told that they lacked a sample size.
+- After the fix, 652 real papers gave 201 results saying that something is missing: 78 funding, 63 data, 55 conflicts of interest, 5 ethics. A second, separate search of each PDF's raw text for funding, data and conflicts found one that was wrong, a spelling mistake in the paper's own heading, since fixed. The 5 on ethics were checked by eye. No firm wording is used for these. They are always "Likely" and minor.
+
 ## Retracted references
 - 21 real papers that cite work with an official retraction or warning: all 21 were spotted by the list. 15 of them were run on the live site, and all 15 gave the right result after fixes. The other 6 were not run live, because of their file size.
 
