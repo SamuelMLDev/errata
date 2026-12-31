@@ -1,11 +1,4 @@
-# Errata progress
-Live: https://errata.soledun89.workers.dev (a push to `main` puts it online in about a minute).
-
-Finished: Part A (approved), and Part B stages 1 to 6. Results of testing: TESTING.md.
-Next: message 3. Run the user's papers through the live site, read them separately, compare, fix, run every test again, report.
-
-- `npm test` unit tests, `npm run e2e` full run-throughs, `npm run build`.
-- Every visible word is in `src/copy/`. The site's name and version are in `src/config.ts`. Raise the version whenever a check changes.
-- The AI model is named once, in `wrangler.jsonc`. The one in the brief was withdrawn in November 2026.
-- `scripts/retracted.py` makes the list of retracted papers from the Retraction Watch database, published by Crossref (https://gitlab.com/crossref/retraction-watch-data).
-- Optional: a contact address for Crossref, as the variable CONTACT_EMAIL in Cloudflare. Everything works without it.
+# Stronger checks
+Branch stronger-checks, base 960d77e. Do not merge until the release checks in TESTING.md pass.
+Baseline on Windows with Node 24.19.0: npm ci installed 90 packages, npm test passed 19/19, typecheck passed. Build reached the final cp command, missing from cmd.exe, then passed with Git usr/bin on PATH. Port 4399 gave EACCES even outside sandbox. Installed Chromium and ran the same five browser cases on 32062, all passed.
+Next: independent table and prose readings, comparisons, statistical checks, optional Deep check, then local figures. Keep the sample unchanged. Use PMC publisher files and eLife v2 before correction. Wrangler not signed in, no paid services.
