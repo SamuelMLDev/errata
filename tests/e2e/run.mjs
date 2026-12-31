@@ -2,7 +2,7 @@
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
-const s = await preview({ preview: { port: 4399, host: '127.0.0.1' }, logLevel: 'error' }), U = 'http://127.0.0.1:4399/', b = await chromium.launch()
+const s = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }), U = 'http://127.0.0.1:' + s.httpServer.address().port + '/', b = await chromium.launch()
 const open = async (o = {}, api = 'used-up') => { const p = await (await b.newContext({ viewport: { width: 1366, height: 768 }, ...o })).newPage(), bad = []; p.on('pageerror', e => bad.push(String(e))); p.sent = []
   await p.route('**/api/**', r => { p.sent.push(r.request().url()); return r.request().url().includes('/api/ai') ? r.fulfill({ status: 429, json: { error: api } }) : r.fulfill({ json: { found: [], failed: 0 } }) }); await p.goto(U); p.bad = bad; return p }
 const button = (p, t) => p.getByRole('button', { name: t, exact: true }).first(), test = async (name, f) => { try { await f(); console.log('ok   ', name) } catch (e) { console.log('FAIL ', name, e.message.split('\n')[0]); process.exitCode = 1 } }

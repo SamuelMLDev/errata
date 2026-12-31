@@ -7,7 +7,7 @@
     "dev": "vite",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/pdf-files.mjs && tsc --noEmit && tsc -p tsconfig.worker.json --noEmit && vite build && cp dist/index.html dist/404.html",
+    "build": "node scripts/pdf-files.mjs && tsc --noEmit && tsc -p tsconfig.worker.json --noEmit && vite build && node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\"",
     "preview-page": "npm run build && node scripts/inline.mjs",
     "e2e": "node tests/e2e/run.mjs"
   },
