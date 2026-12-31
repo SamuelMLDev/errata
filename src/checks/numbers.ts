@@ -1,3 +1,5 @@
+import { possibleNumbers } from './possible'
+import { compare, sums } from './compare'
 /* Round 1. Ordinary arithmetic only. Each check allows for rounding, and stays quiet when there is an everyday explanation in the paper. */
 import { cellNum, context, dataRows, DEC, INT, int, match, NUMWORD, PEOPLE, round, val, type Ctx, type Raw, type Result, type Span, type Tok } from './context'
 import { etaP, grim, oddsRatio, riskRatio, maxSD, num, overlaps, pChi, pF, pR, prints, pT, pZ, showP, type Num } from '../stats/dist'
@@ -231,19 +233,10 @@ const more: Raw[] = [], odd = (key: string, at: Span, ev: Span[], was: string, s
   const kept = (agree >= found.length ? found.filter(f => !plain.has(f.key) || agree >= 3) : []).concat(more.length > 6 && more.length > agree ? [] : more)
   return { found: dedupe(kept), looked, what: 'Effect sizes against their tests' }
 }
-/** 1h. Totals in tables. */
-export function totals(c: Ctx): Result {
-  const found: Raw[] = []; let looked = 0
-  for (const t of c.P.tables) { if (!t.sure) continue; const rows = dataRows(t), i = rows.findIndex(r => /^(total|overall|all (patients|participants|groups))\b/i.test(r.cells.find(k => k.c === 0)?.text ?? '')); if (i < 2 || i > 9 || i !== rows.length - 1) continue
-    const parts = rows.slice(0, i), cols = Array.from({ length: t.cols - 1 }, (_, k) => { const g = (r: (typeof rows)[0]) => { const q = r.cells.find(z => z.c === k + 1); return q && r.sure ? { q, v: cellNum(q.text) } : null }, a = parts.map(g), b = g(rows[i]!); return b && b.v !== null && a.every(x => x && x.v !== null) ? { k, a: a as { q: { a: number; b: number }; v: number }[], b: b as { q: { a: number; b: number }; v: number }, sum: a.reduce((n, x) => n + x!.v!, 0) } : null }).filter(x => x !== null)
-    looked += cols.length; const ok = cols.filter(x => x.sum === x.b.v).length; if (!ok) continue
-    for (const x of cols) if (x.sum !== x.b.v && Math.abs(x.sum - x.b.v) < x.b.v * .5) found.push({ key: `t${x.b.q.a}`, check: 'total', label: ok >= 2 && Math.abs(x.sum - x.b.v) > 1 ? 'proven' : 'likely', size: Math.abs(x.sum - x.b.v) / Math.max(1, x.b.v), marks: [{ a: x.b.q.a, b: x.b.q.b }], evidence: x.a.slice(0, 4).map(y => ({ a: y.q.a, b: y.q.b })), evidenceName: t.id, working: [...x.a.slice(0, 5).flatMap((y, n): Tok[] => [...(n ? [{ t: '+', kind: 'op' as const }] : []), { t: String(y.v), kind: 'num', at: { a: y.q.a, b: y.q.b } }]), ...(x.a.length > 5 ? [{ t: '+ …', kind: 'op' as const }] : []), { t: '=', kind: 'op' }, { t: String(x.sum), kind: 'ans' }], name: 'A total that doesn’t add up', headline: { they: `${t.id} says ${x.b.v} in all. The rows add up to ${x.sum}.`, you: `Your ${t.id} says ${x.b.v} in all. The rows add up to ${x.sum}.` }, explain: `The other column${ok === 1 ? ' adds' : 's add'} up to the total printed, and this one doesn't.`, innocent: 'Some people may be counted in the total but not in any row.', action: { they: 'Check the rows and the total, and correct the one that’s wrong.', ask: 'Ask whether anyone is counted in the total but not in a row.' }, correction: null, effect: { kind: 'other' }, numberText: `A total of ${x.b.v}`, resultText: t.id, weight: 'minor' }) }
-  return { found, looked, what: 'Totals in tables' }
-}
 /** 1i. Follows the number of people through the study. */
 export function people(c: Ctx): Result {
   const found: Raw[] = []; let looked = 0, joined: { n: number; at: Span } | null = null
-  for (const h of match(c, new RegExp(`\\b${INT}\\s(?:\\w+\\s){0,2}?${PEOPLE}\\s(?:were|was)\\s(?:\\w+\\s)?(?:enrolled|recruited|randomi[sz]ed|randomly (?:assigned|allocated))`, 'i'))) if (['methods', 'results', 'abstract'].includes(h.s.section)) { const n = int(h.m[1]!); if (n > 9 && (!joined || (h.s.section === 'methods' && !c.key(joined.at.a) === false))) joined = { n, at: h.at(1) } }
+  for (const h of match(c, new RegExp(`\\b${INT}\\s(?:\\w+\\s){0,2}?${PEOPLE}\\s(?:were|was)\\s(?:\\w+\\s)?(?:enrolled|recruited|assigned|allocated|randomi[sz]ed|randomly (?:assigned|allocated))`, 'i'))) if (['methods', 'results', 'abstract'].includes(h.s.section)) { const n = int(h.m[1]!); if (n > 9 && (!joined || (h.s.section === 'methods' && !c.key(joined.at.a) === false))) joined = { n, at: h.at(1) } }
   if (joined) {
     looked++; let end: { n: number; at: Span; name: string } | null = null
     for (const h of match(c, new RegExp(`\\b${INT}\\s(?:\\w+\\s){0,2}?${PEOPLE}?\\s?(?:were|was)\\s(?:included in the (?:final |main |primary )?analys[ie]s|analy[sz]ed)`, 'i'))) end = { n: int(h.m[1]!), at: h.at(1), name: c.where(h.a) }
@@ -302,7 +295,7 @@ export function tableDifferences(c: Ctx): Result {
 }
 export interface NumberResult { results: Result[]; found: Raw[]; intervals: Interval[]; looked: number }
 export function runNumbers(P: Paper, c: Ctx = context(P)): NumberResult {
-  const iv = intervals(c), results = [percentages(c), shareAgainstTable(c), pValues(c), freedom(c), intervalChecks(c, iv), effects(c), totals(c), tableDifferences(c), scales(c), people(c), repeats(c, iv)]
+  const iv = intervals(c), results = [percentages(c), shareAgainstTable(c), pValues(c), freedom(c), intervalChecks(c, iv), effects(c), sums(c), compare(c), possibleNumbers(c), tableDifferences(c), scales(c), people(c), repeats(c, iv)]
   return { results, found: results.flatMap(r => r.found), intervals: iv, looked: results.reduce((n, r) => n + r.looked, 0) }
 }
 export const countNumbers = (P: Paper) => (P.text.slice(0, P.sections.find(s => s.name === 'references')?.a ?? P.prose).match(/[-−]?\d+(?:[.,]\d+)*/g)?.length ?? 0) + (P.text.slice(P.prose).match(/[-−]?\d+(?:[.,]\d+)*/g)?.length ?? 0)

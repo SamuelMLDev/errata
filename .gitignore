@@ -3,3 +3,5 @@ dist
 preview
 .wrangler
 public/pdf
+
+__pycache__/

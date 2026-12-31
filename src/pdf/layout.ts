@@ -2,6 +2,7 @@
    Every character keeps its place on the page, so any quote can be marked exactly. */
 import type { Cell, Item, PageIn, Paper, Rect, Row, Section, Seg, Sentence, Table } from './types'
 
+import { verifyTables } from './verify'
 const LIG: Record<string, string> = { ﬀ: 'ff', ﬁ: 'fi', ﬂ: 'fl', ﬃ: 'ffi', ﬄ: 'ffl', ﬅ: 'st', ﬆ: 'st', '\u00ad': '', '¼': '=', '≤': '≤', '\u2010': '-', '\u2011': '-', '\u2212': '−', '\u00a0': ' ', '\u2009': ' ', '\u200a': ' ', '\u202f': ' ', '\u2002': ' ', '\u2003': ' ', '\u200b': '', '\ufeff': '' }
 // Standard letter widths, so a word in the middle of a line can be marked in the right place.
 const T = [250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541]
@@ -147,6 +148,19 @@ export function readPaper(input: PageIn[]): Paper {
       }
       flush()
     }
+    // A continuation can start with the repeated headings or no caption at all.
+    const last = tabs.at(-1)
+    if (last && last.page===n && last.rows.at(-1)!.y > input[n-1]!.h*.75) {
+      const block = ordered.slice(0,90), start = block.findIndex(l => l.segs.length>=3)
+      if (start>=0 && start<3) {
+        const end = block.findIndex((l,i) => i>start && l.segs.length<2)
+        const rows = block.slice(start,end<0 ? block.length : end)
+        const before = last.rows.at(-1)!
+        if (rows.filter(l => l.segs.length===before.segs.length && l.segs.slice(1).every((s,j) => isNum(s.text) && Math.abs(s.x0-before.segs[j+1]!.x0)<9)).length>=3) {
+          tabs.push({ page:n+1, cap:[], rows }); ordered.splice(start,rows.length)
+        }
+      }
+    }
     // Footnotes go after the page's main text.
     const foot = ordered.filter(l => l.fs < body * .88 && l.y > p.h * .72 && l.text.length > 25), rest = ordered.filter(l => !foot.includes(l))
     for (const l of [...rest, ...foot]) { streams.push({ line: l, page: n + 1 }); L.push(l) }
@@ -187,17 +201,46 @@ export function readPaper(input: PageIn[]): Paper {
   // Tables are kept after the prose, cell by cell.
   const tables: Table[] = tabs.map((t, ti) => {
     const ca = text.length; t.cap.forEach((l, i) => { if (i) put(' ', t.page); l.segs.forEach((g, j) => { if (j) put(' ', t.page); g.chars.forEach(c => put(c.c, t.page, c)) }) }); const cb = text.length; put('\n', t.page)
-    const lines = t.rows, counts = new Map<number, number>(); for (const l of lines) if (l.segs.length > 1 && l.segs.slice(1).filter(s => isNum(s.text)).length >= (l.segs.length - 1) * .5) counts.set(l.segs.length, (counts.get(l.segs.length) ?? 0) + 1)
-    const [cols, modal] = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0], model = lines.filter(l => l.segs.length === cols && l.segs.slice(1).some(s => isNum(s.text)))
+    // Join a wrapped label, interval or parenthesis only inside the same column.
+    const lines: Line[] = []
+    for (const l of t.rows) {
+      const prev = lines.at(-1)
+      if (prev && l.y-prev.y < l.fs*1.65 && l.segs.length < prev.segs.length) {
+        const joins = l.segs.map(s => {
+          const p = prev.segs.find(q => Math.abs(q.x0-s.x0)<5 || (s.x0 >= q.x0-2 && s.x1 <= q.x1+2))
+          return p && (/[[(±,–-]$/.test(p.text) || /^(?:\(|±|to\s)/.test(s.text) || (!isNum(p.text) && /^[a-z]/.test(s.text) && s.text.length<30)) ? p : null
+        })
+        if (joins.every(Boolean)) {
+          l.segs.forEach((s,i) => { const p = joins[i]!; p.chars.push({ ...s.chars[0]!, c:' ', x1:s.x0 }, ...s.chars); p.text += ' '+s.text; p.x1=Math.max(p.x1,s.x1) })
+          continue
+        }
+      }
+      lines.push(l)
+    }
+    const counts = new Map<number, number>(); for (const l of lines) if (l.segs.length > 1 && l.segs.slice(1).filter(s => isNum(s.text) && !/^\d+[a-zA-Z]/.test(s.text)).length >= (l.segs.length - 1) * .5) counts.set(l.segs.length, (counts.get(l.segs.length) ?? 0) + 1)
+    const [cols, modal] = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0], model = lines.filter(l => l.segs.length === cols && l.segs.slice(1).some(s => isNum(s.text) && !/^\d+[a-zA-Z]/.test(s.text)))
     const span = Array.from({ length: cols }, (_, c) => ({ x0: Math.min(...model.map(l => l.segs[c]!.x0)), x1: Math.max(...model.map(l => l.segs[c]!.x1)) })); let clash = 0; for (let c = 1; c < cols; c++) if (span[c]!.x0 < span[c - 1]!.x1 - 1) clash++
     let bodyOn = false; const rows: Row[] = lines.map((l, r) => {
-      let sure = true; const cells: Cell[] = l.segs.map(s => { const o = span.map((k, c) => ({ c, n: Math.min(k.x1, s.x1) - Math.max(k.x0, s.x0), m: Math.abs((k.x0 + k.x1) / 2 - (s.x0 + s.x1) / 2) })), over = o.filter(k => k.n > 1), pick = (over.length ? over : o).sort((a, b) => b.n - a.n || a.m - b.m)[0]; if (over.length !== 1) sure = false; const a = text.length; s.chars.forEach(c => put(c.c, t.page, c)); const b = text.length; put(' ', t.page); return { a, b, r, c: pick?.c ?? 0, text: s.text, x0: s.x0, x1: s.x1 } })
-      const nums = cells.filter(s => s.c > 0 && isNum(s.text) && !/^\(?n\s*=/i.test(s.text)).length; if (!bodyOn && nums >= Math.max(1, (cols - 1) * .5)) bodyOn = true
+      let sure = true; const cells: Cell[] = l.segs.map(s => { const o = span.map((k, c) => ({ c, n: Math.min(k.x1, s.x1) - Math.max(k.x0, s.x0), m: Math.abs((k.x0 + k.x1) / 2 - (s.x0 + s.x1) / 2) })), over = o.filter(k => k.n > 1), pick = (over.length ? over : o).sort((a, b) => b.n - a.n || a.m - b.m)[0]; if (over.length !== 1) sure = false; const a = text.length; s.chars.forEach(c => put(c.c, t.page, c)); const b = text.length; put(' ', t.page); return { a, b, r, c: pick?.c ?? 0, text: s.text, span: over.length > 1 ? over.length : undefined, x0: s.x0, x1: s.x1 } })
+      const nums = cells.filter(s => s.c > 0 && isNum(s.text) && !/^\d+[a-zA-Z]/.test(s.text) && !/^\(?n\s*=/i.test(s.text)).length; if (!bodyOn && nums >= Math.max(1, (cols - 1) * .5)) bodyOn = true
       const inner = cells.filter(c => c.c > 0); if (new Set(inner.map(c => c.c)).size !== inner.length) sure = false; put('\n', t.page); return { cells, y: l.y, head: !bodyOn, sure }
     })
     const heads = span.map((k, c) => rows.filter(r => r.head).flatMap(r => r.cells.filter(s => (s.x0 < k.x1 && s.x1 > k.x0) || s.c === c).map(s => s.text)).join(' '))
-    const id = text.slice(ca, cb).join('').match(CAPTION)?.[3] ?? String(ti + 1); return { id: `Table ${id}`, page: t.page, caption: [ca, cb], rows, heads, cols, sure: cols >= 2 && clash === 0 && modal >= 2 && modal / Math.max(1, rows.filter(r => !r.head && r.cells.length > 1).length) >= .6 }
+    const id = text.slice(ca, cb).join('').match(CAPTION)?.[3] ?? (t.cap.length ? String(ti + 1) : tabs[ti-1]?.cap[0]?.text.match(CAPTION)?.[3] ?? String(ti)); return { id: `Table ${id}`, page: t.page, caption: [ca, cb], rows, heads, cols, sure: cols >= 2 && clash === 0 && modal >= 2 && modal / Math.max(1, rows.filter(r => !r.head && r.cells.length > 1).length) >= .6 }
   })
+  for (const [i,t] of tables.entries()) {
+    const prev = tables[i-1]
+    if (prev && prev.page+1 === t.page && prev.id === t.id && prev.cols === t.cols && !t.heads.some(Boolean)) t.heads = prev.heads
+    for (const r of t.rows.filter(r => r.head && r.cells.length > 1 && r.cells.length < t.cols-1)) {
+      for (let k=0;k<r.cells.length;k++) {
+        const h = r.cells[k]!, end = r.cells[k+1]?.c ?? t.cols
+        if (end-h.c < 2 || h.c < 1 || /\d\s*$/.test(h.text) && !/[a-z]/i.test(h.text)) continue
+        h.span = end-h.c
+        for (let j=h.c+1;j<end;j++) if (!t.heads[j]?.includes(h.text)) t.heads[j] = h.text+' '+t.heads[j]
+      }
+    }
+  }
+  verifyTables(input,tables)
   const T = text.join('')
   // A structured abstract has its own small headings. They belong to the abstract.
   const ai = sections.findIndex(s => s.name === 'abstract'); if (ai >= 0 && sections[ai]!.b - sections[ai]!.a < 700) { const used = new Set<string>(); let j = ai + 1; while (j < sections.length && ['introduction', 'methods', 'results', 'discussion', 'conclusion'].includes(sections[j]!.name) && !used.has(sections[j]!.name) && sections[j]!.b - sections[ai]!.a < 5200) { used.add(sections[j]!.name); j++ } const more = sections.slice(j).some(s => s.name === 'results' || s.name === 'introduction'); if (used.size >= 2 && more) { sections[ai]!.b = sections[j - 1]!.b; sections.splice(ai + 1, j - ai - 1) } }
@@ -211,12 +254,18 @@ export function readPaper(input: PageIn[]): Paper {
   for (let i = 0; i < prose; i++) { const c = T[i]!; const br = c === '\n' || (/[.!?]/.test(c) && /^["”)\]]*(\^[\d,–\-\s]+)?\s+["“(\[]?[A-Z0-9]/.test(T.slice(i + 1, i + 14)) && !ABB.test(T.slice(Math.max(0, i - 8), i + 1)) && !/\d\.$/.test(T.slice(i - 1, i + 1) + (/^\d/.test(T.slice(i + 1)) ? '' : 'x'))); if (br) { let s = a, e = i + (c === '\n' ? 0 : 1); while (s < e && /\s/.test(T[s]!)) s++; if (e - s > 2) sentences.push({ a: s, b: e, text: T.slice(s, e), section: secAt(s) }); a = i + 1 } }
   const low = T.slice(0, 40000).toLowerCase(), w = low.match(/[a-zà-ÿ]+/g) ?? [], common = w.filter(k => /^(the|of|and|in|to|a|was|were|with|for|that|is|we|on|this)$/.test(k)).length
   const have = new Set(sections.map(s => s.name)); const signs = ['abstract', 'methods', 'results', 'references', 'discussion', 'introduction'].filter(s => have.has(s)).length
-  return { text: T, prose, pages, page: Uint16Array.from(pg), x0: Float32Array.from(X0), x1: Float32Array.from(X1), y: Float32Array.from(Y), fs: Float32Array.from(F), title, sections, sentences, tables, refs, chars: T.length, english: w.length < 60 || common / w.length > .17, looksLikePaper: signs >= 2, imagePages }
+  input.forEach((p,i) => { if (p.turn) pages[i] = { ...pages[i]!, w:p.h, h:p.w, left:0, right:p.h, mid:null } })
+  return { source:input, text: T, prose, pages, page: Uint16Array.from(pg), x0: Float32Array.from(X0), x1: Float32Array.from(X1), y: Float32Array.from(Y), fs: Float32Array.from(F), title, sections, sentences, tables, refs, chars: T.length, english: w.length < 60 || common / w.length > .17, looksLikePaper: signs >= 2, imagePages }
 }
 /** The boxes that cover a stretch of text, measured in page units from the top of its own page. */
 export function boxes(P: Paper, a: number, b: number): { page: number; rects: Rect[] } | null {
   const out: Rect[] = []; let page = 0
   for (let i = a; i < b; i++) { if (!P.fs[i] || P.text[i] === '^') continue; if (!page) page = P.page[i]!; if (P.page[i] !== page) break; const y = P.y[i]! - P.fs[i]! * .74, h = P.fs[i]!, l = out[out.length - 1]; if (l && Math.abs(l.y - y) < h * .5 && P.x0[i]! >= l.x - 2 && P.x0[i]! - (l.x + l.w) < h * 3) l.w = Math.max(l.w, P.x1[i]! - l.x); else out.push({ x: P.x0[i]!, y, w: P.x1[i]! - P.x0[i]!, h }) }
+  const src = P.source[page-1]
+  if (src?.turn) for (const q of out) {
+    const { x,y,w,h }=q
+    q.x=src.turn===1 ? y : src.h-y-h; q.y=src.turn===1 ? src.w-x-w : x; q.w=h; q.h=w
+  }
   return out.length ? { page, rects: out } : null
 }
 export const sectionText = (P: Paper, name: string) => P.sections.filter(s => s.name === name).map(s => P.text.slice(s.a, s.b)).join('\n')

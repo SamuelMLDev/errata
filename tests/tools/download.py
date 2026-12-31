@@ -49,6 +49,8 @@ if __name__ == '__main__':
             sys.exit()
         if 'replay' in sys.argv:
             plan=json.loads(Path('tests/benchmark.json').read_bytes())
+            for k in json.loads(Path('tests/notices.json').read_bytes()).values():
+                get(f'https://pmc-oa-opendata.s3.amazonaws.com/{k}.1/{k}.1.xml','cor-'+k+'.xml')
         else:
             plan={'regression':['elife-'+i+'-v2' for i in ['05462','67029','11614']]+['PMC7067438']}
             oldids = list(dict.fromkeys(re.findall(r'PMC\d+',old)))

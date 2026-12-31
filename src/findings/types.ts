@@ -16,6 +16,7 @@ export interface Quote { anchor: string; text: string; where: string; page: numb
 export interface Token { t: string; kind: 'num' | 'op' | 'ans'; from?: string }
 
 export interface Finding {
+  rule?:string
   id: string
   label: Label
   serious: boolean

@@ -1,5 +1,6 @@
 /* Rounds 2 and 3, the second look, and what each mistake does to the main claims.
    The AI points at sentences. This code decides what may be shown, and does every calculation. */
+import { screen, aiOrigin, grounded } from './gate'
 import type { Claim, Finding, Label, Verdict } from '../findings/types'
 import type { Sentence } from '../pdf/types'
 import type { AiRequest, Line, Problem } from '../ai/tasks'
@@ -36,8 +37,13 @@ export function designRequest(c: Ctx, kind: Kind): { req: AiRequest; book: Book 
 const near = (c: Ctx, a: number, n: number) => { const i = c.body.findIndex(s => s.a <= a && s.b >= a); return i < 0 ? [] : c.body.slice(Math.max(0, i - n), i + n + 1) }
 export function skepticRequest(c: Ctx, raws: Raw[]): { req: AiRequest; book: Book } | null {
   const list = raws.slice(0, 8); if (!list.length) return null; const pick = new Set<Sentence>(); for (const r of list) { for (const m of r.marks.slice(0, 2)) near(c, m.a, 1).forEach(s => pick.add(s)); if (r.evidence[0]) near(c, r.evidence[0].a, 0).forEach(s => pick.add(s)) }
+  const clues = [...pick].map(s=>s.text).join(' ')
+  const extra = c.P.tables.flatMap(t=>t.rows.flatMap(row=>{ const a=row.cells[0]?.a,b=row.cells.at(-1)?.b
+    return a && b ? [{a,b,section:t.id,text:c.T.slice(a,b)}] : [] }))
+  const relevant=[...c.body,...extra].filter(s=>!pick.has(s)).map(s=>({s,score:overlap(s.text,clues)+(/adjust|subgroup|excluded|denominator|rounding|one.sided|control|missing|weight/i.test(s.text)?.4:0)})).sort((a,b)=>b.score-a.score)
+  for(const {s,score} of relevant.slice(0,10)) if(score>.2) pick.add(s)
   for (const s of c.body) if (pick.size < 26 && /(one|two)[- ](sided|tailed)|rounded|rounding|missing|not all|excluded|withdr|adjusted|welch|subgroup|denominator|did not (answer|complete)|more than one|weighted/i.test(s.text)) pick.add(s)
-  const made = lines([...pick].sort((a, b) => a.a - b.a), 26, 4800); if (!made.lines.length) return null
+  const made = lines([...pick], 26, 4800); if (!made.lines.length) return null
   return { req: { task: 'skeptic', lines: made.lines, problems: list.map((r): Problem => ({ id: r.key.slice(0, 24), text: `${typeof r.headline === 'string' ? r.headline : r.headline.they}`.slice(0, 390) })) }, book: made.book }
 }
 
@@ -91,13 +97,13 @@ function claimProblem(c: Ctx, m: Main, type: string, why: string): Raw | null {
     no_direct_comparison: { ok: okWhy && /more|less|greater|higher|lower|stronger|than|unlike|only in|but not/i.test(t), name: 'Two results called different', head: 'Two results are called different without being compared.', explain: w, inn: 'The comparison may be reported somewhere else in the paper.', they: 'Compare the two directly, and give the result.', ask: 'Ask for a direct comparison.' },
     not_in_results: { ok: !m.support && !c.body.some(s => s.section === 'results' && overlap(s.text, t) > .45) && /\d/.test(t), name: 'A claim with no result behind it', head: 'We couldn’t find a result in the paper that supports this claim.', explain: 'We looked for a matching result in the results section and didn’t find one.', inn: 'It may be shown in a figure, or in a separate file.', they: 'Add the result, or remove the claim.', ask: 'Ask where the result is reported.' },
   }
-  const r = rows[type]; if (!r?.ok) return null
-  return { key: `a${m.s.a}`, check: `claim-${type}`, label: 'expert', size: .1, marks: [m.span], evidence: m.support ? [{ a: m.support.a, b: Math.min(m.support.b, m.support.a + 160) }] : [], evidenceName: m.support ? c.where(m.support.a) : '', name: r.name, headline: r.head, explain: r.explain, innocent: r.inn, action: { they: r.they, ask: r.ask }, correction: null, effect: { kind: 'other' }, numberText: r.name, resultText: m.support ? clean(m.support.text).slice(0, 90) : '', weight: 'trust', needs: 'claims' }
+  const r = rows[type]; if (!r?.ok || !grounded(w,quoted)) return null
+  return { key: `a${m.s.a}`, check: `claim-${type}`, label: 'expert', size: .1, marks: [m.s], evidence: m.support ? [{ a: m.support.a, b: m.support.b }] : [], evidenceName: m.support ? c.where(m.support.a) : '', name: r.name, headline: r.head, explain: r.explain, innocent: r.inn, action: { they: r.they, ask: r.ask }, correction: null, effect: { kind: 'other' }, numberText: r.name, resultText: m.support ? clean(m.support.text).slice(0, 90) : '', weight: 'trust', needs: 'claims' }
 }
 export function readDesign(c: Ctx, kind: Kind, a: DesignAnswer, book: Book): { found: Raw[]; items: string[] } {
   const found: Raw[] = []; if (a.type !== kind && a.type !== 'unclear' && !(kind === 'trial' && a.type === 'experiment') && !(kind === 'experiment' && a.type === 'trial')) return { found, items: [] }
   const items = CHECKLIST[kind].map(q => { const x = a.answers.find(k => k.id === q.id), s = x ? book.get(x.line) : undefined, told = x && x.answer !== 'unclear' && s
-    if (told && q.bad === x.answer && q.head && NEG.test(s.text)) found.push({ key: `q-${q.id}`, check: 'design', label: 'expert', size: .1, marks: [{ a: s.a, b: Math.min(s.b, s.a + 200) }], evidence: [], evidenceName: '', name: q.name!, headline: q.head, explain: q.why!, innocent: q.inn!, action: { they: q.they!, ask: q.ask! }, correction: null, effect: { kind: 'other' }, numberText: q.name!, resultText: '', weight: q.heavy ? 'trust' : 'minor', needs: 'claims' })
+    if (told && q.bad === x.answer && q.head && NEG.test(s.text)) found.push({ key: `q-${q.id}`, check: 'design', label: 'expert', size: .1, marks: [{ a: s.a, b: s.b }], evidence: [], evidenceName: '', name: q.name!, headline: q.head, explain: q.why!, innocent: q.inn!, action: { they: q.they!, ask: q.ask! }, correction: null, effect: { kind: 'other' }, numberText: q.name!, resultText: '', weight: q.heavy ? 'trust' : 'minor', needs: 'claims' })
     return q.item + (told ? '' : ': not clear from the paper') })
   return { found, items }
 }
@@ -106,11 +112,12 @@ const NEG = /\b(not|no|without|open[- ]label|unblinded|unmasked|never|neither|no
 /** The second look can lower or drop a problem. It can never raise one, and it can't drop one that code has proven. */
 export function secondLook(raws: Raw[], a: SkepticAnswer, book: Book): { kept: Raw[]; dropped: { key: string; why: string }[] } {
   const dropped: { key: string; why: string }[] = []
-  const kept = raws.flatMap(r => { const x = a.answers.find(k => k.id === r.key.slice(0, 24)); if (!x) return [r]; const s = book.get(x.explained), real = !!s && EXPLAINS.test(s.text) && !r.marks.some(m => m.a >= s.a && m.a < s.b), says = x.explanation.trim(), fine = says.length > 15 && says.length < 240 && !/fraud|mislead|dishonest|\bfalse\b/i.test(says) && !/\d/.test(says)
+  const kept = raws.flatMap(r => { const x = a.answers.find(k => k.id === r.key.slice(0, 24)); if (!x) return aiOrigin(r) ? [] : [r]; const s = book.get(x.explained), real = !!s && EXPLAINS.test(s.text) && !r.marks.some(m => m.a >= s.a && m.a < s.b), says = x.explanation.trim(), fine = says.length > 15 && says.length < 240 && !/fraud|mislead|dishonest|\bfalse\b/i.test(says) && !/\d/.test(says)
     if (r.label === 'proven') return [r] // arithmetic stands
-    if (real && x.plausible === 'yes') { dropped.push({ key: r.key, why: s!.text.slice(0, 200) }); return [] }
-    const ai = r.check.startsWith('claim-') || r.check === 'design'; if (ai && x.plausible === 'yes') { dropped.push({ key: r.key, why: says }); return [] }
-    return [{ ...r, label: real && x.plausible !== 'no' && r.label === 'likely' ? 'expert' as const : r.label, innocent: ai && fine ? says.replace(/\.?$/, '.') : r.innocent }] })
+    if (real) { dropped.push({ key: r.key, why: 'explained' }); return [] }
+    const ai = aiOrigin(r); if (x.plausible === 'yes') { dropped.push({ key: r.key, why: 'likely explanation' }); return [] }
+    if (ai && (x.explained && !s || !fine || !grounded(says,''))) return []
+    return [{ ...r, reviewed:true, label: x.plausible === 'unclear' && r.label === 'likely' ? 'expert' as const : r.label, innocent: (ai || x.plausible==='unclear') && fine && grounded(says,'') ? says.replace(/\.?$/, '.') : r.innocent }] })
   return { kept, dropped }
 }
 const EXPLAINS = /because|due to|excluded|missing|not (all|available|answer|complete)|one[- ](sided|tailed)|adjusted|rounded|rounding|more than one|withdr|declin|weighted|subset|only \d+/i
@@ -118,7 +125,7 @@ const EXPLAINS = /because|due to|excluded|missing|not (all|available|answer|comp
 export interface Judged { raw: Raw; claim: Main | null; verdict: Verdict; firm: boolean; why: string; affects: Finding['affects']; label: Label }
 /** Finds which claim a problem touches, corrects the number, and follows it upward. */
 export function judge(c: Ctx, raws: Raw[], claims: Main[], checked: boolean): Judged[] {
-  return raws.map(r => {
+  return screen(c,raws).map(r => {
     const inside = (s: Sentence | null, m: Span) => !!s && m.a >= s.a && m.a < s.b, text = r.marks[0] ? c.body.find(s => inside(s, r.marks[0]!))?.text ?? '' : '', number = claims.find(k => r.marks.some(m => inside(k.s, m))) ?? null
     let claim: Main | null = number, direct = !!number; const p = r.effect.kind === 'p' || r.effect.kind === 'interval'
     if (!claim && checked && r.weight !== 'minor' || (!claim && p && r.effect.kind === 'p' && r.effect.crossed)) { claim = claims.find(k => [...r.marks, ...r.evidence].some(m => inside(k.support, m))) ?? null; direct = !!claim
@@ -136,7 +143,7 @@ export function judge(c: Ctx, raws: Raw[], claims: Main[], checked: boolean): Ju
     const alone = checked && claim.ai && !claim.other, e = r.effect, affects: Finding['affects'] = isNumber ? 'claim' : direct ? 'result' : 'trust'
     if (r.slight && !(e.kind === 'p' && e.crossed)) return out('stands', true, 'The corrected number says the same thing.', 'minor')
     if (e.kind === 'share') { if (e.close) return out('weaker', false, `With ${e.now.toFixed(1).replace(/\.0$/, '')}% in place of ${e.was}%, the claim needs a small correction.`, affects)
-      const none = c.has(/no (untreated|control|comparison) group|was no untreated/i); return out('no', r.label === 'proven' && !!r.correction, `The paper supports ${e.now.toFixed(0)}%, not ${e.was}%.${none && /improv|better|recover/i.test(claim.text) ? ' That people improved at all is a separate point, and there was no untreated group to compare them with.' : ' The number needs correcting before the claim can stand as written.'}`, affects) }
+      const none = c.has(/no (untreated|control|comparison) group|was no untreated/i); return out('no', r.label === 'proven' && !!r.correction && direct && alone, `The paper supports ${e.now.toFixed(0)}%, not ${e.was}%.${none && /improv|better|recover/i.test(claim.text) ? ' That people improved at all is a separate point, and there was no untreated group to compare them with.' : ' The number needs correcting before the claim can stand as written.'}`, affects) }
     if (e.kind === 'p') { const show = e.now < .001 ? 'below .001' : e.now.toFixed(3).replace(/^0/, ''); if (!e.crossed) return out('stands', true, 'The corrected value is on the same side of the cut-off, so the claim reads the same way.', 'minor')
       if (e.now >= e.alpha) { const firm = r.label === 'proven' && e.backed && direct && alone; return out('no', firm, `With p = ${show}, this paper doesn't show that ${claim.clause && claim.clause.length < 130 ? claim.clause : 'this is so'}. It may still be true${alone ? ', but we found nothing else in the paper that supports it' : ''}.`, direct ? 'result' : affects) }
       return out('stands', false, 'The corrected value makes the result stronger, not weaker. The claim may need rewording.', affects) }
