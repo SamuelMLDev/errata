@@ -33,6 +33,8 @@ export function screen(c:Ctx,raws:Raw[]):Raw[] {
   const risk=adjusted.test(search)
   return raws.flatMap((r):Raw[]=>{
     const ai=aiOrigin(r), key=r.check==='missing'?r.key:r.check
+    const sub = r.check==='deep' ? 'deep-'+r.key.split('-')[1] : r.check==='design' ? r.key : undefined
+    if (sub && rules[sub]?.on===false) return []
     if (!rules[key]?.on || !r.marks.length || (ai && !r.reviewed)) return []
     const spans=[...r.marks,...r.evidence,...(r.working??[]).flatMap(t=>t.at?[t.at]:[])]
     if (spans.some(m=>m.a<0 || m.b>c.T.length || m.a>=m.b || !boxes(c.P,m.a,m.b))) return []

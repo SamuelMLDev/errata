@@ -20,12 +20,14 @@ async function ask(r:AiRequest):Promise<AiReply> {
   used+=units(x.usage.input,x.usage.output)
   return x
 }
-const ids=JSON.parse(readFileSync('tests/benchmark.json','utf8')).held.slice(0,30)
+const held:string[]=JSON.parse(readFileSync('tests/benchmark.json','utf8')).held
+const ids=process.argv.includes('--clean')?held.filter(k=>k!=='PMC11067700').slice(0,30):held.slice(0,30)
 for(const id of ids){
   used=0;calls=0
   const pages=await pagesOf(folder+id+'.pdf')
   const {report}=await check(pages,{name:id,id,date:0},mode==='ordinary'?{ask}:{})
   const r=mode==='ordinary'?report:await deep(context(readPaper(pages)),report,ask,()=>{})
   console.log(id,mode,calls,used,r.deep?.status??r.claimsBy,r.findings.filter(f=>f.serious).map(f=>f.id))
+  if(process.argv.includes('--review')) for(const f of r.findings) console.log(f.rule,f.label,f.quotes.map(q=>q.page))
   if(stop)break
 }

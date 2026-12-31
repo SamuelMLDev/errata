@@ -150,3 +150,68 @@ test('panels tolerate rotation, reflection, exposure and a central crop, and ign
   expect(splitImage({width:100,height:100,kind:2,data:new Uint8Array(30000)})).toHaveLength(0)
   expect(new Figures(prose('No figures here.')).found).toHaveLength(0)
 })
+
+test.each([
+  ['The primary outcome was measured at 6 weeks.','The primary outcome was measured at 8 weeks.','The primary outcome was measured at 42 days.'],
+  ['The final dose in the red arm was 20 mg.','The final dose in the red arm was 20 g.','The final dose in the red arm was 0.02 g.'],
+  ['The primary outcome used a 1–5 point scale.','The primary outcome used a 1–7 point scale.','The primary outcome used a 1-5 point scale.']
+])('matched measures respect conversions for %s',(a,b,c)=>{
+  const see=(v:string)=>compare(prose('Abstract',a,'Results',v)).found
+  expect(see(b)).toHaveLength(1)
+  expect(see(c)).toHaveLength(0)
+  expect(see(a)).toHaveLength(0)
+})
+test('repeat interval comparisons require the same row, measure and estimate',()=>{
+  function see(v:string) {
+    const c=table([['Group','Adjusted OR and 95% CI','P'],['North','3.00 (1.37–6.58)','0.02'],['South','1.00 (0.50–1.60)','0.8']])
+    c.body.push({text:v,section:'abstract',a:1,b:v.length+1})
+    return compare(c).found.filter(r=>r.check==='table-text')
+  }
+  const s='North (aOR = 3.00; 95% CI: 1.37–5.68)'
+  expect(see(s)).toHaveLength(1)
+  for(const v of [s.replace('North','South'),s.replace('aOR','OR'),s.replace('5.68','6.58'),s.replace('3.00','3.01')]) expect(see(v)).toHaveLength(0)
+})
+test('a section needs a real quote, a completed defence and no explanation elsewhere',async()=>{
+  async function run(mode:string) {
+    const pages=[page([['Methods'],['We ran the experiment without a control.'],[mode==='clear'?'The control group received water.':'We recorded the change.']])]
+    const c=context(readPaper(pages))
+    const base=(await check(pages,{name:'test',date:0,id:'1'},{})).report
+    const r=await deep(c,base,async req=>{
+      if(req.task==='defence' && mode==='fail')return {error:'failed'}
+      const n=req.lines.find(l=>l.t.includes('without a control'))?.n
+      const answers=req.task==='section'?req.topics!.map(id=>id==='control' && n?{id,answer:'yes',lines:[mode==='invent'?999:n]}:{id,answer:"can't tell",lines:[]}):
+        req.problems!.map(({id})=>({id,plausible:mode==='explain'?'yes':'no',explained:0,explanation:'An earlier visit could provide the comparison.'}))
+      return {answer:{answers},usage:{input:120,output:50},prompts:'2',model:'test'}
+    },()=>{})
+    return r.findings.filter(f=>f.rule==='deep')
+  }
+  expect((await run('keep'))[0]?.label).toBe('expert')
+  for(const k of ['fail','clear','invent','explain']) expect(await run(k)).toHaveLength(0)
+})
+test('drawn charts need a linear axis, a named group and a wide gap',()=>{
+  const read=(pct:number,top:string,photo=false)=>{
+    const c=prose('Results','As shown in Figure 2, Green was '+pct+'%.','Figure 2. Response by group.')
+    const y=c.P.y[c.T.indexOf('2. Response')]!-32
+    const item=(s:string,x:number,dy:number,w=18)=>({s,x,y:y+dy,w,fs:10,font:'regular'})
+    c.P.source[0]!.items.push(item('0%',5,0),item('50%',5,-50),item(top,5,-100),item('Green',51,12))
+    const f=new Figures(c)
+    f.page({page:1,missed:0,images:photo?[{width:200,height:200,kind:2}]:[],paths:[[50,y-20,20,20],[100,y-60,20,60]]})
+    return f.found
+  }
+  expect(read(90,'100%')[0]?.check).toBe('chart')
+  expect(read(24,'100%')).toHaveLength(0)
+  expect(read(90,'70%')).toHaveLength(0)
+  expect(read(90,'100%',true)).toHaveLength(0)
+})
+test('a missing letter requires a consistent run of readable panel names',()=>{
+  const see=(letters:string)=>{
+    const c=prose('Results','Figure 1. Measurements. (a) First. (b) Second. (c) Third. (d) Last.')
+    const y=c.P.y[c.T.indexOf('1. Measurements')]!-40
+    for(const s of letters)c.P.source[0]!.items.push({s,x:40,y,w:10,fs:11,font:'Bold'})
+    const f=new Figures(c)
+    f.page({page:1,images:[],missed:0,paths:[[1,2,3,4]]})
+    return f.found
+  }
+  expect(see('ABD')[0]?.check).toBe('letters')
+  for(const s of ['ABCD','AB','AXD','AAB']) expect(see(s)).toHaveLength(0)
+})

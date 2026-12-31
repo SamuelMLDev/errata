@@ -37,6 +37,14 @@ export function designRequest(c: Ctx, kind: Kind): { req: AiRequest; book: Book 
 const near = (c: Ctx, a: number, n: number) => { const i = c.body.findIndex(s => s.a <= a && s.b >= a); return i < 0 ? [] : c.body.slice(Math.max(0, i - n), i + n + 1) }
 export function skepticRequest(c: Ctx, raws: Raw[]): { req: AiRequest; book: Book } | null {
   const list = raws.slice(0, 8); if (!list.length) return null; const pick = new Set<Sentence>(); for (const r of list) { for (const m of r.marks.slice(0, 2)) near(c, m.a, 1).forEach(s => pick.add(s)); if (r.evidence[0]) near(c, r.evidence[0].a, 0).forEach(s => pick.add(s)) }
+  for(const r of list) for(const m of [...r.marks,...r.evidence]) {
+    if(m.a>=c.P.prose) {
+      const t=c.P.tables.find(t=>t.rows.some(k=>k.cells.some(q=>q.a<=m.a && q.b>m.a)))
+      const row=t?.rows.find(k=>k.cells.some(q=>q.a<=m.a && q.b>m.a))
+      const a=row?.cells[0]?.a,b=row?.cells.at(-1)?.b
+      if(t && a!==undefined && b!==undefined)pick.add({a,b,text:c.T.slice(a,b),section:t.id})
+    }
+  }
   const clues = [...pick].map(s=>s.text).join(' ')
   const extra = c.P.tables.flatMap(t=>t.rows.flatMap(row=>{ const a=row.cells[0]?.a,b=row.cells.at(-1)?.b
     return a && b ? [{a,b,section:t.id,text:c.T.slice(a,b)}] : [] }))

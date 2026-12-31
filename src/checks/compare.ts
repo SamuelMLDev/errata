@@ -90,6 +90,39 @@ export function compare(c:Ctx): Result {
     }
     if (hits.length) found.push({...issue(c,'threshold',[part(s,m)],hits,'A limit in the abstract','The abstract gives a limit that some reported values fall outside.','Check whether the limit describes all the groups in the text.','A value for one group can differ from the value for all groups together.'), label:'expert'})
   }
+  // Compare a named row with a prose estimate only if the statistical
+  // measure, adjustment, interval level, estimate and one end all match.
+  const ratios = new Map<string,{key:string; at:Span; lo:string; hi:string; table:string}[]>()
+  function ratioKey(s:string) {
+    return s.toLowerCase().replace(/adjusted\s*/,'a').replace(/odds ratio/,'or').replace(/risk ratio/,'rr').replace(/hazard ratio/,'hr').trim()
+  }
+  for(const t of c.P.tables) if(t.sure) for(const row of dataRows(t)) {
+    const name=norm(row.cells.find(q=>q.c===0)?.text??'').replace(/^\s+|\s+$/g,'')
+    if(name.length<4 || !/^[a-z ]+$/.test(name))continue
+    for(const cell of row.cells.filter(q=>q.c && q.read!=='conflict')) {
+      const h=t.heads[cell.c]?.match(/^((?:adjusted |a)?(?:OR|HR|RR|odds ratio|risk ratio|hazard ratio))\b.{0,12}95%\s*CI\b/i)
+      const v=cell.text.match(/^(\d+\.\d+)\s*\((\d+\.\d+)\s*(?:to|–|-|,)\s*(\d+\.\d+)\)$/)
+      if(!h || !v) continue
+      const key=ratioKey(h[1]!)+'|'+Number(v[1])
+      const entries=ratios.get(key)??[]
+      entries.push({key:name,at:cell,lo:v[2]!,hi:v[3]!,table:t.id})
+      ratios.set(key,entries)
+    }
+  }
+  if(ratios.size) for(const s of c.body) for(const m of s.text.matchAll(/\(\s*((?:adjusted |a)?(?:OR|HR|RR|odds ratio|risk ratio|hazard ratio))\s*=\s*(\d+\.\d+)[,;]\s*95%\s*CI[: ]+\s*(\d+\.\d+)\s*(?:to|–|-|,)\s*(\d+\.\d+)\)/gi)) {
+    const prefix=' '+norm(s.text.slice(0,m.index))
+    const matches=ratios.get(ratioKey(m[1]!)+'|'+Number(m[2]))?.filter(q=>prefix.endsWith(' '+q.key))
+    if(matches?.length!==1)continue
+    const q=matches[0]!, l=num(q.lo), h=num(q.hi)
+    looked++
+    if (overlaps(l.lo,l.hi,num(m[3]!))===overlaps(h.lo,h.hi,num(m[4]!))) continue
+    const prior=found.find(r=>r.check==='table-text' && r.evidence[0]?.a===q.at.a)
+    if(prior)prior.marks.push(part(s,m))
+    else found.push(issue(c,'table-text',[part(s,m)],[q.at],'An interval differs from its table',
+      'The text gives '+m[3]+' to '+m[4]+'. '+q.table+' gives '+q.lo+' to '+q.hi+'.',
+      'The group, estimate and one end of the interval match. The other end differs.',
+      'The text and table could describe separate analyses.'))
+  }
   const caps = captions(c)
   for (const s of c.body) for (const m of s.text.matchAll(/\b(Fig(?:ure)?\.?|Table)\s*(\d{1,2})([a-z]?)\b/gi)) {
     const table=/table/i.test(m[1]!), n=Number(m[2]), p=m[3]!.toLowerCase()

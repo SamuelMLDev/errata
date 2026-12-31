@@ -5,10 +5,21 @@ interface PdfPage { getViewport(o: { scale: number }): { width: number; height: 
 export interface PdfDoc { numPages: number; getPage(n: number): Promise<PdfPage> }
 export async function readItems(doc: PdfDoc, onPage?: (n: number) => void, stopped?: () => boolean): Promise<PageIn[]> {
   const out: PageIn[] = []
+  // Keep the PDF reader one page ahead while the browser places the
+  // previous page's text. Never queue the whole document.
+  const next = async (n:number) => {
+    const page=await doc.getPage(n)
+    return {page,tc:await page.getTextContent()}
+  }
+  let pending = next(1)
   for (let n = 1; n <= doc.numPages; n++) {
     if (stopped?.()) throw new Error('stopped')
-    const page = await doc.getPage(n), v = page.getViewport({ scale: 1 }), [a, b, c, d, e, f] = v.transform as [number, number, number, number, number, number], items: Item[] = [], up: Item[] = [], down: Item[] = []
-    const tc = await page.getTextContent()
+    const {page,tc}=await pending
+    if (n<doc.numPages && !stopped?.()) {
+      pending=next(n+1)
+      void pending.catch(()=>{}) // A stop can close the PDF before the next await.
+    }
+    const v = page.getViewport({ scale: 1 }), [a, b, c, d, e, f] = v.transform as [number, number, number, number, number, number], items: Item[] = [], up: Item[] = [], down: Item[] = []
     for (const raw of tc.items) {
       const t = raw as TextItem; if (!t.str) continue
       const [m0, m1, m2, m3, m4, m5] = t.transform as [number, number, number, number, number, number], ux = a * m0 + c * m1, uy = b * m0 + d * m1
