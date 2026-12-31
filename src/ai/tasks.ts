@@ -2,7 +2,7 @@ import { questions, topics, knownProblems, type Topic } from './questions'
 import { CHECKLIST } from '../checks/paperwork'
 /* The only jobs the AI is given. The instructions are fixed here and used only on the server.
    Change PROMPTS whenever the wording changes: it is saved with every result. */
-export const PROMPTS = '2'
+export const PROMPTS = '3'
 export type Task = 'claims' | 'design' | 'skeptic' | 'section' | 'defence'
 export interface Line { n: number; t: string }
 export interface Problem { id: string; text: string }
@@ -14,7 +14,9 @@ const BASE = `You help check research papers. You will receive short extracts fr
 const defend = 'Try to clear each listed concern using only the numbered evidence. Check for rounding, subgroups, time points, denominators, withdrawals, adjusted or one-sided tests, notes, misread tables and ordinary practice. For each id give explained (sentence number or 0), plausible (yes for likely, unclear for possible, no otherwise) and explanation (one neutral sentence without numbers).'
 const TASK: Record<Task, string> = {
   defence: defend,
-  section: "Answer every listed question with yes, no or can't tell. Use can't tell whenever the passages do not settle it. Cite the exact sentence numbers together in lines, or an empty array if uncertain. Never infer absence from an incomplete excerpt.",
+  section: `Read these sentences as a careful, fair reviewer. Take the questions one at a time. For each, look for the sentences that bear on it before you answer.
+Answer "yes" when those sentences show it plainly enough that a careful reviewer would raise it with the authors. Answer "no" when a sentence shows that it is not so. Answer "can't tell" when nothing here settles it, and never treat something as missing from the paper because it is missing here.
+In "lines", give the numbers of the sentences that show it: for "yes", the sentence that makes the claim first, and then the one that shows the limit, if there is one. Use an empty list for "can't tell".`,
   claims: `List the two to five claims this paper most wants readers to believe, most important first. Take them from the title, abstract or conclusion. A claim is a finding of the study, not a method, an aim or a recommendation. Give each finding once.
 For each claim give:
 - "claim": the number of the sentence that makes it.

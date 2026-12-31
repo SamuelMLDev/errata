@@ -65,9 +65,9 @@ export function sections(c:Ctx) {
 
 const clues:Record<Topic,RegExp>={
   fair:/baseline|unmatched|imbalance/i,control:/no (?:control|comparison)|without (?:a )?control|uncontrolled/i,
-  cause:/caus|led to|leads to|prevents|reduces/i,scope:/all |general|everyone|population/i,
-  null:/no effect|did not affect|no difference/i,secondary:/secondary|subgroup|post.hoc/i,
-  contrast:/significant|only in/i,multiple:/multiple|comparisons|uncorrected/i,
+  cause:/caus|led to|leads? to|prevent|reduc|improv|protect|effect|impact|increas|decreas|contribut/i,scope:/all |general|everyone|population|patients|people|should|widely|countr/i,
+  null:/\bno\b|\bnot\b|similar|comparable|equivalent/i,secondary:/secondary|subgroup|post.hoc/i,
+  contrast:/significan|only|whereas|but not|\bp\s?[<=>]/i,multiple:/multiple|comparison|uncorrected|\bp\s?[<=>]|outcomes|variables|tests?\b/i,
   excluded:/exclu|omit|discard/i,switched:/chang|switch|amend|deviat/i,
   repeats:/independent|replicates|repeated/i,confound:/confound|adjust/i,
   reported:/not (?:shown|reported|presented)|omitted/i,unsupported:/conclu|suggest|demonstrate|show/i
@@ -75,7 +75,7 @@ const clues:Record<Topic,RegExp>={
 const clear:Partial<Record<Topic,RegExp>>={
   fair:/matched groups|balanced at baseline|baseline adjustment/i,
   control:/control (?:arm|group)|placebo|sham|vehicle control|untreated/i,
-  cause:/cannot (?:infer|establish)|causality cannot|randomly assigned/i,
+  cause:/cannot (?:infer|establish|determine|prove)|causality|causal (?:relation|inference|link)|randomly (?:assigned|allocated)|were randomi[sz]ed/i,
   null:/equivalence|non.inferior|cannot exclude|low power/i,
   contrast:/interaction|direct comparison|compared directly/i,
   multiple:/holm|bonferroni|adjusted p|multiplicity|false discovery|exploratory/i,
@@ -117,7 +117,7 @@ export async function deep(c:Ctx,base:Report,ask:(r:AiRequest)=>Promise<AiReply>
       if(x.answer!==(x.id==='reported'?'no':'yes')) continue
       const cited=x.lines.map(n=>job.lines[n-1]!), words=cited.map(s=>s.text).join(' ')
       if(!clues[x.id].test(words) || !cited.length || cited.some(s=>s.text!==c.T.slice(s.a,s.b))) continue
-      if(/^(scope|cause|unsupported|contrast|secondary|null|fair)$/.test(x.id) && cited.length<2) continue
+      if(/^(scope|unsupported|secondary|fair)$/.test(x.id) && cited.length<2) continue
       const [,headline,why]=questions[x.id]
       const f=issue(c,'deep',[cited[0]!],cited.slice(1),headline.replace(/\.$/,''),headline,why,'The detail may be explained in another part of the study.')
       f.key='d-'+x.id+'-'+cited[0]!.a; f.search=clear[x.id]; f.label='expert'; f.weight='trust'; f.needs='claims'

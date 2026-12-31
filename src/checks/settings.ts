@@ -10,7 +10,7 @@ export const rules: Record<string,ReturnType<typeof rule>> = {
   freedom:local(), interval:local(9), 'interval-p':local(), effect:local(1), total:local(2),
   difference:local(), grim:local(), spread:local(), people:local(), repeat:local(2), many:rule(true,30),
   block:local(1), agreement:local(1), threshold:local(1), pointer:rule(false,312,19),
-  'table-text':local(2), caption:local(1), bounds:local(2), median:local(), diagnostic:local(),
+  'table-text':local(2), 'table-value':rule(false,1325,6,0), caption:local(1), bounds:local(2), median:local(), diagnostic:local(),
   joint:local(), se:local(), 'mean-ci':local(), 'whole-percent':local(2),
   'test-df':local(), combined:local(), 'group-p':local(),
   retraction:rule(true,15,15,15), plan:rule(), design:rule(true,30),

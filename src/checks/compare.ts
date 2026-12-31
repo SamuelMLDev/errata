@@ -26,6 +26,8 @@ export function compare(c:Ctx): Result {
   const body = [...c.body, ...c.P.tables.map(t => ({ a:t.caption[0], b:t.caption[1], text:c.T.slice(...t.caption), section:t.id }))]
   for (const s of body) {
     if (/\b\d+\.\d+\.\d+\b|^\([a-z]\)\s|imput(?:ed|ation)/i.test(s.text) || s.text.length > 750 || approximate.test(s.text)) continue
+    // Lines a paper repeats with different details on purpose: links, pointers to files, notes under figures, coordinates and numbered equations.
+    if (/doi\b|https?:|supplementa(?:ry|l) (?:files?|tables?|figures?|data)|source data|error bars?|shading|scale bar|coordinates?|\bn\s*(?:\([a-z ]+\)\s*)?=|[∑∀∈∫√]/i.test(s.text)) continue
     // Keep every other number (including times, group names and denominators) in the key.
     const text = s.text
     // A unit is comparable only with an otherwise identical statement.
@@ -66,9 +68,12 @@ export function compare(c:Ctx): Result {
         return !overlaps(x.lo*u/v,x.hi*u/v,y)
       }
       const x=num(a.value.replace(/[\s%]/g,'')), y=num(b.value.replace(/[\s%]/g,''))
+      // A dash before a number may be a minus sign or only punctuation.
+      if (Math.abs(x.v)===Math.abs(y.v)) return false
       return !overlaps(x.lo,x.hi,y)
     })
-    if (!diff) continue
+    // Three or more different values under the same words means a pattern of writing, not a slip.
+    if (!diff || !/direction|significance/.test(a.mode) && new Set(group.map(b=>b.value.replace(/\s/g,''))).size>2) continue
     const f=issue(c,'agreement',[a.at,...group.filter(b=>b!==a && b!==diff).map(b=>b.at)],[diff.at],'Two descriptions of one result','One passage says “'+a.value+'” and another says “'+diff.value+'”.','The surrounding words describe the same measure. The two accounts differ.','The passages may describe separate analyses.')
     if (/^(unit|time|scale)$/.test(a.mode)) {
       f.headline='The same measure is described in different ways.'
@@ -144,7 +149,7 @@ export function compare(c:Ctx): Result {
           const v=values[0]
           if (!v || values.length!==1 || q.text.endsWith('%')!==v[0].endsWith('%')) continue
           const a=num(q.text.replace('%','')), b=num(v[0].replace('%','')); looked++
-          if (!overlaps(a.lo,a.hi,b)) found.push(issue(c,'table-text',[part(s,v)],[q],'A number differs from its table','The text says '+v[0]+' and the table says '+q.text+'.','The group and row name appear in both places.','The sentence may use a different set of observations.'))
+          if (!overlaps(a.lo,a.hi,b)) found.push(issue(c,'table-value',[part(s,v)],[q],'A number differs from its table','The text says '+v[0]+' and the table says '+q.text+'.','The group and row name appear in both places.','The sentence may use a different set of observations.'))
         }
       }
       continue
@@ -153,10 +158,9 @@ export function compare(c:Ctx): Result {
     if (!cap || /\([a-z]\)\s+[A-Z]|^Data are|^Scale bar/.test(s.text) || caps.some(k=>s.a>=k.a && s.a<k.b && k.n!==n && k.panels.some(v=>s.a>=v.a && s.a<v.b)) || s.a>=cap.a && s.a<cap.b || !p) continue
     const panel=cap.panels.find(k=>k.id===p)
     if (!panel) continue
+    // Group sizes, times and names of tests differ too often for good reasons, such as several groups in one panel.
     const tests=[
       /\b(?:WT|wild[- ]type|knockout|[a-z\d]+(?:\^)?[-−]\/[-−])(?: [A-Z0-9/]+(?: J)?)? (?:mice|rats|animals)\b/i,
-      /\bn\s*=\s*\d+/i, /\b\d+(?:\.\d+)?\s*(?:mg\/kg|µg|mg|ml|mmol|hours?|days?|weeks?)\b/i,
-      /\b(?:Welch(?:’s|'s)? t|Student(?:’s|'s)? t|Mann[- ]Whitney|paired t|unpaired t|chi[- ]square)[ -]test/i,
       /\b(?:red|blue|green|black|white|filled|open) (?:bars?|dots?|circles?|triangles?|squares?)\s+(?:show|represent|indicate)\s+\w+/i
     ]
     for (const re of tests) {
@@ -166,9 +170,7 @@ export function compare(c:Ctx): Result {
       const a=x[0]!, b=y[0]!; looked++
       if (norm(a[0])===norm(b[0])) continue
       if (re===tests[0] && /^(WT|wild)/i.test(a[0])===/^(WT|wild)/i.test(b[0])) continue
-      if (re===tests[2] && (/first|last|during|through|between|up to|from|until|after|before/i.test(s.text+' '+panel.text) || !/dose|injected|treated|time point/i.test(s.text))) continue
-      if (re===tests[2] && a[0].replace(/[\d .]/g,'')!==b[0].replace(/[\d .]/g,'')) continue
-      if (re===tests[4] && a[0].split(' ').at(-1)!==b[0].split(' ').at(-1)) continue
+      if (re===tests[1] && a[0].split(' ').at(-1)!==b[0].split(' ').at(-1)) continue
       found.push(issue(c,'caption',[part(s,a)],[part(panel,b)],'A caption differs from the text',m[0]+' is described in two ways.','The text says “'+a[0]+'”. The caption says “'+b[0]+'”.','The panel may contain more than one group or comparison.'))
     }
   }
@@ -212,7 +214,8 @@ export function sums(c:Ctx):Result {
       })
       looked+=sums.length
       if (sums.filter(s=>s.v===s.sum && s.sum>0).length<Math.max(1,sums.length*.6)) continue
-      for (const {target,v,sum,parts} of sums) if (v!==sum && v>0 && Math.abs(sum-v)<Math.max(3,.5*v)) {
+      // If the sum is the total printed for another column, the columns were probably read out of line.
+      for (const {target,v,sum,parts} of sums) if (v!==sum && v>0 && !(vertical && rows[i]!.cells.some(q=>cellNum(q.text)===sum)) && Math.abs(sum-v)<Math.max(3,.5*v)) {
         const f=issue(c,'total',[target],parts,'A total that doesn’t add up',t.id+' gives '+v+' in all. The '+(vertical?'rows':'columns')+' add up to '+sum+'.','The other totals support adding these counts together.','Some groups may overlap or some entries may be left out.')
         f.working=[...parts.flatMap((q,i)=>[...(i?[{t:'+',kind:'op' as const}]:[]),{t:q.text,kind:'num' as const,at:q}]),{t:'=',kind:'op'},{t:String(sum),kind:'ans'}]
         found.push(f)

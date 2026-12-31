@@ -7,6 +7,7 @@ import { num, overlaps, pooledSD, prints, pT, type Num } from '../stats/dist'
 // For a given integer sum, the least spread puts every answer as close to
 // the mean as possible. The greatest fills the endpoints first. Squares
 // have the parity of the original numbers, even between those extremes.
+const cut=(p:Num,n:number)=>Array.from({length:n+1},(_,k)=>Math.floor((100*k/n)*10**p.dp+1e-9)/10**p.dp).some(x=>Math.abs(x-p.v)<1e-9)
 export function possible(n:number, low:number, high:number, mean:Num, sd:Num) {
   if (n<2 || n>10000 || high<=low || high-low>100 || !Number.isInteger(n)) return true
   const w=high-low
@@ -54,12 +55,11 @@ export function possibleNumbers(c:Ctx):Result {
       if (!overlaps(m.lo-big,m.hi-small,ci[0]) || !overlaps(m.lo+small,m.hi+big,ci[1])) add('mean-ci',at,ev,'The interval differs from the one for this average.','With '+n+' observations, each end should be about '+Number(big.toPrecision(3))+' or less from the average, allowing for rounding.')
     }
   }
-  const bounds=(at:Span,head:string,v:number)=>{
+  const bounds=(at:Span,head:string,v:number,table=false)=>{
     looked++
-    if (/\b(?:SD|SEM|standard deviation|standard error)\b/i.test(head) && v<0) add('bounds',at,[],'A spread is negative.','A spread measures distance, so it can’t be below zero.')
+    if (!table && /\b(?:SD|SEM|standard deviation|standard error)\b/i.test(head) && !/±|\bmean\b/i.test(head) && v<0) add('bounds',at,[],'A spread is negative.','A spread measures distance, so it can’t be below zero.')
     else if (/correlation|pearson|spearman/i.test(head) && Math.abs(v)>1) add('bounds',at,[],'The correlation is outside its limits.','A correlation runs from −1 to 1.')
     else if (/%/.test(head) && (v<0 || v>100) && /proportion|sensitivity|specificity|predictive value/i.test(head)) add('bounds',at,[],'This share is outside its limits.','A share of a group runs from zero to 100%.')
-    else if (/^p[- ]?value$/i.test(head) && (v<0 || v>1)) add('bounds',at,[],'A p-value is outside its limits.','A p-value runs from zero to one.')
   }
   const median=(at:Span,m:number,l:number,h:number)=>{
     looked++
@@ -71,7 +71,9 @@ export function possibleNumbers(c:Ctx):Result {
     const value=100*x/(x+y)
     if (!prints(value,printed) && Math.abs(value-printed.v)>.2) add('diagnostic',at,ev,'The reported '+name+' differs from the counts.',x+' out of '+(x+y)+' gives '+Number(value.toFixed(2))+'%.')
   }
-  for (const h of match(c,/\b(SD|SEM|standard deviation|standard error|(?:Pearson['’]s |Spearman['’]s )?correlation(?: coefficient)?(?:,? r)?|proportion|sensitivity|specificity|(?:positive|negative) predictive value|p-value)\s*(?:was|is|of|=|:)\s*([-−]?\d*\.?\d+)\s*(%?)(?!\d|\.\d|[eE×])/i)) {
+  for (const h of match(c,/\b(SD|SEM|standard deviation|standard error|(?:Pearson['’]s |Spearman['’]s )?correlation(?: coefficient)?(?:,? r)?|proportion|sensitivity|specificity|(?:positive|negative) predictive value|p-value)\s*(?:was|is|of|=|:)\s*([-−]?\d*\.?\d+)\s*(%?)(?!\d|\.\d|\s?[–-]\s?\d|\s?[eE×*^]|\s?x\s?10)/i)) {
+    if(/^sd$/i.test(h.m[1]!) && !/(?:^|[\s(,;])$/.test(c.T.slice(Math.max(0,h.a-1),h.a))) continue
+    if(/±\s*$/.test(c.T.slice(Math.max(0,h.a-3),h.a)) || h.m[3] && /correlation/i.test(h.m[1]!)) continue
     if(/correlation of \d+ \w/i.test(h.s.text) || /proportion of \d+ (?:people|patients|participants)/i.test(h.s.text))continue
     bounds(h.at(0),h.m[1]!+h.m[3],num(h.m[2]!).v)
   }
@@ -87,7 +89,8 @@ export function possibleNumbers(c:Ctx):Result {
         if (+df[2]! !== expected && !/per group|each group/i.test(s.text)) add('test-df',s,[],'The test and group size don’t agree.','With this many observations the test usually has '+expected+' degrees of freedom.') }
     }
     const pct=s.text.match(/\b(\d+(?:\.\d+)?)%\s+of (?:all |the )?(\d+) (?:participants|patients|people|respondents|subjects)\b/i)
-    if (pct && +pct[2]!>=4) { looked++; if (!fraction(num(pct[1]!),+pct[2]!)) add('whole-percent',s,[],'No whole count gives this share.','No whole number out of '+pct[2]+' gives '+pct[1]+'%, even allowing for rounding.') }
+    // Only with a decimal place, not after 'less than', and cutting digits off counts as rounding.
+    if (pct && +pct[2]!>=4 && pct[1]!.includes('.') && !/(?:less|more|fewer) than/i.test(s.text) && !cut(num(pct[1]!),+pct[2]!)) { looked++; if (!fraction(num(pct[1]!),+pct[2]!)) add('whole-percent',s,[],'No whole count gives this share.','No whole number out of '+pct[2]+' gives '+pct[1]+'%, even allowing for rounding.') }
     for (const [name,x,y] of [['sensitivity','true positives','false negatives'],['specificity','true negatives','false positives'],['positive predictive value','true positives','false positives'],['negative predictive value','true negatives','false negatives']]) {
       if (!s.text.toLowerCase().includes(name!)) continue
       const a=s.text.match(new RegExp('(\\d+) '+x,'i')), b=s.text.match(new RegExp('(\\d+) '+y,'i')), v=s.text.match(new RegExp(name+' (?:was |of |[=:] )?(\\d+\\.?\\d*)%','i'))
@@ -109,7 +112,7 @@ export function possibleNumbers(c:Ctx):Result {
       const groups:{n:number;m:Num;sd?:Num;total:boolean}[]=[]
       for (const q of all) {
         const h=t.heads[q.c]??'', values=cellValues(q,h), n=Number(h.match(exactN)?.[1])
-        if (scalar.test(q.text.replace('%','')) && !/change|difference|relative|sensitivity analys|increase|decrease|regression|standardi[sz]ed coefficient|standard coefficient|adjusted R|ANOVA/i.test(h+' '+cap)) bounds(q,h+(q.text.endsWith('%')?'%':''),num(q.text.replace('%','')).v)
+        if (scalar.test(q.text.replace('%','')) && !/change|difference|relative|sensitivity analys|increase|decrease|regression|standardi[sz]ed coefficient|standard coefficient|adjusted R|ANOVA/i.test(h+' '+cap)) bounds(q,h+(q.text.endsWith('%')?'%':''),num(q.text.replace('%','')).v,true)
         if (values.mean&&values.lo&&values.hi&&/median.*range/i.test(h)) median(q,+values.mean,+values.lo,+values.hi)
         if (risky || !n || n<2) continue
         if (/^(?:percentage|percent|%)\s*\(?n\s*=/i.test(h) && /^\d+\.?\d*%$/.test(q.text)) {
