@@ -9,7 +9,7 @@ try {
   const url='http://127.0.0.1:'+s.httpServer.address().port+'/'
   for(let i=0;i<3;i++){
     await page.goto(url)
-    await page.evaluate(()=>localStorage.setItem('errata.v2',JSON.stringify({settings:{ai:false,lookups:false,motion:'on'}})))
+    await page.addInitScript(()=>localStorage.setItem('errata.v2',JSON.stringify({settings:{ai:false,lookups:false,motion:'on'}})))
     await page.reload()
     await page.waitForSelector('#file',{state:'attached'})
     const t=Date.now()

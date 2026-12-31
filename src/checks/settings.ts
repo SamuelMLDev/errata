@@ -3,7 +3,7 @@ import { topics } from '../ai/questions'
 // Papers, flags, confirmed. Null means the result has not been established.
 // Counts are report items before the final switches and rounding guard.
 // See TESTING.md for the cohorts, limitations and separate search for omissions.
-const rule = (on = true, papers = 0, flags = 0, confirmed: number | null = null) => ({ on, papers, flags, confirmed })
+const rule = (on = true, papers = 0, flags: number | null = null, confirmed: number | null = null) => ({ on, papers, flags, confirmed })
 const local = (n=0) => rule(true,831,n,n)
 export const rules: Record<string,ReturnType<typeof rule>> = {
   p:rule(true,831,3,3), 'inferred-share':rule(false), share:rule(true,831,36,34),

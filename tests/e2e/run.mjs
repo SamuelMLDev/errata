@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const s = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }), U = 'http://127.0.0.1:' + s.httpServer.address().port + '/', b = await chromium.launch()
 const open = async (o = {}, api = 'used-up') => { const p = await (await b.newContext({ viewport: { width: 1366, height: 768 }, ...o })).newPage(), bad = []; p.on('pageerror', e => bad.push(String(e))); p.sent = []
   await p.route('**/api/**', r => { p.sent.push(r.request().url()); return r.request().url().includes('/api/ai') ? r.fulfill({ status: 429, json: { error: api } }) : r.fulfill({ json: { found: [], failed: 0 } }) }); await p.goto(U); p.bad = bad; return p }
-const button = (p, t) => p.getByRole('button', { name: t, exact: true }).first(), test = async (name, f) => { try { await f(); console.log('ok   ', name) } catch (e) { console.log('FAIL ', name, e.message.split('\n')[0]); process.exitCode = 1 } }
+const button = (p, t) => p.getByRole('button', { name: t, exact: true }).first(), test = async (name, f) => { try { await f(); console.log('ok   ', name) } catch (e) { console.log('FAIL ', name, e.message.slice(0,300)); process.exitCode = 1 } }
 await test('the sample, from the first page to a fixed problem and back', async () => {
   const p = await open(); await button(p, 'Try it on a sample paper').click(); await p.waitForSelector('.results'); await p.getByText('Two problems affect').waitFor(); assert.equal(await p.locator('.results li button').count() >= 4, true)
   await p.keyboard.press('j'); await p.getByText('Its own test gives .075').first().waitFor(); await p.keyboard.press('k'); await p.getByText('Its own table says 50%').first().waitFor()
@@ -16,7 +16,7 @@ await test('a real file with the daily checks used up', async () => {
   await p.reload(); await p.goto(U); await button(p, 'Settings').click(); await button(p, 'Delete them all').click(); assert.deepEqual(p.bad, [])
 })
 await test('nothing is sent when both switches are off', async () => {
-  const p = await open(); await p.evaluate(() => localStorage.setItem('errata.v2', JSON.stringify({ reader: 'skip', settings: { ai: false, lookups: false, motion: 'on' }, progress: {} }))); await p.reload(); await p.setInputFiles('#file', 'tests/fixtures/hostile.pdf'); await p.waitForSelector('.results'); await p.waitForTimeout(800); assert.deepEqual(p.sent, [])
+  const p = await open(); await p.addInitScript(() => localStorage.setItem('errata.v2', JSON.stringify({ reader: 'skip', settings: { ai: false, lookups: false, motion: 'on' }, progress: {} }))); await p.reload(); await p.setInputFiles('#file', 'tests/fixtures/hostile.pdf'); await p.waitForSelector('.results'); await p.waitForTimeout(800); assert.deepEqual(p.sent, [])
 })
 await test('a file that is not a PDF, and a page that is not there', async () => {
   const p = await open(); await p.setInputFiles('#file', 'tests/fixtures/not-a-pdf.pdf'); await p.getByRole('alert').waitFor(); await p.goto(U + 'nowhere'); await p.getByText('This page doesn').first().waitFor()
@@ -42,8 +42,9 @@ async function deepPage(mode) {
     return reply(req.task==='claims'?{claims:[]}:{answers:[],...(req.task==='design'?{type:'unclear'}:{})})
   })
   if(mode==='off'){
-    await p.evaluate(()=>localStorage.setItem('errata.v2',JSON.stringify({settings:{ai:false,lookups:false}})))
+    await p.addInitScript(()=>localStorage.setItem('errata.v2',JSON.stringify({settings:{ai:false,lookups:false}})))
     await p.reload()
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('errata.v2')).settings.ai),false)
   }
   await p.setInputFiles('#file','tests/fixtures/hostile.pdf')
   await p.waitForSelector('.results')
