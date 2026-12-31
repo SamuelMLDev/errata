@@ -34,6 +34,7 @@ function compare(t: Table, bands: Band[]) {
     const v = r.cells[i]!
     return Math.abs(v.x + k*v.w - it.x - k*it.w) < Math.max(2, it.fs*.45)
   }).length >= Math.max(2, full.length*.65))
+  const complete=t.rows.filter(r=>!r.head && r.cells.length>1).every(r=>r.cells.length===t.cols && r.sure)
   for (const row of t.rows) for (const q of row.cells) {
     if (!/\d/.test(q.text)) continue
     q.read = 'single'
@@ -47,7 +48,8 @@ function compare(t: Table, bands: Band[]) {
     if (clean(it.s) !== clean(q.text)) { q.read = 'conflict'; continue }
     if (b.cells.length !== width || !aligned(it,b.cells.indexOf(it))) continue
     if (b.cells[i] !== it) { q.read = 'conflict'; continue }
-    if (t.sure && row.sure && q.c && !q.span) q.read = 'both'
+    if (complete && t.sure && row.sure && q.c && !q.span && width===t.cols-1 && row.cells.length===t.cols && row.cells[0]?.c===0 &&
+        t.heads[q.c]?.trim() && !t.rows.some(r=>r.head && r.cells.length>t.cols) && !/^\d+\.$/.test(row.cells[0].text)) q.read = 'both'
   }
 }
 

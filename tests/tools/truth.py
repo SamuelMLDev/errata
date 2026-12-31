@@ -19,9 +19,12 @@ for batch,ids in json.loads(Path('tests/benchmark.json').read_bytes()).items():
                         col+=1; row.append('')
                     for sub in cell.findall('.//xref')+cell.findall('.//sup'): sub.text=''
                     row.append(''.join(cell.itertext()).strip())
-                    w=int(cell.get('colspan','1'))
+                    w=1 if col==0 and len(r)>1 else int(cell.get('colspan','1'))
                     for y in range(i+1,i+int(cell.get('rowspan','1'))):
                         for x in range(col,col+w):occupied.add((y,x))
                     col+=w; row.extend(['']*(w-1))
                 if any(re.search(r'\d',s) for s in row[1:]):out.append([int(tag[1]),row])
+        # Publisher layout spacers are not data columns. Retain all other blanks.
+        keep={(n,i) for n,row in out for i,v in enumerate(row) if i==0 or v}
+        out=[[n,[v for i,v in enumerate(row) if (n,i) in keep]] for n,row in out]
         (base/(k+'.grid')).write_text(json.dumps(out))

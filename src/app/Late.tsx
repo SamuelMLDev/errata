@@ -48,6 +48,35 @@ export function Late({report}:{report:Report}) {
       if(active()) worker.postMessage({pages,ai:true,deep:report})
     } catch { fail() }
   }
+  useEffect(()=>{
+    if(!doc || report.figures)return
+    let cancelled=false, w:Worker|undefined
+    const failed=()=>{
+      w?.terminate()
+      if(!cancelled)void join(report,{...report,figures:true,unchecked:report.unchecked.concat({what:'Figures',why:'We couldn’t read the drawings on this device.'})})
+    }
+    const start=async()=>{
+      const [{readItems},{graphics},{OPS}]=await Promise.all([import('../pdf/items'),import('../pdf/graphics'),import('pdfjs-dist')])
+      const pages=await readItems(doc.doc as never,undefined,()=>cancelled)
+      if(cancelled)return
+      const worker=new Worker(new URL('../worker/figures.worker.ts',import.meta.url),{type:'module'})
+      w=worker
+      let n=0
+      worker.onerror=failed
+      worker.onmessage=async(e:MessageEvent<Report|null>)=>{
+        if(cancelled)return
+        if(e.data){worker.terminate(); void join(report,e.data);return}
+        if(++n>doc.pages){worker.postMessage({base:report});return}
+        try {
+          const g=await graphics(doc.doc,n,OPS)
+          if(!cancelled)worker.postMessage({g})
+        } catch { if(!cancelled)worker.postMessage({g:{page:n,images:[],paths:[],missed:1}}) }
+      }
+      worker.postMessage({pages})
+    }
+    const timer=setTimeout(()=>void start().catch(failed),450)
+    return ()=>{cancelled=true;clearTimeout(timer);w?.terminate()}
+  },[doc,report.figures])
   if(!enabled || report.claimsBy==='used-up') return null
   const done=report.deep?.status
   return <div class="wrap deep">

@@ -205,10 +205,10 @@ export function readPaper(input: PageIn[]): Paper {
     const lines: Line[] = []
     for (const l of t.rows) {
       const prev = lines.at(-1)
-      if (prev && l.y-prev.y < l.fs*1.65 && l.segs.length < prev.segs.length) {
+      if (prev && l.y-prev.y < l.fs*1.65 && (l.segs.length < prev.segs.length || l.segs.every(s=>/^[[(±]/.test(s.text)))) {
         const joins = l.segs.map(s => {
           const p = prev.segs.find(q => Math.abs(q.x0-s.x0)<5 || (s.x0 >= q.x0-2 && s.x1 <= q.x1+2))
-          return p && (/[[(±,–-]$/.test(p.text) || /^(?:\(|±|to\s)/.test(s.text) || (!isNum(p.text) && /^[a-z]/.test(s.text) && s.text.length<30)) ? p : null
+          return p && (/[[(±,–-]$/.test(p.text) || /^(?:\(|\[|±|to\s)/.test(s.text) || (!isNum(p.text) && /^[a-z]/.test(s.text) && s.text.length<30)) ? p : null
         })
         if (joins.every(Boolean)) {
           l.segs.forEach((s,i) => { const p = joins[i]!; p.chars.push({ ...s.chars[0]!, c:' ', x1:s.x0 }, ...s.chars); p.text += ' '+s.text; p.x1=Math.max(p.x1,s.x1) })
@@ -218,7 +218,19 @@ export function readPaper(input: PageIn[]): Paper {
       lines.push(l)
     }
     const counts = new Map<number, number>(); for (const l of lines) if (l.segs.length > 1 && l.segs.slice(1).filter(s => isNum(s.text) && !/^\d+[a-zA-Z]/.test(s.text)).length >= (l.segs.length - 1) * .5) counts.set(l.segs.length, (counts.get(l.segs.length) ?? 0) + 1)
-    const [cols, modal] = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0], model = lines.filter(l => l.segs.length === cols && l.segs.slice(1).some(s => isNum(s.text) && !/^\d+[a-zA-Z]/.test(s.text)))
+    let [cols, modal] = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0], model = lines.filter(l => l.segs.length === cols && l.segs.slice(1).some(s => isNum(s.text) && !/^\d+[a-zA-Z]/.test(s.text)))
+    // Alternating columns of counts and p-values may never all be filled
+    // in the same row. Use a denser header only when each stop recurs.
+    const head=lines.slice(0,5).find(l=>l.segs.length>=cols+1 && l.segs.every(s=>!isNum(s.text)))
+    if(head && model.length>2 && head.segs.length<36) {
+      const starts=head.segs.map(s=>s.x0)
+      if(starts[0]! > model[0]!.segs[0]!.x1) starts.unshift(model[0]!.segs[0]!.x0)
+      const colsAt=starts.map(x=>lines.flatMap(l=>l.segs.filter(s=>Math.abs(s.x0-x)<4)))
+      if(colsAt.every(group=>group.length>=3)) {
+        cols=starts.length
+        model=[{...head,segs:colsAt.map(group=>group[0]!)}]
+      }
+    }
     const span = Array.from({ length: cols }, (_, c) => ({ x0: Math.min(...model.map(l => l.segs[c]!.x0)), x1: Math.max(...model.map(l => l.segs[c]!.x1)) })); let clash = 0; for (let c = 1; c < cols; c++) if (span[c]!.x0 < span[c - 1]!.x1 - 1) clash++
     let bodyOn = false; const rows: Row[] = lines.map((l, r) => {
       let sure = true; const cells: Cell[] = l.segs.map(s => { const o = span.map((k, c) => ({ c, n: Math.min(k.x1, s.x1) - Math.max(k.x0, s.x0), m: Math.abs((k.x0 + k.x1) / 2 - (s.x0 + s.x1) / 2) })), over = o.filter(k => k.n > 1), pick = (over.length ? over : o).sort((a, b) => b.n - a.n || a.m - b.m)[0]; if (over.length !== 1) sure = false; const a = text.length; s.chars.forEach(c => put(c.c, t.page, c)); const b = text.length; put(' ', t.page); return { a, b, r, c: pick?.c ?? 0, text: s.text, span: over.length > 1 ? over.length : undefined, x0: s.x0, x1: s.x1 } })

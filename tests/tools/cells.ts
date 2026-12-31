@@ -18,7 +18,7 @@ for(const id of ids) {
       const at=(i:number)=>r.cells.find(q=>q.c===i)
       const same=targets.filter(x=>norm(at(x.i)?.text??'')===x.v).length
       const name=!!row[0] && norm(at(0)?.text??'')===row[0]
-      return {r,at,score:(name?3:0)+same,ok:name || same>=2}
+      return {r,at,score:(name?3:0)+same,ok:name || same>=Math.max(2,targets.length*.66)}
     })).filter(k=>k.ok).sort((a,b)=>b.score-a.score)
     const best=options[0]
     if(best)seen.add(best.r)

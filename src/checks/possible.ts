@@ -71,7 +71,10 @@ export function possibleNumbers(c:Ctx):Result {
     const value=100*x/(x+y)
     if (!prints(value,printed) && Math.abs(value-printed.v)>.2) add('diagnostic',at,ev,'The reported '+name+' differs from the counts.',x+' out of '+(x+y)+' gives '+Number(value.toFixed(2))+'%.')
   }
-  for (const h of match(c,/\b(SD|SEM|standard deviation|standard error|(?:Pearson['’]s |Spearman['’]s )?correlation(?: coefficient)?(?:,? r)?|proportion|sensitivity|specificity|(?:positive|negative) predictive value|p-value)\s*(?:was|is|of|=|:)\s*([-−]?\d*\.?\d+)\s*(%?)(?![\d.eE×])/i)) bounds(h.at(0),h.m[1]!+h.m[3],num(h.m[2]!).v)
+  for (const h of match(c,/\b(SD|SEM|standard deviation|standard error|(?:Pearson['’]s |Spearman['’]s )?correlation(?: coefficient)?(?:,? r)?|proportion|sensitivity|specificity|(?:positive|negative) predictive value|p-value)\s*(?:was|is|of|=|:)\s*([-−]?\d*\.?\d+)\s*(%?)(?![\d.eE×])/i)) {
+    if(/correlation of \d+ \w/i.test(h.s.text) || /proportion of \d+ (?:people|patients|participants)/i.test(h.s.text))continue
+    bounds(h.at(0),h.m[1]!+h.m[3],num(h.m[2]!).v)
+  }
   for (const h of match(c,/\bmedian(?: was| of| =|:)?\s*([-−]?\d+\.?\d*)\s*[,;(]\s*range[: ]+\s*([-−]?\d+\.?\d*)\s*(?:to|–|-)\s*([-−]?\d+\.?\d*)/i)) median(h.at(0),...([1,2,3].map(i=>num(h.m[i]!).v) as [number,number,number]))
   if (!risky) for (const s of c.body) {
     if (s.text.length>550 || /about|nearly|over|at least|approximately|roughly|subgroup|missing|adjusted/i.test(s.text)) continue
@@ -109,13 +112,14 @@ export function possibleNumbers(c:Ctx):Result {
         if (scalar.test(q.text.replace('%','')) && !/change|difference|relative|sensitivity analys|increase|decrease/i.test(h+' '+cap)) bounds(q,h+(q.text.endsWith('%')?'%':''),num(q.text.replace('%','')).v)
         if (values.mean&&values.lo&&values.hi&&/median.*range/i.test(h)) median(q,+values.mean,+values.lo,+values.hi)
         if (risky || !n || n<2) continue
+        if (/^(?:percentage|percent|%)\s*\(?n\s*=/i.test(h) && /^\d+\.?\d*%$/.test(q.text)) {
+          looked++; if (!fraction(num(q.text.slice(0,-1)),n)) add('whole-percent',q,headers,'No whole count gives this share.','The group has '+n+' people. Even with rounding, the percentage doesn’t fit.')
+        }
         if (/median|quartile|IQR|range|\bn\s*=/i.test(r.cells[0]?.text??'') || !/\bmean\b/i.test(h+' '+cap+' '+r.cells[0]?.text) || /median|IQR/i.test(h+' '+cap)) continue
         if (values.mean&&values.sd) summary(q,n,num(values.mean),num(values.sd),undefined,limits,evidence)
         const v=values.mean ?? (/mean/i.test(h) && scalar.test(q.text)?q.text:undefined)
         if (v) groups.push({n,m:num(v),sd:values.sd?num(values.sd):undefined,total:/overall|total|combined/i.test(h)})
-        if (/^(?:percentage|percent|%)\s*\(?n\s*=/i.test(h) && /^\d+\.?\d*%$/.test(q.text)) {
-          looked++; if (!fraction(num(q.text.slice(0,-1)),n)) add('whole-percent',q,headers,'No whole count gives this share.','The group has '+n+' people. Even with rounding, the percentage doesn’t fit.')
-        }
+
       }
       if (risky) continue
       const total=groups.find(g=>g.total), parts=groups.filter(g=>!g.total)

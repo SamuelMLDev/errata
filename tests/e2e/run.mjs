@@ -24,4 +24,61 @@ await test('a file that is not a PDF, and a page that is not there', async () =>
 await test('a phone, with nothing scrolling sideways', async () => {
   const p = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390); await button(p, 'Try it on a sample paper').tap(); await p.waitForSelector('.results'); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390); assert.deepEqual(p.bad, [])
 })
+
+
+async function deepPage(mode) {
+  const p=await open()
+  const calls=[]
+  await p.route('**/api/ai', async route=>{
+    const req=route.request().postDataJSON()
+    assert(!JSON.stringify(req).includes('%PDF-'))
+    const reply=answer=>route.fulfill({json:{answer,usage:{input:1200,output:100},prompts:'2',model:'test'}})
+    if(req.task==='section'){
+      calls.push(req)
+      if(mode==='stop') {await p.waitForTimeout(3000); return route.abort().catch(()=>{})}
+      if(mode==='empty')return route.fulfill({status:429,json:{error:'used-up'}})
+      return reply({answers:req.topics.map(id=>({id,answer:"can't tell",lines:[]}))})
+    }
+    return reply(req.task==='claims'?{claims:[]}:{answers:[],...(req.task==='design'?{type:'unclear'}:{})})
+  })
+  if(mode==='off'){
+    await p.evaluate(()=>localStorage.setItem('errata.v2',JSON.stringify({settings:{ai:false,lookups:false}})))
+    await p.reload()
+  }
+  await p.setInputFiles('#file','tests/fixtures/hostile.pdf')
+  await p.waitForSelector('.results')
+  return {p,calls}
+}
+await test('Deep check runs only on click and stays saved',async()=>{
+  const {p,calls}=await deepPage('ok')
+  await button(p,'Deep check').waitFor()
+  assert.equal(calls.length,0)
+  await button(p,'Deep check').click()
+  await p.getByText('Deep check saved on this device.').waitFor()
+  assert(calls.length>0)
+  const n=calls.length
+  await p.waitForTimeout(600)
+  await p.goto(U);await p.reload()
+  await p.setInputFiles('#file','tests/fixtures/hostile.pdf')
+  await p.getByText('Deep check saved on this device.').waitFor()
+  assert.equal(calls.length,n);assert.deepEqual(p.bad,[])
+})
+await test('stop leaves ordinary results in place',async()=>{
+  const {p}=await deepPage('stop')
+  await button(p,'Deep check').click();await button(p,'Stop').click()
+  await p.getByText('Deep check stopped.').waitFor()
+  assert(await p.locator('.results').isVisible())
+  assert.deepEqual(p.bad,[])
+})
+await test('Deep check hidden when AI is off',async()=>{
+  const {p,calls}=await deepPage('off')
+  await p.waitForTimeout(800);assert.equal(await button(p,'Deep check').count(),0)
+  assert.equal(calls.length,0);assert.deepEqual(p.bad,[])
+})
+await test('Deep check handles used-up allowance',async()=>{
+  const {p,calls}=await deepPage('empty')
+  await button(p,'Deep check').click()
+  await p.getByText(/used up/).first().waitFor()
+  assert.equal(calls.length,1);assert.deepEqual(p.bad,[])
+})
 await b.close(); await s.close(); process.exit()

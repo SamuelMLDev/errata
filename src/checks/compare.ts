@@ -25,12 +25,12 @@ export function compare(c:Ctx): Result {
   }
   const body = [...c.body, ...c.P.tables.map(t => ({ a:t.caption[0], b:t.caption[1], text:c.T.slice(...t.caption), section:t.id }))]
   for (const s of body) {
-    if (s.text.length > 750 || approximate.test(s.text)) continue
+    if (/\b\d+\.\d+\.\d+\b|^\([a-z]\)\s|imput(?:ed|ation)/i.test(s.text) || s.text.length > 750 || approximate.test(s.text)) continue
     // Keep every other number (including times, group names and denominators) in the key.
     const text = s.text
     for (const m of text.matchAll(/\b(?:not (?:statistically )?significant|non[- ]?significant|(?:statistically )?significant|higher|lower|increased|decreased|greater|smaller)\b|(?<![\w.<>≤≥])[-−]?\d*\.?\d+(?:\s?%)?(?!\w)/gi)) {
       const prefix = text.slice(0,m.index), suffix = text.slice(m.index+m[0].length)
-      if (/(?:fig(?:ure)?\.?|table|page|line|experiment|study|trial|example|group|cohort|week|day|year|visit|sample|phase|model|step|section|supplement|[<>≤≥])\s*$/i.test(prefix) || /^\s?(?:days?|months?|years?|hours?|weeks?|min|h|s|hr)\b/i.test(suffix)) continue
+      if (/^[-– ]?(?:weeks?|hours?|months?|days?|years?)(?:\b|-)/i.test(suffix) || /(?:fig(?:ure)?\.?|table|page|line|experiment|study|trial|example|group|cohort|week|day|year|visit|sample|phase|model|step|section|supplement|[<>≤≥])\s*$/i.test(prefix) || /^\s?(?:days?|months?|years?|hours?|weeks?|min|h|s|hr)\b/i.test(suffix)) continue
       const mode = /\d/.test(m[0]) ? (m[0].includes('%') ? 'percentage' : 'number') : /significant/i.test(m[0]) ? 'significance' : 'direction'
       if (mode==='direction' && /\b(?:not|no|never)\b/i.test(text)) continue
       const key = norm(prefix+' # '+suffix)
@@ -55,9 +55,10 @@ export function compare(c:Ctx): Result {
   // below a general threshold warrants a question only with a shared outcome.
   for (const s of body.filter(s => s.section==='abstract')) for (const m of s.text.matchAll(/([<>])\s?(\d+(?:\.\d+)?)\s?% of (?:the )?([a-z-]+(?: [a-z-]+)?)/gi)) {
     const noun=m[3]!.split(' ').at(-1)!, key=norm(s.text).split(' ').filter(w=>w.length>=6 && !m[3]!.includes(w))
+    const outcome=norm(s.text.slice(0,m.index)).split(' ').filter(w=>w.length>=6 && !/^(?:functions?|affects?|observed|reported|detected|occurred|appears?|occurs?|reached|patients|participants|results?|showed)$/.test(w)).at(-1)
     const hits: Span[]=[]
     for (const t of body.filter(s=>/results|discussion|conclusion/.test(s.section))) for (const z of t.text.matchAll(/(\d+(?:\.\d+)?)(?:\s*(?:–|-|to)\s*(\d+(?:\.\d+)?))?\s?% of (?:the )?([a-z-]+(?: [a-z-]+)?)/gi)) {
-      if (!z[3]!.split(' ').includes(noun) || !key.some(k=>norm(t.text).split(' ').includes(k))) continue
+      if (!z[3]!.split(' ').includes(noun) || !(outcome ? norm(t.text).split(' ').includes(outcome) : key.some(k=>norm(t.text).split(' ').includes(k)))) continue
       looked++
       if (m[1]==='>' ? Number(z[2]??z[1])<=Number(m[2]) : Number(z[1])>=Number(m[2])) hits.push(part(t,z))
     }
@@ -140,7 +141,9 @@ export function sums(c:Ctx):Result {
       const i=names.findIndex(n=>total.test(n))
       if (i<0 || names.filter(n=>total.test(n)).length!==1) continue
       const runs=vertical ? Array.from({length:t.cols-1},(_,k)=>rows.map(r=>r.cells.find(q=>q.c===k+1))) : rows.map(r=>names.map((_,k)=>r.cells.find(q=>q.c===k+1)))
-      const sums=runs.flatMap(run=>{
+      const sums=runs.flatMap((run,index)=>{
+        const metric=vertical?t.heads[index+1]:rows[index]?.cells[0]?.text
+        if (!metric || /\b(?:mean|median|average|per|percent|rate|age|weight|SD|range|ratio|days?|years?|score|index)\b|%/i.test(metric)) return []
         const target=run[i], parts=i===0?run.slice(1):run.slice(0,i)
         if (!target || parts.length<2 || parts.length>60 || parts.some(q=>!q || q.read==='conflict'||cellNum(q.text)===null)) return []
         const v=cellNum(target.text)
@@ -150,10 +153,35 @@ export function sums(c:Ctx):Result {
       })
       looked+=sums.length
       if (sums.filter(s=>s.v===s.sum && s.sum>0).length<Math.max(1,sums.length*.6)) continue
-      for (const {target,v,sum,parts} of sums) if (v!==sum && v>0) {
+      for (const {target,v,sum,parts} of sums) if (v!==sum && v>0 && Math.abs(sum-v)<Math.max(3,.5*v)) {
         const f=issue(c,'total',[target],parts,'A total that doesn’t add up',t.id+' gives '+v+' in all. The '+(vertical?'rows':'columns')+' add up to '+sum+'.','The other totals support adding these counts together.','Some groups may overlap or some entries may be left out.')
         f.working=[...parts.flatMap((q,i)=>[...(i?[{t:'+',kind:'op' as const}]:[]),{t:q.text,kind:'num' as const,at:q}]),{t:'=',kind:'op'},{t:String(sum),kind:'ans'}]
         found.push(f)
+      }
+    }
+  }
+  // Compare blocks in a continuation, including journals that lay out
+  // several parallel lists under the same headers. Ignore repeated headers.
+  const seen=new Map<string,Span[]>()
+  for (const t of c.P.tables) {
+    const rows=t.rows.filter(r=>!r.head && r.cells.length>=3)
+    const width=t.heads.findIndex((h,i)=>i>0 && h===t.heads[0] && !!h)
+    const step=width>=3 ? width : t.cols
+    if(step<3)continue
+    for(let start=0;start+step<=t.cols;start+=step) {
+      const blocks=rows.map(r=>r.cells.filter(q=>q.c>=start && q.c<start+step))
+      for(let j=0;j+3<=blocks.length;j++){
+        const run=blocks.slice(j,j+3)
+        if(run.some(b=>b.length!==step || !/[a-z]/i.test(b[0]!.text) || b.some(q=>q.read==='conflict') || !b.slice(1).every(q=>/\d/.test(q.text))))continue
+        if(new Set(run.map(b=>b[0]!.text)).size<3)continue
+        looked++
+        const key=[t.id,start,...run.flat().map(q=>q.text)].join('|')
+        const before=seen.get(key), spans=run.map(b=>({a:b[0]!.a,b:b.at(-1)!.b}))
+        if(before && c.P.page[before[0]!.a]!==t.page && !found.some(f=>f.check==='block' && f.evidenceName===t.id)){
+          const f=issue(c,'block',spans,before,'Rows appear twice',t.id+' repeats several entries on another page.','The row names and numbers are the same in both places.','A journal may repeat some entries to help readers follow a long table.')
+          f.label='expert';f.evidenceName=t.id;found.push(f)
+        }
+        seen.set(key,spans)
       }
     }
   }

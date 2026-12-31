@@ -1,7 +1,7 @@
 /* Runs everything, in order, and hands back a report after the number checks and again at the end.
    `ask` and the lookups are passed in, so tests can use stored answers. */
 import type { Checked, Report, Unchecked } from '../findings/types'
-import type { AiRequest } from '../ai/tasks'
+import { validAnswer, type AiRequest } from '../ai/tasks'
 import type { PageIn, Paper } from '../pdf/types'
 import { LIST_DATE } from '../lookups/list-date'
 import { listed, shard } from '../lookups/list'
@@ -23,7 +23,7 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
   on.step?.({ step: 'numbers', n })
   const numbers: Checked = { name: 'Numbers', summary: `${nums.looked} ${nums.looked === 1 ? 'calculation' : 'calculations'}`, items: nums.results.filter(r => r.looked).map(r => `${r.what} (${r.looked})`) }
   const gaps: Unchecked[] = []; if (P.imagePages.length) gaps.push({ what: P.imagePages.length === 1 ? `Page ${P.imagePages[0]}` : `Pages ${P.imagePages.slice(0, 8).join(', ')}`, why: 'We found no text there to read. It may be a picture.' })
-  const figs = new Set([...P.text.matchAll(/(?:^|\n)(?:Figure|FIGURE|Fig\.?)\s?(\d{1,2})\b/g)].map(m => Number(m[1]))); if (figs.size) gaps.push({ what: figs.size === 1 ? `Figure ${[...figs][0]}` : `${figs.size} figures`, why: 'Figures are pictures, so we can’t read the numbers in them.' })
+  const figs = new Set([...P.text.matchAll(/(?:^|\n)(?:Figure|FIGURE|Fig\.?)\s?(\d{1,2})\b/g)].map(m => Number(m[1]))); if (figs.size) gaps.push({ what: figs.size === 1 ? `Figure ${[...figs][0]}` : `${figs.size} figures`, why: 'We can compare some pictures and drawn charts. We can’t read values from photographs.' })
   for (const t of P.tables) {
     const cells = t.rows.filter(r => !r.head).flatMap(r => r.cells)
     const lost = cells.filter(q => q.read === 'conflict'), single = cells.filter(q => q.read === 'single')
@@ -39,7 +39,7 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
   on.early?.(early, log)
 
   const kind = kindOf(c); let claims: Main[] = prose, found: Raw[] = [...nums.found], by: Report['claimsBy'] = s.ask ? 'checked' : 'off'; const checked: Checked[] = [numbers]
-  const ask = async <T>(name: string, r: AiRequest): Promise<T | null> => { if (!s.ask || by !== 'checked') return null; const x = await s.ask(r).catch((): AiReply => ({ error: 'failed' })); if ('error' in x) { if (x.error === 'used-up') by = 'used-up'; else if (name === 'claims') by = 'failed'; return null } log.usage.push({ task: name, ...x.usage });  meta.version = { site, prompts: x.prompts, model: x.model }; return x.answer as T }
+  const ask = async <T>(name: string, r: AiRequest): Promise<T | null> => { if (!s.ask || by !== 'checked') return null; const x = await s.ask(r).catch((): AiReply => ({ error: 'failed' })); if ('error' in x) { if (x.error === 'used-up') by = 'used-up'; else if (name === 'claims') by = 'failed'; return null } if(!validAnswer(r.task,x.answer,r))return null; log.usage.push({ task: name, ...x.usage });  meta.version = { site, prompts: x.prompts, model: x.model }; return x.answer as T }
 
   const refs = readRefs(P), nct = trialNumbers(P); if (s.refs || on.madeUp) on.step?.({ step: 'refs', n: refs.length })
   const refWork = (async () => { // the lookups run alongside

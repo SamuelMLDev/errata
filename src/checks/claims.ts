@@ -114,7 +114,7 @@ export function secondLook(raws: Raw[], a: SkepticAnswer, book: Book): { kept: R
   const dropped: { key: string; why: string }[] = []
   const kept = raws.flatMap(r => { const x = a.answers.find(k => k.id === r.key.slice(0, 24)); if (!x) return aiOrigin(r) ? [] : [r]; const s = book.get(x.explained), real = !!s && EXPLAINS.test(s.text) && !r.marks.some(m => m.a >= s.a && m.a < s.b), says = x.explanation.trim(), fine = says.length > 15 && says.length < 240 && !/fraud|mislead|dishonest|\bfalse\b/i.test(says) && !/\d/.test(says)
     if (r.label === 'proven') return [r] // arithmetic stands
-    if (real) { dropped.push({ key: r.key, why: 'explained' }); return [] }
+    if (real || x.explained>0 && aiOrigin(r)) { dropped.push({ key: r.key, why: 'explained' }); return [] }
     const ai = aiOrigin(r); if (x.plausible === 'yes') { dropped.push({ key: r.key, why: 'likely explanation' }); return [] }
     if (ai && (x.explained && !s || !fine || !grounded(says,''))) return []
     return [{ ...r, reviewed:true, label: x.plausible === 'unclear' && r.label === 'likely' ? 'expert' as const : r.label, innocent: (ai || x.plausible==='unclear') && fine && grounded(says,'') ? says.replace(/\.?$/, '.') : r.innocent }] })

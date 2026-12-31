@@ -41,6 +41,8 @@ export function screen(c:Ctx,raws:Raw[]):Raw[] {
     if (r.check==='missing' && (c.P.imagePages.length || (r.search && r.search.test(all)))) return []
     if (r.check==='claim-not_in_results' && numberWords(quotes).some(n=>c.T.slice(r.marks[0]!.b).includes(n))) return []
     if (r.search && r.check==='deep' && r.search.test(all)) return []
+    if(r.check==='share' && /adjusted (?:percentage|rate)|weighted (?:percentage|rate)|Mantel.Haenszel/i.test(all))return []
+    if(r.check==='interval' && /\d\)\s*$/.test(c.T.slice(Math.max(0,r.marks[0]!.a-4),r.marks[0]!.a)))return []
     if (r.check==='total' && /multiple responses (?:allowed|possible)|categories (?:were |are )?not mutually exclusive/i.test(all)) return []
     if (r.check==='p' && r.half && /one[- ]?(sided|tail)/i.test(all)) return []
     const readings=spans.map(m=>reading(c.P,m.a,m.b))
