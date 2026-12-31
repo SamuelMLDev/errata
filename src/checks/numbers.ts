@@ -85,7 +85,7 @@ export function percentages(c: Ctx): Result {
     if (/(±|\+\/[-−–])\s?\d*\.?\d*$/.test(c.T.slice(Math.max(0, h.at(p).a - 12), h.at(p).a)) || /^\s?%?\s?(±|\+\/[-−–])/.test(c.T.slice(h.at(p).b, h.at(p).b + 6))) continue // an average across people, not a count
     looked++; const real = (100 * X) / N, u = 10 ** -pct.dp; if (/\d\s?\/\s?\d+\s*[;,]?\s*$/.test(c.T.slice(Math.max(0, h.a - 14), h.a)) || (p === 5 && /^\s?%?\s?[)\]]\s?[(\[]\s?\d+(\.\d+)?\s?%/.test(c.T.slice(h.at(p).b, h.at(p).b + 18)))) continue // counts in one row and percentages in the next
     if (Math.abs((100 * X) / (X + N) - pct.v) <= Math.max(.5, u)) continue // "19/31 (38%)" can mean 19 of one kind and 31 of the other
-    if (Math.abs(real - pct.v) <= Math.max(.15, u) + 1e-9 || weighted) continue
+    if (Math.abs(real - pct.v) <= Math.max(/\.0+$/.test(pct.s) ? .5 : .15, u) + 1e-9 || weighted) continue
     // The percentage may leave out people with no answer. That can only make it larger.
     const missing = pct.v > real && (100 * X) / pct.v > N * .8, d = Math.abs(real - pct.v), good = round(real, pct.dp), at = { a: h.at(p).a, b: h.at(p).b + 1 }
     found.push(shareFinding(c, { X, N, was: pct, good, at, xAt: h.at(x), nAt: h.at(n), label: missing || Math.abs(100 - real - pct.v) <= Math.max(.15, u) ? 'likely' : 'proven', slight: d < 2 && d / real < .1, evidenceName: c.where(h.at(x).a), extra: '' }))
@@ -100,8 +100,8 @@ export function percentages(c: Ctx): Result {
       for (const r of dataRows(t)) { const cell = r.cells.find(q => q.c === k); if (!cell || !r.sure || r.cells.some(q => q.c === 0 && /\bn\s?=|median|mean|IQR|SD|range|years|week/i.test(q.text))) continue
         const q = cell.text.match(/^(\d{1,3}(?:,\d{3})+|\d+)\s?\(\s?(\d+(?:\.\d+)?)\s?%?\s?\)/); if (!q) continue; const X = int(q[1]!), p = num(q[2]!); if (X > N || p.v > 100) continue; looked++
         if (Math.abs((100 * X) / N - p.v) <= Math.max(.15, 10 ** -p.dp) + 1e-9) good++; else bad.push({ X, p, at: { a: cell.a + q[0].indexOf('(') + 1, b: cell.a + q[0].lastIndexOf(q[2]!) + q[2]!.length }, xAt: { a: cell.a, b: cell.a + q[1]!.length }, row: r.cells.find(q => q.c === 0)?.text ?? '' }) }
-      if (good < 5 || bad.length > Math.max(2, good * .25)) continue // the heading isn't the total for these rows
-      for (const b of bad) if (b.p.v < (100 * b.X) / N - 10 ** -b.p.dp) found.push(shareFinding(c, { X: b.X, N, was: b.p, good: round((100 * b.X) / N, b.p.dp), at: b.at, xAt: b.xAt, nAt: null, label: 'likely', slight: true, evidenceName: t.id, extra: ` This is the row "${clip(b.row, 50)}".` }))
+      if (!/\bn\s*\(%\)|%/i.test(t.heads.join(" ")+c.T.slice(...t.caption)) || good < 5 || bad.length > Math.max(2, good * .25)) continue // the heading isn't the total for these rows
+      for (const b of bad) if (b.p.v < (100 * b.X) / N - Math.max(1,10 ** -b.p.dp)) found.push(shareFinding(c, { X: b.X, N, was: b.p, good: round((100 * b.X) / N, b.p.dp), at: b.at, xAt: b.xAt, nAt: null, label: 'likely', slight: true, evidenceName: t.id, extra: ` This is the row "${clip(b.row, 50)}".` }))
     } }
   return { found: dedupe(found), looked, what: 'Percentages against their counts' }
 }

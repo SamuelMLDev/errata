@@ -68,3 +68,15 @@ export const CHECKLIST: Record<Kind, Question[]> = {
   unclear: [],
 }
 void dataRows
+
+export function deepQuestions(kind:Kind, section:string):import('../ai/questions').Topic[] {
+  const design:import('../ai/questions').Topic[] = kind==='trial'?['fair','switched','excluded','control']
+    :kind==='experiment'?['control','repeats','excluded','fair']
+    :kind==='observational'||kind==='survey'?['confound','fair','cause','excluded']
+    :kind==='review'?['excluded','reported','switched']
+    :kind==='diagnostic'?['fair','excluded','repeats']
+    :['control','fair','excluded','repeats']
+  if (section==='methods') return [...design,'multiple','secondary','reported'].filter((x,i,a)=>a.indexOf(x)===i) as typeof design
+  if (section==='results'||section.startsWith('Table')) return ['multiple','contrast','secondary','null','reported','repeats','switched']
+  return ['cause','scope','null','secondary','contrast','unsupported',...design.filter(x=>x!=='cause').slice(0,2)]
+}

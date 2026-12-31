@@ -60,6 +60,10 @@ export async function startSample() { set({ error: null }); try { const data = a
 export async function openPaper(id: string) {
   if (state.report?.paperId === id && state.doc) return go('results', { selected: state.selected ?? state.report.findings[0]?.id ?? null })
   const row = await readRow(id); if (!row?.report || !row.file) return id === SAMPLE_ID ? startSample() : set({ papers: state.papers.filter(p => p.id !== id) })
+  if (row.report.version.site!==VERSION || row.report.stage!=='done') {
+    const data=await row.file.arrayBuffer()
+    return start(new File([data],row.report.fileName,{type:'application/pdf'}),data,id,true)
+  }
   set({ opening: true }); try { const code = await reading(); if (!code) return; const doc = await code.openPdf(await row.file.arrayBuffer()); go('results', { opening: false, report: row.report, doc, job: null, selected: serious(row.report.findings)[0]?.id ?? row.report.findings[0]?.id ?? null }) } catch { set({ opening: false }); fail('damaged') }
 }
 export function forget(id: string) { void dropRow(id); const progress = { ...state.progress }; delete progress[id]; set({ papers: state.papers.filter(p => p.id !== id), progress, returning: null, ...(state.report?.paperId === id && state.screen !== 'results' ? { report: null, doc: null } : {}) }) }

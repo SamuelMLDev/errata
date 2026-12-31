@@ -30,7 +30,7 @@ export function compare(c:Ctx): Result {
     const text = s.text
     for (const m of text.matchAll(/\b(?:not (?:statistically )?significant|non[- ]?significant|(?:statistically )?significant|higher|lower|increased|decreased|greater|smaller)\b|(?<![\w.<>≤≥])[-−]?\d*\.?\d+(?:\s?%)?(?!\w)/gi)) {
       const prefix = text.slice(0,m.index), suffix = text.slice(m.index+m[0].length)
-      if (/(?:fig(?:ure)?\.?|table|page|line|experiment|study|trial|example|group|cohort|week|day|year|visit|sample|phase|model|step|section|supplement|[<>≤≥])\s*$/i.test(prefix) || /^\s?(?:days?|months?|years?|hours?|weeks?)\b/i.test(suffix)) continue
+      if (/(?:fig(?:ure)?\.?|table|page|line|experiment|study|trial|example|group|cohort|week|day|year|visit|sample|phase|model|step|section|supplement|[<>≤≥])\s*$/i.test(prefix) || /^\s?(?:days?|months?|years?|hours?|weeks?|min|h|s|hr)\b/i.test(suffix)) continue
       const mode = /\d/.test(m[0]) ? (m[0].includes('%') ? 'percentage' : 'number') : /significant/i.test(m[0]) ? 'significance' : 'direction'
       if (mode==='direction' && /\b(?:not|no|never)\b/i.test(text)) continue
       const key = norm(prefix+' # '+suffix)
@@ -106,6 +106,7 @@ export function compare(c:Ctx): Result {
       const a=x[0]!, b=y[0]!; looked++
       if (norm(a[0])===norm(b[0])) continue
       if (re===tests[0] && /^(WT|wild)/i.test(a[0])===/^(WT|wild)/i.test(b[0])) continue
+      if (re===tests[2] && (/first|last|during|through|between|up to|from|until|after|before/i.test(s.text+' '+panel.text) || !/dose|injected|treated|time point/i.test(s.text))) continue
       if (re===tests[2] && a[0].replace(/[\d .]/g,'')!==b[0].replace(/[\d .]/g,'')) continue
       if (re===tests[4] && a[0].split(' ').at(-1)!==b[0].split(' ').at(-1)) continue
       found.push(issue(c,'caption',[part(s,a)],[part(panel,b)],'A caption differs from the text',m[0]+' is described in two ways.','The text says “'+a[0]+'”. The caption says “'+b[0]+'”.','The panel may contain more than one group or comparison.'))

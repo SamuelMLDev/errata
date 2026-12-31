@@ -123,7 +123,7 @@ export function Reader(p: ReaderProps) {
     if (rested.current || !p.embedded) { const w = rested.current ? 0 : 380; rested.current = true; const t = window.setTimeout(start, w); return () => { clearTimeout(t); clear() } }
     const io = new IntersectionObserver(([e]) => { if (e!.isIntersecting) { io.disconnect(); rested.current = true; start() } }, { threshold: .55 }); io.observe(root.current!)
     return () => { io.disconnect(); clear() }
-  }, [p.selected, geo, claimsMode, fit.margin])
+  }, [p.selected, claimsMode, fit.margin, p.doc])
   useEffect(() => { if (!report.claims.length) setClaimsMode(false) }, [report.claims.length])
 
   const follow = () => { if (!current) return; setFollowed(true); show(rectsOf(current.evidence), 760) }

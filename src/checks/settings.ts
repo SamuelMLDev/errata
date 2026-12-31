@@ -3,7 +3,7 @@ const rule = (on = true, papers = 0, flags = 0, confirmed: number | null = null)
 export const rules: Record<string,ReturnType<typeof rule>> = {
   p:rule(), share:rule(), freedom:rule(), interval:rule(), 'interval-p':rule(), effect:rule(), total:rule(),
   difference:rule(), grim:rule(), spread:rule(), people:rule(), repeat:rule(), many:rule(),
-  agreement:rule(), threshold:rule(), pointer:rule(), 'table-text':rule(), caption:rule(),
+  agreement:rule(), threshold:rule(), pointer:rule(false), 'table-text':rule(), caption:rule(),
   bounds:rule(), median:rule(), diagnostic:rule(), joint:rule(), se:rule(), 'mean-ci':rule(),
   'whole-percent':rule(), 'test-df':rule(), combined:rule(), 'group-p':rule(),
   retraction:rule(), plan:rule(), design:rule(), 'claim-cause_from_link':rule(), 'claim-no_effect_from_non_significant':rule(),

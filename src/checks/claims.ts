@@ -44,7 +44,7 @@ export function skepticRequest(c: Ctx, raws: Raw[]): { req: AiRequest; book: Boo
   for(const {s,score} of relevant.slice(0,10)) if(score>.2) pick.add(s)
   for (const s of c.body) if (pick.size < 26 && /(one|two)[- ](sided|tailed)|rounded|rounding|missing|not all|excluded|withdr|adjusted|welch|subgroup|denominator|did not (answer|complete)|more than one|weighted/i.test(s.text)) pick.add(s)
   const made = lines([...pick], 26, 4800); if (!made.lines.length) return null
-  return { req: { task: 'skeptic', lines: made.lines, problems: list.map((r): Problem => ({ id: r.key.slice(0, 24), text: `${typeof r.headline === 'string' ? r.headline : r.headline.they}`.slice(0, 390) })) }, book: made.book }
+  return { req: { task: 'skeptic', lines: made.lines, problems: list.map((r): Problem => ({ id: r.key.slice(0, 24), text: r.check==='deep'?'deep-'+r.key.split('-')[1]:r.check })) }, book: made.book }
 }
 
 /** Without the AI: the sentences that state a conclusion in the abstract. */

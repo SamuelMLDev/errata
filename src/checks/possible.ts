@@ -106,9 +106,10 @@ export function possibleNumbers(c:Ctx):Result {
       const groups:{n:number;m:Num;sd?:Num;total:boolean}[]=[]
       for (const q of all) {
         const h=t.heads[q.c]??'', values=cellValues(q,h), n=Number(h.match(exactN)?.[1])
-        if (scalar.test(q.text.replace('%',''))) bounds(q,h+(q.text.endsWith('%')?'%':''),num(q.text.replace('%','')).v)
+        if (scalar.test(q.text.replace('%','')) && !/change|difference|relative|sensitivity analys|increase|decrease/i.test(h+' '+cap)) bounds(q,h+(q.text.endsWith('%')?'%':''),num(q.text.replace('%','')).v)
         if (values.mean&&values.lo&&values.hi&&/median.*range/i.test(h)) median(q,+values.mean,+values.lo,+values.hi)
         if (risky || !n || n<2) continue
+        if (/median|quartile|IQR|range|\bn\s*=/i.test(r.cells[0]?.text??'') || !/\bmean\b/i.test(h+' '+cap+' '+r.cells[0]?.text) || /median|IQR/i.test(h+' '+cap)) continue
         if (values.mean&&values.sd) summary(q,n,num(values.mean),num(values.sd),undefined,limits,evidence)
         const v=values.mean ?? (/mean/i.test(h) && scalar.test(q.text)?q.text:undefined)
         if (v) groups.push({n,m:num(v),sd:values.sd?num(values.sd):undefined,total:/overall|total|combined/i.test(h)})

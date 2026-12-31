@@ -50,6 +50,7 @@ export interface Unchecked { what: string; why: string }
 /** Pages are measured in units of 640 to the width, whatever the size of the PDF. */
 export interface PageSize { h: number; top: number; left: number; right: number; mid: number | null }
 export interface Report {
+  deep?:{status:string;units:number}; figures?:boolean
   paperId: string; fileName: string; title: string; pages: PageSize[]; numbers: number; calculations: number; references: number; date: number
   findings: Finding[]; claims: Claim[]; checked: Checked[]; unchecked: Unchecked[]; anchors: Record<string, Anchor>
   /** How far it has got: the number checks, then the claims, then the references. */
