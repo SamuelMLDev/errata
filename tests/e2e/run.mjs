@@ -35,7 +35,7 @@ async function deepPage(mode) {
     const reply=answer=>route.fulfill({json:{answer,usage:{input:1200,output:100},prompts:'2',model:'test'}})
     if(req.task==='section'){
       calls.push(req)
-      if(mode==='stop') {await p.waitForTimeout(3000); return route.abort().catch(()=>{})}
+      if(mode==='stop') {await new Promise(r=>setTimeout(r,3000)); return route.abort().catch(()=>{})}
       if(mode==='empty')return route.fulfill({status:429,json:{error:'used-up'}})
       return reply({answers:req.topics.map(id=>({id,answer:"can't tell",lines:[]}))})
     }
