@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { DEEP } from '../config'
 import { copy } from '../copy/copy'
 import type { Report } from '../findings/types'
 import { serious } from '../findings/summary'
@@ -77,7 +78,7 @@ export function Late({report}:{report:Report}) {
     const timer=setTimeout(()=>void start().catch(failed),450)
     return ()=>{cancelled=true;clearTimeout(timer);w?.terminate()}
   },[doc,report.figures])
-  if(!enabled || report.claimsBy==='used-up') return null
+  if(!DEEP || !enabled || report.claimsBy==='used-up') return null
   const done=report.deep?.status
   return <div class="wrap deep">
     {!done && <><button type="button" class="btn" onClick={()=>busy?stop():void start()}>{busy?copy.checking.stop:d.button}</button>

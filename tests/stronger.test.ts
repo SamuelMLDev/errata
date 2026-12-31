@@ -172,6 +172,7 @@ test('repeat interval comparisons require the same row, measure and estimate',()
   for(const v of [s.replace('North','South'),s.replace('aOR','OR'),s.replace('5.68','6.58'),s.replace('3.00','3.01')]) expect(see(v)).toHaveLength(0)
 })
 test('a section needs a real quote, a completed defence and no explanation elsewhere',async()=>{
+  const { rules } = await import('../src/checks/settings'); rules.deep!.on = true // off in the real build
   async function run(mode:string) {
     const pages=[page([['Methods'],['We ran the experiment without a control.'],[mode==='clear'?'The control group received water.':'We recorded the change.']])]
     const c=context(readPaper(pages))

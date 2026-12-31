@@ -73,7 +73,7 @@ export function possibleNumbers(c:Ctx):Result {
   }
   for (const h of match(c,/\b(SD|SEM|standard deviation|standard error|(?:Pearson['’]s |Spearman['’]s )?correlation(?: coefficient)?(?:,? r)?|proportion|sensitivity|specificity|(?:positive|negative) predictive value|p-value)\s*(?:was|is|of|=|:)\s*([-−]?\d*\.?\d+)\s*(%?)(?!\d|\.\d|\s?[–-]\s?\d|\s?[eE×*^]|\s?x\s?10)/i)) {
     if(/^sd$/i.test(h.m[1]!) && !/(?:^|[\s(,;])$/.test(c.T.slice(Math.max(0,h.a-1),h.a))) continue
-    if(/±\s*$/.test(c.T.slice(Math.max(0,h.a-3),h.a)) || h.m[3] && /correlation/i.test(h.m[1]!)) continue
+    if(/[±/]\s*$/.test(c.T.slice(Math.max(0,h.a-3),h.a)) || h.m[3] && /correlation/i.test(h.m[1]!)) continue
     if(/correlation of \d+ \w/i.test(h.s.text) || /proportion of \d+ (?:people|patients|participants)/i.test(h.s.text))continue
     bounds(h.at(0),h.m[1]!+h.m[3],num(h.m[2]!).v)
   }

@@ -1,3 +1,4 @@
+import { DEEP } from '../config'
 import { topics } from '../ai/questions'
 
 // Papers, flags, confirmed. Null means the result has not been established.
@@ -21,7 +22,7 @@ export const rules: Record<string,ReturnType<typeof rule>> = {
   'm-funding':rule(true,831,41,41), 'm-conflicts':rule(true,831,26,25),
   'm-data':rule(true,831,45,45), 'm-ethics':local(1),
   'm-registration':rule(false,831,5), 'm-size':rule(false,831,3),
-  deep:rule(), panels:rule(false,62,1,0), chart:rule(true,62,0,0), letters:rule(true,62,0,0),
+  deep:rule(DEEP,11,4,1), panels:rule(false,62,1,0), chart:rule(true,62,0,0), letters:rule(true,62,0,0),
   ...Object.fromEntries(topics.map(t=>['deep-'+t,rule()])),
   ...Object.fromEntries(['assigned','hidden','blind','itt','control','causes','conditions','start'].map(t=>['q-'+t,rule(true,30)]))
 }

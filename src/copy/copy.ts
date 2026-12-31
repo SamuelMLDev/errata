@@ -21,7 +21,7 @@ export const copy = smart({
     drop: 'Drop a PDF here', dropping: 'Let go to add it', choose: 'Choose a file', limits: `Up to ${MAX_MB} MB. Text PDFs only for now, not scans.`,
     whose: 'Is this your paper?', whoseOptions: { author: 'Yes', reviewer: "No, I'm reviewing it", skip: 'Skip' } as Record<Reader, string>,
     sample: 'Try it on a sample paper',
-    privacy: 'The PDF and pictures stay here. With AI on, we send selected sentences for an ordinary check, or the paper’s text if you choose Deep check. References can be looked up separately.', change: 'Change this',
+    privacy: 'Your PDF stays on this device. A few sentences are sent to an AI to check the claims, and references are looked up in public records.', change: 'Change this',
   },
   papers: { title: 'Your papers', kept: 'Kept only on this device.', open: 'Open', remove: 'Remove', clear: 'Remove them all', empty: "Papers you check will be listed here. They're kept only on this device.", problems: (n: number) => plural(n, 'serious problem'), none: 'No serious problems', removed: (t: string) => `Removed ${t}`, sampleTag: 'Sample' },
   how: {
@@ -47,7 +47,7 @@ export const copy = smart({
   privacy: {
     title: 'Your privacy',
     stays: ['Stays on your device', ['The PDF and its pictures', 'The list of papers you checked', 'The results, and anything you marked as fixed']],
-    sent: ['Is sent', ['Selected sentences to an AI for an ordinary check, or the paper’s text for a Deep check. Long papers may be checked in part.', 'Reference numbers (DOIs), to public records of retractions', 'Trial numbers, to the public trial register']],
+    sent: ['Is sent', ['A few sentences from the paper, to an AI, to check its claims', 'Reference details, to public records of retractions', 'Trial numbers, to the public trial register']],
     note: "You can switch off either kind of sending in settings. The number checks don't send anything.",
   },
   questions: {
@@ -56,7 +56,7 @@ export const copy = smart({
       ['Is it free?', "Yes. There's no account and nothing to pay. There's a daily limit on some checks. When it's reached, the number checks still work."],
       ['Can it be wrong?', "Yes. It can miss problems, and it can misread a table. Each problem shows the exact line it came from, so you can look for yourself."],
       ['What kinds of papers work?', "Psychology and clinical studies in English, as PDFs with text you can select. Scans don't work yet."],
-      ['Do you keep my paper?', "No. Your PDF and pictures stay on your device. An ordinary check can send selected sentences. Deep check sends the paper’s text, within a daily limit. The results are saved on your device, and you can delete them whenever you like."],
+      ['Do you keep my paper?', "No. The PDF isn't uploaded. The results are saved on your device, and you can delete them whenever you like."],
       ['What does "Proven" mean?', 'That the mistake can be shown with arithmetic, or with an exact match in an official record. Anything less certain says "Likely" or "Ask an expert".'],
       ['Does a mistake mean the paper is wrong?', "Often it doesn't. Many mistakes change nothing important, so each one says whether the main claim still stands."],
     ],
@@ -112,8 +112,8 @@ export const copy = smart({
   checked: { title: 'What we checked' }, unchecked: { title: "What we couldn't check" },
   settings: {
     title: 'Settings', on: 'On', off: 'Off',
-    ai: ['Check claims with AI', "Sends selected sentences to an AI. Choosing Deep check also sends the paper’s text. The PDF and pictures stay here. Switch this off to keep Deep check off too."],
-    look: ['Look up references and trials', 'Sends reference numbers (DOIs) and trial numbers to public databases.'],
+    ai: ['Check claims with AI', "Sends the title, abstract, conclusion and a few other sentences to an AI service. When it's off, only the numbers and references are checked."],
+    look: ['Look up references and trials', 'Sends reference details and trial numbers to public databases. Nothing else from the paper is sent.'],
     motion: ['Reduce motion', 'Keeps everything still.'], motionOptions: { device: 'Follow my device', on: 'On', off: 'Off' } as Record<string, string>,
     saved: 'Papers saved on this device', delete: 'Delete them all', noneSaved: 'None',
     decides: 'How Errata decides', decidesText: [

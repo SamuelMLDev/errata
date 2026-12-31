@@ -1,4 +1,43 @@
-# Stronger checks release record
+# Stronger checks: final testing, version 2.8
+
+This finishes the record below, which was written before Deep check could be tried with the real AI. Where the two differ, this part is right.
+
+## Deep check with the real AI: switched off
+- It was run on a private preview of the branch. At first it stopped early on 6 of 7 files, because one badly formed answer out of eight threw away the whole paper. That is fixed. A bad answer is now dropped by itself.
+- 10 real papers were then read in full. It raised nothing at all. The AI answered "no" or "can't tell" to almost every question.
+- The questions were rewritten in plainer words and 11 papers were read (the same 10 and one more). It raised 4 problems, all marked serious. Read by hand, 3 were wrong and 1 was fair (many tests with no correction, PMC7313005).
+- It used 162 units per paper on average, 218 at most, and took 10 to 36 seconds. That would allow about 60 a day.
+- The bar is 9 in 10. So the button is hidden, nothing extra is sent, and the wording on what is sent is back to a few sentences. The code is kept and can be tried with VITE_DEEP=1.
+- A file containing fake instructions to the AI raised nothing false in either run.
+
+## Code checks on 2,617 papers used before this branch existed
+These papers had not been used by the people who wrote the new checks. The first run over 1,325 of them showed false alarms that the 831 papers below had not:
+- "Two descriptions of one result", shown as serious, was wrong in 8 of 9 flags. It compared web links under figures, equation numbers, coordinates and notes under graphs.
+- "A caption differs from the text" was wrong in all 7 flags.
+- Text compared with single table values was wrong in all 6 flags. This one is now off.
+- Limits (such as a p-value above 1) was wrong in 8 of 10 flags, mostly powers of ten and minus signs.
+- Totals was wrong in 2 of 3 flags, from a shifted column. Shares that no whole count can give was wrong in 3 of 4 flags, from rounding.
+All were tightened and every paper was run again. What was left was read:
+- Contradictions, 2 flags: 1 real (eLife 75374, 24 or 22 variants) and 1 that was two different figures, since fixed.
+- Captions, 5 flags: 1 real (eLife 67029). The other 4 compared mutant and normal mice shown in one panel, since fixed.
+- Results outside their own range, shares and totals: no clear false alarms seen. Where a lost minus sign explains it, it is now minor.
+- P-values: 45 of the serious ones were picked at random. About 42 are real mismatches. The other 3 fit a one-sided test, so those are now minor.
+The totals for this run: 669 PMC papers and 1,948 eLife papers, about 97,000 calculations. The eLife ones were laid out again from the publisher's text.
+The rules were changed after reading these papers, so they no longer count as unseen.
+
+## Still short of the aims
+- Table cells read: 56.9% by the strict measure, 77% by the older one. The aim was 90%.
+- Known mistakes visible in the paper: 2 of 25. The aim was 7 in 10. Many of them are in pictures.
+- Planted mistakes caught: 50 of 63. The aim was 9 in 10.
+- eLife 11614 is found in the publisher's own PDF (see below), but not in the re-laid copy used here.
+
+## Speed and tests
+- The 13-page paper at a quarter of normal processor speed: 1.75 to 1.88 seconds, against 1.61 to 1.77 for the version before, on the same machine. The aim was under 3. The slower times below come from a slower computer.
+- 52 unit tests, type checks and the build pass. 6 browser tests pass on the real build, and 9 with Deep check switched on.
+
+---
+
+# Earlier record for this branch
 
 **Release held.** No production deployment. The live site rejects the new jobs, and the local Cloudflare CLI has no signed-in account. The real Deep check has not run. The earlier testing record follows below.
 

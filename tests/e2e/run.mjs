@@ -50,6 +50,8 @@ async function deepPage(mode) {
   await p.waitForSelector('.results')
   return {p,calls}
 }
+// Deep check is off in the real build. To run its tests, build and run with VITE_DEEP=1.
+if(process.env.VITE_DEEP==='1'){
 await test('Deep check runs only on click and stays saved',async()=>{
   const {p,calls}=await deepPage('ok')
   await button(p,'Deep check').waitFor()
@@ -81,5 +83,12 @@ await test('Deep check handles used-up allowance',async()=>{
   await button(p,'Deep check').click()
   await p.getByText(/used up/).first().waitFor()
   assert.equal(calls.length,1);assert.deepEqual(p.bad,[])
+})
+} else await test('Deep check is not offered',async()=>{
+  const {p,calls}=await deepPage('ok')
+  await p.waitForTimeout(500)
+  assert.equal(await p.getByRole('button',{name:'Deep check'}).count(),0)
+  assert.equal(await p.getByText('Deep check').count(),0)
+  assert.equal(calls.length,0)
 })
 await b.close(); await s.close(); process.exit()

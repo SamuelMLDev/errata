@@ -169,6 +169,8 @@ export function compare(c:Ctx): Result {
       if (x.length!==1 || y.length!==1 || approximate.test(s.text)) continue
       const a=x[0]!, b=y[0]!; looked++
       if (norm(a[0])===norm(b[0])) continue
+      // A panel or sentence that compares the two kinds of animal isn't a mismatch.
+      if (re===tests[0] && [s.text,panel.text].some(t=>/[-−–]\/[-−–]|\bKO\b|knock-?out/i.test(t) && /\bWT(?! and)(?: \S+){0,2} (?:mice|animals|rats)|wild[- ]?type(?: \S+)? (?:mice|animals|rats)|\bWT and\b[^.]*(?:mice|animals)/i.test(t))) continue
       if (re===tests[0] && /^(WT|wild)/i.test(a[0])===/^(WT|wild)/i.test(b[0])) continue
       if (re===tests[1] && a[0].split(' ').at(-1)!==b[0].split(' ').at(-1)) continue
       found.push(issue(c,'caption',[part(s,a)],[part(panel,b)],'A caption differs from the text',m[0]+' is described in two ways.','The text says “'+a[0]+'”. The caption says “'+b[0]+'”.','The panel may contain more than one group or comparison.'))

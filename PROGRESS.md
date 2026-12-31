@@ -1,4 +1,11 @@
-# Release review for stronger-checks
+# Where things stand: version 2.8
+Testing is finished on the branch stronger-checks. The figures are at the top of TESTING.md. Waiting only for the owner to say yes to going live.
+- Parts A, B, C, E and the false-alarm rules are built. Weak rules are off in src/checks/settings.ts.
+- Part D, Deep check, works but was wrong too often, so it is off (DEEP in src/config.ts).
+- Each push to a branch now makes a private preview. Its address appears on the pull request. The settings are under "previews" in wrangler.jsonc.
+- After going live: check the sample, one real PDF, Settings, reopening a saved paper, and a phone-sized screen.
+
+# Earlier notes
 
 Candidate 2.5. Release on hold. Keep main unchanged. The figures, earlier failures and commands are in TESTING.md. Checkpoints below are historical.
 
