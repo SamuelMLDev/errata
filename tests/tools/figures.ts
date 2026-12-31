@@ -7,6 +7,8 @@ import { context } from '../../src/checks/context'
 import { Figures } from '../../src/checks/figures'
 import { graphics } from '../../src/pdf/graphics'
 import { screen } from '../../src/checks/gate'
+import { rules } from '../../src/checks/settings'
+if (process.argv.includes('--panels')) rules.panels!.on=true
 const b=JSON.parse(readFileSync('tests/benchmark.json','utf8'))
 for(const id of [...b.known,...b.held.slice(0,30)]){
   const doc=await getDocument({data:new Uint8Array(readFileSync(folder+id+'.pdf')),verbosity:0}).promise

@@ -1,4 +1,5 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { rules } from '../checks/settings'
 export type ImageDataIn = {width:number;height:number;data?:Uint8Array|Uint8ClampedArray;bitmap?:ImageBitmap;kind:number}
 export type Graphics = {page:number; images:ImageDataIn[]; paths:number[][]; missed:number}
 
@@ -28,6 +29,11 @@ export async function graphics(doc:PDFDocumentProxy,n:number,ops:typeof import('
     if(!im) {out.missed++;continue}
     const {width,height,data,bitmap,kind}=im
     if(width<90||height<90)continue
+    if(!rules.panels!.on) {
+      // Keep the presence of a photograph as a veto on chart reading.
+      out.images.push({width,height,kind})
+      continue
+    }
     if(pixels+width*height>10000000 || (!bitmap && !data)) {out.missed++; continue}
     pixels+=width*height
     out.images.push({width,height,kind,data,bitmap})

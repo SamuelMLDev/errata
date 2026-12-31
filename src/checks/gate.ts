@@ -29,19 +29,21 @@ export function grounded(why:string,text:string) {
 // evidence before ranking so a downgrade also removes any firm verdict.
 export function screen(c:Ctx,raws:Raw[]):Raw[] {
   const all=c.T+'\n'+c.P.source.map(p=>p.items.map(t=>t.s).join(' ')).join('\n')
-  const risk=adjusted.test(all)
+  const search=all.replace(/[\u00ad‐-]\s+(?=[a-z])/g,'').replace(/\s+/g,' ')
+  const risk=adjusted.test(search)
   return raws.flatMap((r):Raw[]=>{
     const ai=aiOrigin(r), key=r.check==='missing'?r.key:r.check
     if (!rules[key]?.on || !r.marks.length || (ai && !r.reviewed)) return []
-    const spans=[...r.marks,...r.evidence]
+    const spans=[...r.marks,...r.evidence,...(r.working??[]).flatMap(t=>t.at?[t.at]:[])]
     if (spans.some(m=>m.a<0 || m.b>c.T.length || m.a>=m.b || !boxes(c.P,m.a,m.b))) return []
     const quotes=spans.map(m=>c.T.slice(m.a,m.b)).join(' ')
     if (ai && (!grounded(r.explain,quotes) || !grounded(r.innocent,quotes))) return []
     if (answers[r.key]?.test(all) || answers[r.check]?.test(all)) return []
-    if (r.check==='missing' && (c.P.imagePages.length || (r.search && r.search.test(all)))) return []
+    if (r.check==='missing' && (c.P.imagePages.length || (r.search && (r.search.test(all)||r.search.test(search))))) return []
     if (r.check==='claim-not_in_results' && numberWords(quotes).some(n=>c.T.slice(r.marks[0]!.b).includes(n))) return []
-    if (r.search && r.check==='deep' && r.search.test(all)) return []
+    if (r.search && r.check==='deep' && (r.search.test(all)||r.search.test(search))) return []
     if(r.check==='share' && /adjusted (?:percentage|rate)|weighted (?:percentage|rate)|Mantel.Haenszel/i.test(all))return []
+    if(r.check==='share' && r.working?.[2]?.kind==='num' && !r.working[2].at && !rules['inferred-share']!.on)return []
     if(r.check==='interval' && /\d\)\s*$/.test(c.T.slice(Math.max(0,r.marks[0]!.a-4),r.marks[0]!.a)))return []
     if (r.check==='total' && /multiple responses (?:allowed|possible)|categories (?:were |are )?not mutually exclusive/i.test(all)) return []
     if (r.check==='p' && r.half && /one[- ]?(sided|tail)/i.test(all)) return []

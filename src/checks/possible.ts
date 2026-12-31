@@ -71,7 +71,7 @@ export function possibleNumbers(c:Ctx):Result {
     const value=100*x/(x+y)
     if (!prints(value,printed) && Math.abs(value-printed.v)>.2) add('diagnostic',at,ev,'The reported '+name+' differs from the counts.',x+' out of '+(x+y)+' gives '+Number(value.toFixed(2))+'%.')
   }
-  for (const h of match(c,/\b(SD|SEM|standard deviation|standard error|(?:Pearson['’]s |Spearman['’]s )?correlation(?: coefficient)?(?:,? r)?|proportion|sensitivity|specificity|(?:positive|negative) predictive value|p-value)\s*(?:was|is|of|=|:)\s*([-−]?\d*\.?\d+)\s*(%?)(?![\d.eE×])/i)) {
+  for (const h of match(c,/\b(SD|SEM|standard deviation|standard error|(?:Pearson['’]s |Spearman['’]s )?correlation(?: coefficient)?(?:,? r)?|proportion|sensitivity|specificity|(?:positive|negative) predictive value|p-value)\s*(?:was|is|of|=|:)\s*([-−]?\d*\.?\d+)\s*(%?)(?!\d|\.\d|[eE×])/i)) {
     if(/correlation of \d+ \w/i.test(h.s.text) || /proportion of \d+ (?:people|patients|participants)/i.test(h.s.text))continue
     bounds(h.at(0),h.m[1]!+h.m[3],num(h.m[2]!).v)
   }
@@ -109,7 +109,7 @@ export function possibleNumbers(c:Ctx):Result {
       const groups:{n:number;m:Num;sd?:Num;total:boolean}[]=[]
       for (const q of all) {
         const h=t.heads[q.c]??'', values=cellValues(q,h), n=Number(h.match(exactN)?.[1])
-        if (scalar.test(q.text.replace('%','')) && !/change|difference|relative|sensitivity analys|increase|decrease/i.test(h+' '+cap)) bounds(q,h+(q.text.endsWith('%')?'%':''),num(q.text.replace('%','')).v)
+        if (scalar.test(q.text.replace('%','')) && !/change|difference|relative|sensitivity analys|increase|decrease|regression|standardi[sz]ed coefficient|standard coefficient|adjusted R|ANOVA/i.test(h+' '+cap)) bounds(q,h+(q.text.endsWith('%')?'%':''),num(q.text.replace('%','')).v)
         if (values.mean&&values.lo&&values.hi&&/median.*range/i.test(h)) median(q,+values.mean,+values.lo,+values.hi)
         if (risky || !n || n<2) continue
         if (/^(?:percentage|percent|%)\s*\(?n\s*=/i.test(h) && /^\d+\.?\d*%$/.test(q.text)) {

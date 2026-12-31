@@ -47,7 +47,7 @@ export const copy = smart({
   privacy: {
     title: 'Your privacy',
     stays: ['Stays on your device', ['The PDF and its pictures', 'The list of papers you checked', 'The results, and anything you marked as fixed']],
-    sent: ['Is sent', ['Selected sentences to an AI for an ordinary check, or the paper’s text for a Deep check. Long papers may be checked in part.', 'Reference details, to public records of retractions', 'Trial numbers, to the public trial register']],
+    sent: ['Is sent', ['Selected sentences to an AI for an ordinary check, or the paper’s text for a Deep check. Long papers may be checked in part.', 'Reference numbers (DOIs), to public records of retractions', 'Trial numbers, to the public trial register']],
     note: "You can switch off either kind of sending in settings. The number checks don't send anything.",
   },
   questions: {
@@ -113,7 +113,7 @@ export const copy = smart({
   settings: {
     title: 'Settings', on: 'On', off: 'Off',
     ai: ['Check claims with AI', "Sends selected sentences to an AI. Choosing Deep check also sends the paper’s text. The PDF and pictures stay here. Switch this off to keep Deep check off too."],
-    look: ['Look up references and trials', 'Sends reference details and trial numbers to public databases.'],
+    look: ['Look up references and trials', 'Sends reference numbers (DOIs) and trial numbers to public databases.'],
     motion: ['Reduce motion', 'Keeps everything still.'], motionOptions: { device: 'Follow my device', on: 'On', off: 'Off' } as Record<string, string>,
     saved: 'Papers saved on this device', delete: 'Delete them all', noneSaved: 'None',
     decides: 'How Errata decides', decidesText: [

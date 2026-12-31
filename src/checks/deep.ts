@@ -39,7 +39,7 @@ export function sections(c:Ctx) {
     add({a,b,text:c.T.slice(a,b),section:t.id})
     for(const row of t.rows) {
       const a=row.cells[0]?.a,b=row.cells.at(-1)?.b
-      if(a && b) add({a,b,text:c.T.slice(a,b),section:t.id})
+      if(a!==undefined && b!==undefined && !row.cells.some(q=>q.read==='conflict')) add({a,b,text:c.T.slice(a,b),section:t.id})
     }
   }
   const main=['abstract','results','methods','conclusion','discussion','front','introduction']

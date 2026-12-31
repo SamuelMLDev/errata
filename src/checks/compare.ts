@@ -28,9 +28,20 @@ export function compare(c:Ctx): Result {
     if (/\b\d+\.\d+\.\d+\b|^\([a-z]\)\s|imput(?:ed|ation)/i.test(s.text) || s.text.length > 750 || approximate.test(s.text)) continue
     // Keep every other number (including times, group names and denominators) in the key.
     const text = s.text
+    // A unit is comparable only with an otherwise identical statement.
+    // Time and scale changes require an explicitly unique end point.
+    for (const m of text.matchAll(/\b\d+(?:\.\d+)?\s*(?:mg\/kg|mmol\/L|mg\/dL|μg|µg|mg|kg|mL|cm|mm|g|hours?|days?|weeks?|months?|years?)\b|\b\d+\s*(?:to|–|-)\s*\d+[- ]point scale\b/gi)) {
+      const mode=/scale/i.test(m[0])?'scale':/hour|day|week|month|year/i.test(m[0])?'time':'unit'
+      if (mode!=='unit' && !/\b(?:primary (?:outcome|end ?point)|final (?:visit|assessment)|only follow.up)\b/i.test(text)) continue
+      if (/converted|equivalent|respectively|versus|either|previously|initially/i.test(text)) continue
+      const key=norm(text.slice(0,m.index)+' # '+text.slice(m.index+m[0].length))
+      if ((key.match(/[a-z]{3,}/g)??[]).length<3) continue
+      const value=m[0].replace(/\s/g,'').replace(/μ/g,'µ').toLowerCase()
+      record(mode+'|'+key,{where:s.section,at:part(s,m),value,mode})
+    }
     for (const m of text.matchAll(/\b(?:not (?:statistically )?significant|non[- ]?significant|(?:statistically )?significant|higher|lower|increased|decreased|greater|smaller)\b|(?<![\w.<>≤≥])[-−]?\d*\.?\d+(?:\s?%)?(?!\w)/gi)) {
       const prefix = text.slice(0,m.index), suffix = text.slice(m.index+m[0].length)
-      if (/^[-– ]?(?:weeks?|hours?|months?|days?|years?)(?:\b|-)/i.test(suffix) || /(?:fig(?:ure)?\.?|table|page|line|experiment|study|trial|example|group|cohort|week|day|year|visit|sample|phase|model|step|section|supplement|[<>≤≥])\s*$/i.test(prefix) || /^\s?(?:days?|months?|years?|hours?|weeks?|min|h|s|hr)\b/i.test(suffix)) continue
+      if (/\d/.test(m[0]) && /^\s*(?:to|–|-)\s*\d+[- ]point scale/i.test(suffix) || /[-–]\s*$/.test(prefix) && /^[- ]point scale/.test(suffix) || /^[-– ]?(?:weeks?|hours?|months?|days?|years?)(?:\b|-)/i.test(suffix) || /(?:fig(?:ure)?\.?|table|page|line|experiment|study|trial|example|group|cohort|week|day|year|visit|sample|phase|model|step|section|supplement|[<>≤≥])\s*$/i.test(prefix) || /^\s?(?:days?|months?|years?|hours?|weeks?|min|h|s|hr)\b/i.test(suffix)) continue
       const mode = /\d/.test(m[0]) ? (m[0].includes('%') ? 'percentage' : 'number') : /significant/i.test(m[0]) ? 'significance' : 'direction'
       if (mode==='direction' && /\b(?:not|no|never)\b/i.test(text)) continue
       const key = norm(prefix+' # '+suffix)
@@ -44,11 +55,26 @@ export function compare(c:Ctx): Result {
       if (b.where===a.where) return false
       looked++
       if (/direction|significance/.test(a.mode)) return sign(a.value)!==sign(b.value)
+      if (/^(unit|time|scale)$/.test(a.mode)) {
+        const unit=(s:string)=>s.replace(/^[\d.]+/,'').replace(/s$/,'')
+        if (a.mode==='scale') return a.value.replace(/to|–/,'-')!==b.value.replace(/to|–/,'-')
+        if (a.mode==='unit' && unit(a.value)===unit(b.value)) return false
+        const base:Record<string,number>={mg:.001,'µg':.000001,g:1,kg:1000,mm:1,cm:10,hour:1,day:24,week:168,month:730,year:8760}
+        const u=base[unit(a.value)],v=base[unit(b.value)]
+        if (!u || !v) return false
+        const x=num(a.value.match(/^[\d.]+/)![0]),y=num(b.value.match(/^[\d.]+/)![0])
+        return !overlaps(x.lo*u/v,x.hi*u/v,y)
+      }
       const x=num(a.value.replace(/[\s%]/g,'')), y=num(b.value.replace(/[\s%]/g,''))
       return !overlaps(x.lo,x.hi,y)
     })
     if (!diff) continue
     const f=issue(c,'agreement',[a.at,...group.filter(b=>b!==a && b!==diff).map(b=>b.at)],[diff.at],'Two descriptions of one result','One passage says “'+a.value+'” and another says “'+diff.value+'”.','The surrounding words describe the same measure. The two accounts differ.','The passages may describe separate analyses.')
+    if (/^(unit|time|scale)$/.test(a.mode)) {
+      f.headline='The same measure is described in different ways.'
+      f.innocent='The paper may give another way of measuring the same thing.'
+      f.label='expert'
+    }
     f.weight='trust'; found.push(f)
   }
   // An abstract threshold and a range for the same population. A subgroup
@@ -117,7 +143,7 @@ export function compare(c:Ctx): Result {
 }
 
 export function captions(c:Ctx) {
-  const start=[...c.T.slice(0,c.P.prose).matchAll(/(?:^|\n)(?:Figure|Fig\.?)\s?(\d{1,2})[.: |]\s*(?!continued)/gi)]
+  const start=[...c.T.slice(0,c.P.prose).matchAll(/(?:^|\n|(?<=[.!?]) )(?:(?:Figure|Fig\.?)\s?)(\d{1,2})(?:[.:|]\s*| (?=[A-Z]))(?!continued)/gi)]
   return start.map((m,i)=>{
     const a=m.index+m[0].indexOf(m[1]!), text=c.T.slice(a,Math.min(start[i+1]?.index??c.P.prose,a+5500)).split(/\n(?:DOI|Results|Methods|Discussion|References)\b/i)[0]!
     const tags=[...text.matchAll(/(?:^|[.:\s])\(([a-z])\)\s+(?=[A-Z])/gi)]
@@ -177,7 +203,7 @@ export function sums(c:Ctx):Result {
         looked++
         const key=[t.id,start,...run.flat().map(q=>q.text)].join('|')
         const before=seen.get(key), spans=run.map(b=>({a:b[0]!.a,b:b.at(-1)!.b}))
-        if(before && c.P.page[before[0]!.a]!==t.page && !found.some(f=>f.check==='block' && f.evidenceName===t.id)){
+        if(before && /continu/i.test(c.T.slice(...t.caption)) && c.P.page[before[0]!.a]!==t.page && !found.some(f=>f.check==='block' && f.evidenceName===t.id)){
           const f=issue(c,'block',spans,before,'Rows appear twice',t.id+' repeats several entries on another page.','The row names and numbers are the same in both places.','A journal may repeat some entries to help readers follow a long table.')
           f.label='expert';f.evidenceName=t.id;found.push(f)
         }

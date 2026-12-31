@@ -2,10 +2,6 @@ import { readFileSync, appendFileSync, writeFileSync } from 'node:fs'
 import { folder } from './folder'
 import { pagesOf } from './load'
 import { check } from '../../src/checks/run'
-import { readPaper } from '../../src/pdf/layout'
-import { screen } from '../../src/checks/gate'
-import { runNumbers } from '../../src/checks/numbers'
-import { context } from '../../src/checks/context'
 
 const set=JSON.parse(readFileSync('tests/benchmark.json','utf8')), mode=process.argv[2]??'dev', path=folder+mode+'.jsonl'
 const ids=mode==='review'? process.argv.slice(3) : set[mode]

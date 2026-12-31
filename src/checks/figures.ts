@@ -1,4 +1,5 @@
 import type { Graphics,ImageDataIn } from '../pdf/graphics'
+import { rules } from './settings'
 import { captions, issue } from './compare'
 import type { Ctx, Raw, Span } from './context'
 import type { Unchecked } from '../findings/types'
@@ -86,10 +87,10 @@ export class Figures {
   constructor(readonly c:Ctx){this.caps=captions(c)}
   page(g:Graphics) {
     const c=this.c, P=c.P, caps=this.caps.filter(t=>P.page[t.a]===g.page)
-    if(caps.length!==1 || g.missed) {if(g.images.length || caps.length || g.missed)this.gaps.push({what:'Page '+g.page,why:'We couldn’t reliably pair the pictures and captions.'});if(caps.length!==1)return}
+    if(caps.length!==1 || g.missed) {if(g.images.length || caps.length || g.missed)this.gaps.push({what:'Page '+g.page,why:'We couldn’t reliably pair the pictures and captions.'});return}
     const cap=caps[0]!, at={a:cap.a,b:Math.min(cap.a+160,cap.b)}, tag='Figure '+cap.n
     const panelList=cap.panels.filter((p,i)=>p.id===String.fromCharCode(97+i))
-    const tiles=g.images.flatMap(splitImage)
+    const tiles=rules.panels!.on?g.images.flatMap(splitImage):[]
     if(tiles.length && !reuse.test(cap.text.slice(0,1200))){
       const labelled=tiles.length===panelList.length
       // An unlabelled fragment inside a composite could be a logo or key.
@@ -109,7 +110,7 @@ export class Figures {
         if(this.prior.length>64)this.prior.shift()
       }
       this.items.push(tag+' · '+tiles.length+' picture parts')
-    } else if(g.images.length) this.gaps.push({what:tag,why:'We couldn’t separate the pictures or rule out a shared example.'})
+    } else if(g.images.length) this.gaps.push({what:tag,why:rules.panels!.on?'We couldn’t separate the pictures or rule out a shared example.':'We left out picture comparisons because they can mistake a shared example for a problem.'})
     const text=P.source[g.page-1]!.items.filter(t=>t.y<P.y[cap.a]! && t.y>P.y[cap.a]!-440)
     const letters=text.filter(t=>/^[A-Z]$/.test(t.s.trim())&&t.fs>=10).map(t=>t.s.trim().toLowerCase())
     if(!g.images.length && g.paths.length && letters.length>=3 && panelList.length>=4 && letters.length===panelList.length-1 && letters.every(l=>panelList.some(p=>p.id===l)) && new Set(letters).size===letters.length) {
@@ -133,7 +134,7 @@ export class Figures {
         const value=(zero.y-y-(bars.length>=2?0:h/2))*scales[0]!
         this.items.push(tag+' · '+group.s)
         for(const s of c.body) {
-          if(!s.text.includes(tag) || !s.text.includes(group.s) || /approx|roughly|about|adjusted/i.test(s.text))continue
+          if(s.a>=cap.a && s.a<cap.b || !new RegExp(tag+'(?![0-9])').test(s.text) || !s.text.includes(group.s) || /approx|roughly|about|adjusted/i.test(s.text))continue
           const m=s.text.match(new RegExp('\\b'+group.s+' (?:was |at |= )?(\\d+\\.?\\d*)%'))
           if(!m || !axis.every(t=>t.s.includes('%')) || Math.abs(+m[1]!-value)<Math.max(.15*range,5))continue
           const f=issue(c,'chart',[s],[at],'A chart and the text differ','The chart shows about '+Math.round(value)+'% for '+group.s+'.','The text gives '+m[1]+'%. We allowed extra room for reading the scale.','The chart may show a different comparison.')

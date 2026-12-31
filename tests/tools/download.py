@@ -49,6 +49,8 @@ if __name__ == '__main__':
             sys.exit()
         if 'replay' in sys.argv:
             plan=json.loads(Path('tests/benchmark.json').read_bytes())
+            for n in ('15743','110283','61021'):
+                get(f'https://raw.githubusercontent.com/elifesciences/elife-article-xml/master/articles/elife-{n}-v1.xml',f'notice-{n}.xml')
             for k in json.loads(Path('tests/notices.json').read_bytes()).values():
                 get(f'https://pmc-oa-opendata.s3.amazonaws.com/{k}.1/{k}.1.xml','cor-'+k+'.xml')
         else:
