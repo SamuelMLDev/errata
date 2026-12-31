@@ -215,3 +215,14 @@ test('a missing letter requires a consistent run of readable panel names',()=>{
   expect(see('ABD')[0]?.check).toBe('letters')
   for(const s of ['ABCD','AB','AXD','AAB']) expect(see(s)).toHaveLength(0)
 })
+
+test('one badly formed answer is dropped and the rest are kept', async () => {
+  const { tidy, validAnswer } = await import('../src/ai/tasks')
+  const lines=[{n:1,t:'We compared two groups.'},{n:2,t:'One was larger.'}]
+  const q={task:'section',topics:['fair','scope','null'],lines} as Parameters<typeof tidy>[1]
+  const a=tidy({answers:[{id:'fair',answer:'yes',lines:[2,2,9]},{id:'scope',answer:'no',lines:[]},{id:'other',answer:'yes',lines:[1]}]},q) as {answers:{answer:string;lines:number[]}[]}
+  expect(a.answers.map(k=>k.answer)).toEqual(['yes',"can't tell","can't tell"]); expect(a.answers[0]!.lines).toEqual([2]); expect(validAnswer('section',a,q)).toBe(true)
+  // A concern that wasn't properly defended is cleared, never shown.
+  const d={task:'defence',lines,problems:[{id:'p1',text:'deep-fair'}]} as Parameters<typeof tidy>[1], b=tidy({answers:[{id:'p1'}]},d) as {answers:{plausible:string}[]}
+  expect(b.answers[0]!.plausible).toBe('yes'); expect(validAnswer('defence',b,d)).toBe(true); expect(validAnswer('section',tidy('nonsense',q),q)).toBe(false)
+})

@@ -97,20 +97,21 @@ export function late(c:Ctx,base:Report,raw:Raw[],name:string,items:string[],gaps
 type Answer={answers:{id:Topic;answer:'yes'|'no'|"can't tell";lines:number[]}[]}
 export async function deep(c:Ctx,base:Report,ask:(r:AiRequest)=>Promise<AiReply>,progress:(done:number,total:number)=>void) {
   const jobs=sections(c), checked:string[]=[], skipped:string[]=[], gaps:Unchecked[]=[], found:Raw[]=[]
-  let spent=0, status:'done'|'used-up'|'failed'|'limit'='done'
+  let spent=0, bad=0, status:'done'|'used-up'|'failed'|'limit'='done'
   const send=async(r:AiRequest)=>{
     if(!validRequest(r) || bytes(JSON.stringify(r))>40000) { status='failed'; return null }
     if(spent+reserve(r)>250) { status='limit'; return null }
     const a=await ask(r).catch(():AiReply=>({error:'failed'}))
-    if('error' in a) { status=a.error; return null }
-    if(!Number.isSafeInteger(a.usage?.input) || !Number.isSafeInteger(a.usage.output) || a.usage.input<=0 || a.usage.output<=0 || !validAnswer(r.task,a.answer,r)) {status='failed';return null}
+    if('error' in a) { status=a.error; spent+=reserve(r); return null }
+    if(!Number.isSafeInteger(a.usage?.input) || !Number.isSafeInteger(a.usage.output) || a.usage.input<=0 || a.usage.output<=0 || !validAnswer(r.task,a.answer,r)) {status='failed';spent+=reserve(r);return null}
     spent+=units(a.usage.input,a.usage.output)
     return a.answer
   }
   progress(0,jobs.length)
   for(const [i,job] of jobs.entries()) {
     const res=await send(job.req) as Answer|null
-    if(!res) { skipped.push(...jobs.slice(i).map(j=>j.name)); break }
+    // One part that can't be read is listed as unread. Three, or no allowance, ends it.
+    if(!res) { if((status as string)==='failed' && ++bad<3) { status='done'; skipped.push(job.name); continue } skipped.push(...jobs.slice(i).map(j=>j.name)); break }
     const pending:Raw[]=[]
     for(const x of res.answers) {
       if(x.answer!==(x.id==='reported'?'no':'yes')) continue
@@ -125,7 +126,7 @@ export async function deep(c:Ctx,base:Report,ask:(r:AiRequest)=>Promise<AiReply>
     const review=skepticRequest(c,pending)
     if(review) {
       const a=await send({...review.req,task:'defence'}) as SkepticAnswer|null
-      if(!a) {skipped.push(...jobs.slice(i).map(j=>j.name)); break}
+      if(!a) { if((status as string)==='failed' && ++bad<3) { status='done'; skipped.push(job.name); continue } skipped.push(...jobs.slice(i).map(j=>j.name)); break }
       found.push(...secondLook(pending,a,review.book).kept)
     }
     checked.push(job.name);progress(checked.length,jobs.length)

@@ -82,6 +82,20 @@ export function validRequest(x: unknown): AiRequest | null {
   }
   return new Set(list.map(p=>p.id)).size===list.length?o:null
 }
+/** One badly formed item shouldn't lose the rest. It is replaced by the answer that shows nothing: "can't tell", or an explanation that clears the paper. */
+export function tidy(x:unknown, req:AiRequest):unknown {
+  const list=(x as {answers?:unknown})?.answers
+  if((req.task!=='section' && req.task!=='defence') || !Array.isArray(list)) return x
+  const known=new Set(req.lines.map(l=>l.n)), item=(id:string)=>list.find(k=>k?.id===id) ?? {}
+  if(req.task==='section') return {answers:req.topics!.map(id=>{
+    const k=item(id), lines=[...new Set((Array.isArray(k.lines)?k.lines:[]).map(Number))].filter(n=>known.has(n as number)).slice(0,4)
+    return lines.length && (k.answer==='yes'||k.answer==='no') ? {id,answer:k.answer,lines} : {id,answer:"can't tell",lines:[]}
+  })}
+  return {answers:req.problems!.map(({id})=>{
+    const k=item(id), ok=['yes','no','unclear'].includes(k.plausible) && typeof k.explanation==='string'
+    return ok ? {id,explained:known.has(k.explained)?k.explained:0,plausible:k.plausible,explanation:k.explanation.slice(0,260)} : {id,explained:0,plausible:'yes',explanation:''}
+  })}
+}
 const exact=(x:unknown,keys:string[])=>!!x && typeof x==='object' && Object.keys(x).length===keys.length && keys.every(k=>Object.hasOwn(x,k))
 export function validAnswer(task:Task, x:unknown, req?:AiRequest):boolean {
   const o=x as Record<string,unknown>, index=(n:number)=>Number.isInteger(n) && n>0 && n<=999 && (!req||req.lines.some(l=>l.n===n))
