@@ -1,7 +1,7 @@
 /* Runs everything, in order, and hands back a report after the number checks and again at the end.
    `ask` and the lookups are passed in, so tests can use stored answers. */
 import type { Checked, Report, Unchecked } from '../findings/types'
-import type { AiRequest } from '../ai/tasks'
+import { validAnswer, type AiRequest } from '../ai/tasks'
 import type { PageIn, Paper } from '../pdf/types'
 import { LIST_DATE } from '../lookups/list-date'
 import { listed, shard } from '../lookups/list'
@@ -23,7 +23,13 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
   on.step?.({ step: 'numbers', n })
   const numbers: Checked = { name: 'Numbers', summary: `${nums.looked} ${nums.looked === 1 ? 'calculation' : 'calculations'}`, items: nums.results.filter(r => r.looked).map(r => `${r.what} (${r.looked})`) }
   const gaps: Unchecked[] = []; if (P.imagePages.length) gaps.push({ what: P.imagePages.length === 1 ? `Page ${P.imagePages[0]}` : `Pages ${P.imagePages.slice(0, 8).join(', ')}`, why: 'We found no text there to read. It may be a picture.' })
-  const figs = new Set([...P.text.matchAll(/(?:^|\n)(?:Figure|FIGURE|Fig\.?)\s?(\d{1,2})\b/g)].map(m => Number(m[1]))); if (figs.size) gaps.push({ what: figs.size === 1 ? `Figure ${[...figs][0]}` : `${figs.size} figures`, why: 'Figures are pictures, so we can’t read the numbers in them.' })
+  const figs = new Set([...P.text.matchAll(/(?:^|\n)(?:Figure|FIGURE|Fig\.?)\s?(\d{1,2})\b/g)].map(m => Number(m[1]))); if (figs.size) gaps.push({ what: figs.size === 1 ? `Figure ${[...figs][0]}` : `${figs.size} figures`, why: 'We can check some drawn charts and panel letters. We can’t read values from photographs.' })
+  for (const t of P.tables) {
+    const cells = t.rows.filter(r => !r.head).flatMap(r => r.cells)
+    const lost = cells.filter(q => q.read === 'conflict'), single = cells.filter(q => q.read === 'single')
+    if (lost.length) gaps.push({ what:t.id, why:'The two readings differed. We left out '+lost.map(q => 'row '+(q.r+1)+', column '+(q.c+1)).slice(0,6).join(' and ')+'.' })
+    if (single.length) gaps.push({ what:t.id, why:'We could read '+single.length+' cells only once. We can’t confirm those numbers.' })
+  }
   const poor = P.tables.filter(t => !t.sure); if (poor.length) gaps.push({ what: [...new Set(poor.map(t => t.id))].slice(0, 6).join(', '), why: `We couldn’t line up every row and column, so ${poor.length === 1 ? 'it was' : 'they were'} checked only in part.` })
   const named = new Set([...P.text.slice(0, P.prose).matchAll(/\b(?:Table|TABLE)\s?(\d{1,2})\b/g)].map(m => Number(m[1]))), have = new Set(P.tables.map(t => Number(t.id.replace(/\D/g, '')))), lost = [...named].filter(k => !have.has(k) && k < 20).sort((a, b) => a - b); if (lost.length) gaps.push({ what: lost.length === 1 ? `Table ${lost[0]}` : `Tables ${lost.slice(0, 6).join(', ')}`, why: 'We couldn’t read it as a table. It may be a picture, sideways, or in a separate file.'.replace('it as a table', lost.length === 1 ? 'it as a table' : 'them as tables').replace('It may', lost.length === 1 ? 'It may' : 'They may') })
   const loose = [...P.text.slice(0, P.prose).matchAll(/\battend(?:ed|ance)\b[^.]{0,30}?\d+\s?%[^.]*/gi)]; if (loose.length && !/\d+\s?(\/|of)\s?\d+/.test(loose[0]![0])) gaps.push({ what: 'Attendance', why: 'The paper gives percentages, but not the counts behind them.' })
@@ -33,7 +39,7 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
   on.early?.(early, log)
 
   const kind = kindOf(c); let claims: Main[] = prose, found: Raw[] = [...nums.found], by: Report['claimsBy'] = s.ask ? 'checked' : 'off'; const checked: Checked[] = [numbers]
-  const ask = async <T>(name: string, r: AiRequest): Promise<T | null> => { if (!s.ask || by !== 'checked') return null; const x = await s.ask(r).catch((): AiReply => ({ error: 'failed' })); if ('error' in x) { if (x.error === 'used-up') by = 'used-up'; else if (name === 'claims') by = 'failed'; return null } log.usage.push({ task: name, ...x.usage }); log.answers[name] = x.answer; meta.version = { site, prompts: x.prompts, model: x.model }; return x.answer as T }
+  const ask = async <T>(name: string, r: AiRequest): Promise<T | null> => { if (!s.ask || by !== 'checked') return null; const x = await s.ask(r).catch((): AiReply => ({ error: 'failed' })); if ('error' in x) { if (x.error === 'used-up') by = 'used-up'; else if (name === 'claims') by = 'failed'; return null } if(!validAnswer(r.task,x.answer,r))return null; log.usage.push({ task: name, ...x.usage });  meta.version = { site, prompts: x.prompts, model: x.model }; return x.answer as T }
 
   const refs = readRefs(P), nct = trialNumbers(P); if (s.refs || on.madeUp) on.step?.({ step: 'refs', n: refs.length })
   const refWork = (async () => { // the lookups run alongside
@@ -42,10 +48,9 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
     if (refs.length && !s.refs) miss.push({ what: `The ${refs.length} references`, why: 'Looking up references is switched off in settings.' })
     if (refs.length && s.refs) {
       // Every reference is compared with the public list of retracted papers on this device. Those with an identifier, and any title on the list, are also looked up.
-      const list0 = s.list ? await s.list().catch(() => null) : null, onList = new Map(list0 ? refs.map(r => [r.id, listed(list0, r.text)] as const).filter(x => x[1]) : []), got: RefOut = { found: [], failed: 0 }, withDoi = refs.filter(r => r.doi), rest = list0 ? [] : refs.filter(r => !r.doi).slice(0, 18), batch = <T,>(a: T[], k: number) => Array.from({ length: Math.ceil(a.length / k) }, (_, i) => a.slice(i * k, i * k + k)); let dead = 0
-      const ask1 = async (b: { id: number; doi?: string; text?: string; author?: string; year?: number }[]) => { if (dead > 1) { got.failed += b.length; return } const x = await s.refs!(b).catch(() => null); if (!x) { dead++; got.failed += b.length } else { for (const f of x.found) { const o = got.found.find(k => k.id === f.id); o ? o.works.push(...f.works) : got.found.push(f) } got.failed += x.failed } }, asText = (r: (typeof refs)[0]) => ({ id: r.id, text: r.text.slice(0, 300), author: r.author, year: r.year ?? undefined })
+      const list0 = s.list ? await s.list().catch(() => null) : null, onList = new Map(list0 ? refs.map(r => [r.id, listed(list0, r.text)] as const).filter(x => x[1]) : []), got: RefOut = { found: [], failed: 0 }, withDoi = refs.filter(r => r.doi), batch = <T,>(a: T[], k: number) => Array.from({ length: Math.ceil(a.length / k) }, (_, i) => a.slice(i * k, i * k + k)); let dead = 0
+      const ask1 = async (b: { id: number; doi?: string; text?: string; author?: string; year?: number }[]) => { if (dead > 1) { got.failed += b.length; return } const x = await s.refs!(b).catch(() => null); if (!x) { dead++; got.failed += b.length } else { for (const f of x.found) { const o = got.found.find(k => k.id === f.id); o ? o.works.push(...f.works) : got.found.push(f) } got.failed += x.failed } }
       for (const b of batch(withDoi, 20)) await ask1(b.map(r => ({ id: r.id, doi: r.doi })))
-      for (const b of batch(rest, 3)) await ask1(b.map(asText))
       if (list0 && s.listIds) { const named: { id: number; doi: string }[] = []; for (const r of refs) { const x = onList.get(r.id); if (!x || r.doi) continue; const m = await s.listIds(shard(x)).catch(() => null); for (const doi of m?.[String(x)] ?? []) named.push({ id: r.id, doi }) } for (const b of batch(named.slice(0, 60), 20)) await ask1(b) }
       const r = retracted(c, refs, got), seen = list0 ? refs.length : r.matched, unsure = refs.filter(x => onList.has(x.id) && !x.doi && !got.found.some(f => f.id === x.id && f.works.length)); out.push(...r.found)
       if (seen) list.push({ name: 'Retracted references', summary: `${seen} of ${refs.length} references`, items: list0 ? [`The public list of retracted papers, ${LIST_DATE}`, ...(r.matched ? [`${r.matched} also looked up in the live record`] : [])] : ['Retractions', 'Warnings from the journal'] })
@@ -71,8 +76,8 @@ export async function check(pages: PageIn[], file: { id: string; name: string; d
   }
   const m = missing(c, kind); if (P.looksLikePaper) { found.push(...m.found); items.m = m.items; checked.push({ name: 'Missing information', summary: `${m.items.length} things a paper should say`, items: m.items }) }
   on.step?.({ step: 'again' })
-  if (s.ask && by === 'checked') { const open = found.filter(f => f.label !== 'proven' && f.check !== 'missing' && f.check !== 'retraction' && f.check !== 'plan'), sr = skepticRequest(c, open), sa = sr ? await ask<SkepticAnswer>('skeptic', sr.req) : null; if (sa && sr) { const r = secondLook(found, sa, sr.book); found = r.kept; log.dropped = r.dropped } else if (open.length) found = found.filter(f => !(f.check.startsWith('claim-') || f.check === 'design')) }
-  const why = { checked: '', off: 'Checking claims with AI is switched off in settings.', 'used-up': 'Today’s free checks of this kind are used up.', failed: 'The service that checks claims didn’t give a usable answer. Try again later.' }[by]; if (by !== 'checked') gaps.unshift({ what: 'Main claims and study design', why })
+  if (s.ask && !on.madeUp && by === 'checked') { const open = found.filter(f => f.label !== 'proven' && f.check !== 'missing' && f.check !== 'retraction' && f.check !== 'plan'), sr = skepticRequest(c, open), sa = sr ? await ask<SkepticAnswer>('skeptic', sr.req) : null; if (sa && sr) { const r = secondLook(found, sa, sr.book); found = r.kept; log.dropped = r.dropped } else if (open.length) found = found.filter(f => !(f.check.startsWith('claim-') || f.check === 'design')) }
+  const why = { checked: '', off: 'Checking claims is switched off in settings.', 'used-up': 'Today’s free checks of this kind are used up.', failed: 'The service that checks claims didn’t give a usable answer. Try again later.' }[by]; if (by !== 'checked') gaps.unshift({ what: 'Main claims and study design', why })
   // References can take a while, so the rest is shown first and they join when they're ready.
   const make = (stage: Report['stage']) => build(c, rank(c, judge(c, found, claims, by === 'checked')), claims, meta, { checked, unchecked: gaps, claimsBy: by, stage })
   let ready = false; void refWork.then(() => { ready = true }); await Promise.resolve(); await Promise.resolve(); if (!ready) on.early?.(make('claims'), log)

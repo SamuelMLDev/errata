@@ -182,3 +182,6 @@ main{view-transition-name:page}::view-transition-group(page){animation:none}::vi
 @media(max-width:560px){.papers li{grid-template-columns:34px minmax(0,1fr) 44px;padding:12px 0;gap:2px 14px}.papers .mini{grid-row:1/4}.p-title{grid-column:2}.p-date,.p-n{grid-column:2}.papers li .text-link{grid-column:2;justify-self:start;padding:0}.papers .x{grid-column:3;grid-row:1}.what dl>div{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.top .btn.small{padding:0 13px}.sheet-in{padding:30px 24px 18px}.sheet-title{font-size:33px}h2{font-size:29px}.set-text dl>div{grid-template-columns:minmax(0,1fr);gap:4px}.set-row{gap:14px}.choices{gap:20px}.ledger summary{flex-wrap:nowrap;gap:12px}fieldset>div{gap:0 18px}}
 @page{margin:17mm 16mm 18mm}
 @media print{.top,.report-bar{display:none!important}.report{background:#fff}.report::after{display:none}.doc{padding:0;max-width:none;font-size:10.5pt}.doc h1{font-size:27pt}.doc h2{font-size:17pt;break-after:avoid}.entry h3{font-size:15pt}.d-answer p{font-size:14pt}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{view-transition-name:none}}
+
+.deep { margin-block: 1.3rem; }
+.deep p { margin: .55rem 0; font-size: .95rem; }

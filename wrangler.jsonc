@@ -11,5 +11,12 @@
   "vars": { "MODEL": "@cf/zai-org/glm-4.7-flash" },
   "keep_vars": true,
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "4711", "simple": { "limit": 30, "period": 60 } }],
-  "observability": { "enabled": false }
+  "observability": { "enabled": false },
+  // A branch gets its own private copy for testing. It doesn't take these from above, so they are repeated here.
+  "previews": {
+    "ai": { "binding": "AI" },
+    "vars": { "MODEL": "@cf/zai-org/glm-4.7-flash" },
+    "ratelimits": [{ "name": "LIMIT", "namespace_id": "4712", "simple": { "limit": 30, "period": 60 } }],
+    "observability": { "enabled": false }
+  }
 }

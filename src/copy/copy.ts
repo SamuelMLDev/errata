@@ -46,7 +46,7 @@ export const copy = smart({
   sample: { title: 'A sample report', text: 'Pick a problem, or click a marked line in the paper. The paper is made up, and so are its mistakes.', open: 'Open the full report' },
   privacy: {
     title: 'Your privacy',
-    stays: ['Stays on your device', ['The PDF itself', 'The list of papers you checked', 'The results, and anything you marked as fixed']],
+    stays: ['Stays on your device', ['The PDF and its pictures', 'The list of papers you checked', 'The results, and anything you marked as fixed']],
     sent: ['Is sent', ['A few sentences from the paper, to an AI, to check its claims', 'Reference details, to public records of retractions', 'Trial numbers, to the public trial register']],
     note: "You can switch off either kind of sending in settings. The number checks don't send anything.",
   },
@@ -80,6 +80,7 @@ export const copy = smart({
     math: 'Checking the math', mathDone: ['Checked', 'calculations'], claims: 'Checking the main claims', claimsDone: (n: number) => `Checked ${plural(n, 'main claim')}`,
     refs: 'Looking up the references', refsN: (n: number) => `Looking up ${plural(n, 'reference')}`, again: 'Double-checking the results', soFar: (n: number) => plural(n, 'problem') + ' so far',
   },
+  deep: { button:'Deep check', note:"Sends the paper's text to an AI, which reads every section. It takes longer.", done:'Deep check saved on this device.', stopped:'Deep check stopped.', failed:'Deep check stopped before it finished.', limit:'We checked the parts closest to the main claims first. See below for what we left out.' },
   results: {
     oneBroken: (r: Reader) => `One number changes ${your(r)} main claim`,
     manyBroken: (n: number, r: Reader) => `${count(n)} problems affect ${your(r)} main claims`,
@@ -131,6 +132,6 @@ standing: {
     soft: (n: number, all: number) => `${n === all ? (n === 1 ? 'Its main claim has' : 'Its main claims have') : n === 1 ? 'One of its main claims has' : `${count(n)} of its main claims have`} less support than it seems, or can't be settled from what the paper gives.`.replace('have less support than it seems', 'have less support than they seem to'), noneInNumbers: 'We found nothing in the numbers that changes what the paper says.',
     off: "We didn't work out the rest, because checking claims is switched off.", usedUp: "We couldn't work out the rest, because today's free checks of this kind are used up.", failed: "We couldn't work out the rest this time.",
   },
-  used: { title: "Today's free AI checks are used up", text: (t: string) => `The number checks still work, and the rest will be back at ${t}.` },
+  used: { title: "Today's free checks of this kind are used up", text: (t: string) => `The number checks still work, and the rest will be back at ${t}.` },
   opening: 'Opening the paper',
 })

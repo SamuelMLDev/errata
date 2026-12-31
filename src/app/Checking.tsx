@@ -12,7 +12,7 @@ export function Checking() {
   useEffect(() => {
     if (!j?.doc || busy.current || shown.current === want) return; busy.current = true; const next = shown.current ? 1 - face : 0, host = hosts.current[next]!
     void j.doc.doc.getPage(want).then(p => { const v = p.getViewport({ scale: 1 }); setRatio(v.height / v.width) }).catch(() => {})
-    j.doc.draw(want, host, stack.current?.clientWidth ?? 470).catch(() => {}).then(() => { shown.current = want; setFace(next); setBand(b => b + 1); setTimeout(() => { busy.current = false; setFace(f => f) ; tick(x => x + 1) }, 240) })
+    j.doc.draw(want, host, stack.current?.clientWidth ?? 470, true).catch(() => {}).then(() => { shown.current = want; setFace(next); setBand(b => b + 1); setTimeout(() => { busy.current = false; setFace(f => f) ; tick(x => x + 1) }, 650) })
   })
   const [, tick] = useState(0), [w, setW] = useState(470); useLayoutEffect(() => { const el = stack.current!, f = () => setW(el.clientWidth); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect() }, [])
   if (!j) return null

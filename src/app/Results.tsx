@@ -5,6 +5,7 @@ import { active, headline, minor, say, serious, standing } from '../findings/sum
 import { Chev, Field, Lines, Tick, Under } from '../design/Art'
 import { progressOf, set, state } from '../store/store'
 import { go, setAside, toggleFixed } from './actions'
+import { Late } from './Late'
 import { Reader } from './Reader'
 import { Working } from './Note'
 import { scrollTo } from './motion'
@@ -39,6 +40,7 @@ export function Results() {
         <p class="next-line">{fixed ? c.done(fixed, live.length, who) : live.length ? c.next : min.length ? c.nextNone : ''}</p></div>
     </div>
     {report.claimsBy === 'used-up' && ready && <div class="wrap"><p class="notice" role="status"><b>{copy.used.title}.</b> {copy.used.text(reset())}</p></div>}
+    {report.stage==='done' && report.paperId!=='sample' && <Late key={report.paperId} report={report} />}
     <div class="stagebox"><Field kind="results" haze={live.length ? .42 * (1 - fixed / live.length) : 0} />
       <div class="wrap"><div class="panel" ref={panel}><Reader report={report} doc={state.doc!} who={who} progress={progress} selected={state.selected} hover={hover} ready={ready} aiOff={aiOff} onSelect={id => select(id)} onHover={setHover} onFix={id => toggleFixed(report.paperId, id)} onAside={(id, w) => setAside(report.paperId, id, w)} onNext={() => step(1)} /></div></div></div>
     <div class="wrap below">

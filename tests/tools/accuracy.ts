@@ -1,7 +1,8 @@
+import { folder } from './folder'
 /* Compares numbers read from each PDF with the publisher's own structured text (JATS XML). */
 import { readFileSync } from 'node:fs'
 import { load } from './load'
-const root = process.env.CORPUS ?? '/home/claude/src/PeterMR_openVirus/', split = JSON.parse(readFileSync('/home/claude/src/split.json', 'utf8')), set = split[process.argv[2] ?? 'dev'] as { k: string; p: string; x: string }[], n = Number(process.argv[3] ?? 40)
+const root = folder, split = JSON.parse(readFileSync(folder + 'split.json', 'utf8')), set = split[process.argv[2] ?? 'dev'] as { k: string; p: string; x: string }[], n = Number(process.argv[3] ?? 40)
 const dec = (s: string) => s.replace(/<(sup|sub)\b[^>]*>/g, '^').replace(/<[^>]+>/g, '').replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 const plain = (s: string) => s.replace(/[−–‐‑]/g, '-').replace(/[·]/g, '.').replace(/[\s\u2009\u202f]+/g, ' ')
 const norm = (s: string) => plain(dec(s))

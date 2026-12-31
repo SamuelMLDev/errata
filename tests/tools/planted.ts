@@ -1,10 +1,11 @@
+import { folder } from './folder'
 /* Changes one number at a time in sound papers, and counts how many changes are caught. */
 import { readFileSync } from 'node:fs'
 import { pagesOf } from './load'
 import { readPaper } from '../../src/pdf/layout'
 import { runNumbers } from '../../src/checks/numbers'
 import type { PageIn } from '../../src/pdf/types'
-const root = '/home/claude/src/PeterMR_openVirus/', set = Object.values(JSON.parse(readFileSync('/home/claude/src/split.json', 'utf8'))).flat() as { k: string; p: string }[]
+const root = folder, set = Object.values(JSON.parse(readFileSync(folder + 'split.json', 'utf8'))).flat() as { k: string; p: string }[]
 let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280); const tally: Record<string, [number, number]> = {}, missed: string[] = []
 const kinds: { name: string; r: RegExp; f(m: RegExpMatchArray): string | null }[] = [
   { name: 'a percentage beside its count', r: /(\d+)\s?\/\s?(\d+)\s?\((\d+(?:\.\d+)?)\s?%\)/, f: m => { const p = Number(m[3]), ok = Math.abs((100 * Number(m[1])) / Number(m[2]) - p) < .6 && Number(m[2]) > 9; if (!ok) return null; const q = p > 50 ? p - 7 - Math.round(rnd() * 9) : p + 7 + Math.round(rnd() * 9); return m[0].replace(m[3]!, q.toFixed(m[3]!.split('.')[1]?.length ?? 0)) } },

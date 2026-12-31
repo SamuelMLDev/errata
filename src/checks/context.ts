@@ -8,7 +8,7 @@ export type Effect =
   | { kind: 'people'; missing: number; of: number; rate?: [number, number, number]; word?: string }
   | { kind: 'interval'; text: string } | { kind: 'other' }
 /** What a check returns, before the words and the main claims are worked out. */
-export interface Raw { half?: boolean;
+export interface Raw { half?: boolean; reviewed?: boolean; search?: RegExp;
   key: string; check: string; label: 'proven' | 'likely' | 'expert'; size: number
   marks: Span[]; evidence: Span[]; evidenceName: string; working?: Tok[]
   name: string; headline: string | { they: string; you: string; ask?: string }; explain: string; innocent: string; action: { they: string; ask: string }
