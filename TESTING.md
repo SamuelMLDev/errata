@@ -176,3 +176,7 @@ Real figures from testing in December 2026, good and bad. The papers are listed 
 - First load: 48 KB of code and styles.
 - No accessibility faults found by axe on the first page, results, settings and error pages, on laptop and phone sizes. Works at 200% zoom and at 320 pixels wide.
 - The first 69 live checks used 23 units of the free daily allowance each on average, 45 at most. The allowance is 10,000 a day: about 400 papers, and at least 220.
+
+## Bulk run, January 2027
+
+The number checks ran over 2,000 published papers in one go (`tests/tools/bulk.ts`), with no service involved. They covered 103,624 calculations in 26 minutes. 136 papers were flagged at first. Reading the quoted passages showed repeating misreadings: section numbers compared as results, a standard error or a count taken for the estimate, one-sided tests, effect sizes that aren't partial, and jumbled table cells. `src/checks/doubt.ts` now drops these, which left 90 papers flagged. A separate set of 671 papers gave the same group counts before and after. Only the quoted passages were read, not the full papers, and the smaller findings were not all confirmed, so this is not an accuracy figure.

@@ -1,4 +1,4 @@
-# Where things stand: version 2.8
+# Where things stand: version 2.9
 Testing is finished on the branch stronger-checks. The figures are at the top of TESTING.md. Waiting only for the owner to say yes to going live.
 - Parts A, B, C, E and the false-alarm rules are built. Weak rules are off in src/checks/settings.ts.
 - Part D, Deep check, works but was wrong too often, so it is off (DEEP in src/config.ts).
