@@ -2,6 +2,7 @@ import type { Ctx, Raw } from './context'
 import { boxes } from '../pdf/layout'
 import { reading } from '../pdf/verify'
 import { rules } from './settings'
+import { doubtful } from './doubt'
 
 const adjusted = /\b(?:weighted (?:percentage|estimate|mean)|survey weights|one[- ](?:sided|tailed)|imput(?:ed|ation)|repeated measures|adjusted model|correction for multiple)\b/i
 const answers:Record<string,RegExp> = {
@@ -49,6 +50,8 @@ export function screen(c:Ctx,raws:Raw[]):Raw[] {
     if(r.check==='interval' && /\d\)\s*$/.test(c.T.slice(Math.max(0,r.marks[0]!.a-4),r.marks[0]!.a)))return []
     if (r.check==='total' && /multiple responses (?:allowed|possible)|categories (?:were |are )?not mutually exclusive/i.test(all)) return []
     if (r.check==='p' && r.half && /one[- ]?(sided|tail)/i.test(all)) return []
+    const passages=[...r.marks,...r.evidence].map(m=>{ const k=c.body.find(s=>s.a<=m.a && s.b>m.a); return k ? c.T.slice(Math.max(k.a,m.a-200),Math.min(k.b,m.b+200)) : c.T.slice(Math.max(0,m.a-120),m.b+120) })
+    if (doubtful(r.check, typeof r.headline==='string'?r.headline:r.headline.they, (r.working??[]).map(t=>t.t).join(' '), passages)) return []
     const readings=spans.map(m=>reading(c.P,m.a,m.b))
     if (readings.includes('conflict')) return []
     if (r.check==='panels') return [{...r,label:'expert'}]
