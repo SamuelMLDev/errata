@@ -135,7 +135,11 @@ def check_intervals(text, **_):
         if None in (e, lo, hi) or lo > hi: continue
         if not marked and not all('.' in x for x in (m[1], m[4], m[5])): continue
         if not (lo - 1e-9 <= e <= hi + 1e-9):
-            out.append(report('interval', 4, f'{e:g} lies outside its own interval {lo:g} to {hi:g}', quote=near(text, m.start())))
+            if lo - 1e-9 <= -e <= hi + 1e-9:
+                out.append(report('sign', 2, f'{e:g} is written without a minus sign but its interval {lo:g} to {hi:g} is negative',
+                                  quote=near(text, m.start())))
+            else:
+                out.append(report('interval', 4, f'{e:g} lies outside its own interval {lo:g} to {hi:g}', quote=near(text, m.start())))
     return out
 
 def check_interval_width(text, **_):
@@ -533,6 +537,7 @@ def check_ci_level(text, **_):
     for m in pat.finditer(text):
         e, said, lo, hi, p = f(m[1]), m[2], f(m[3]), f(m[4]), f(m[5])
         if None in (e, lo, hi, p) or not (0 < p < .5) or lo >= hi or not (lo <= e <= hi): continue
+        if abs((hi - e) - (e - lo)) > .12 * (hi - lo): continue   # lopsided: a ratio, so this test does not apply
         z = stats.norm.isf(p / 2)
         if z <= 0: continue
         se = abs(e) / z
