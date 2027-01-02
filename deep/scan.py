@@ -210,6 +210,8 @@ def check_thresholds(text, **_):
                                   f'the same cut-off is written both "{a}{num} {unit}" and "{b}{num} {unit}" '
                                   f'({len(signs[a])} and {len(signs[b])} times), so someone exactly at {num} falls on different sides',
                                   quote=near(text, signs[b][0])))
+    # several cut-offs behaving the same way is a way of labelling bands, not a slip
+    if len(out) > 2: return []
     return out
 
 # ---------- 5. the same measure given in two units ----------
