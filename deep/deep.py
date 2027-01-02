@@ -204,6 +204,29 @@ class Reader:
             r = {'id': k, 'error': p['error'], 'found': []} if 'error' in p else await asyncio.wait_for(read(k, p, ask), 700)
         except Exception as e: r = {'id': k, 'error': f'{type(e).__name__}: {e}'[:300], 'found': []}
         return r | {'use': use, 'seconds': round(time.time() - t, 1), 'box': self.id, 'ready': round(self.ready)}
+    @modal.method()
+    async def read_text(self, job, stop_at):
+        """Text-only pass, for the planted exam. job = (name, [chunks])."""
+        import asyncio, aiohttp
+        name, chunks = job
+        if time.time() > stop_at: return {'id': name, 'skipped': True, 'box': self.id}
+        t = time.time(); use = {'calls': 0, 'bad': 0, 'in': 0, 'out': 0}
+        if not self.web: self.web = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=600), connector=aiohttp.TCPConnector(limit=200))
+        async def ask(prompt, schema, most):
+            for go in range(2):
+                try:
+                    async with self.web.post('http://127.0.0.1:8000/v1/chat/completions', json={'model': MODEL, 'temperature': 0, 'max_tokens': int(most * (1 + .6 * go)), 'chat_template_kwargs': {'enable_thinking': False},
+                            'response_format': {'type': 'json_schema', 'json_schema': {'name': 'a', 'schema': schema}}, 'messages': [{'role': 'system', 'content': BASE}, {'role': 'user', 'content': [{'type': 'text', 'text': prompt}]}]}) as r:
+                        d = await r.json(); use['calls'] += 1; use['in'] += d['usage']['prompt_tokens']; use['out'] += d['usage']['completion_tokens']
+                        s = d['choices'][0]['message']['content']; return json.loads(s[s.index('{'):s.rindex('}') + 1])
+                except Exception as e: use['why'] = f'{type(e).__name__} {e}'[:200]
+            use['bad'] += 1; return None
+        try:
+            outs = await asyncio.gather(*[ask(c, TEXT, 800) for c in chunks])
+        except Exception as e: return {'id': name, 'error': f'{type(e).__name__}: {e}'[:200], 'problems': [], 'use': use, 'box': self.id}
+        probs = [x for a in outs for x in (a or {}).get('problems', [])]
+        return {'id': name, 'problems': probs, 'use': use, 'seconds': round(time.time() - t, 1), 'box': self.id}
+
     @modal.exit()
     def end(self): book['on:' + self.id] = (self.t0, time.time()); self.server.terminate()
 
