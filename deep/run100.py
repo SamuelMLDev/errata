@@ -1,7 +1,7 @@
 """Runs every check on recent, prominent medical papers from one university. python run100.py"""
 import json, re, time, os, sys, threading, collections, subprocess, requests, concurrent.futures as cf
 import cite, deep
-WANT = int(os.getenv('WANT', '100')); SINCE, UNTIL = os.getenv('SINCE', '2026-01-02'), os.getenv('UNTIL', '2027-01-02'); OUT = '/content/cite'; os.makedirs(OUT, exist_ok=True)
+WANT = int(os.getenv('WANT', '100')); SINCE, UNTIL = os.getenv('SINCE', '2026-01-02'), os.getenv('UNTIL', '2027-01-02'); OUT = os.getenv('CITE_OUT', '/content/cite'); SKIP = set(json.load(open(os.environ['SKIP']))) if os.getenv('SKIP') else set(); os.makedirs(OUT, exist_ok=True)
 T0 = time.time(); say = lambda *a: print(f'[{(time.time() - T0) / 60:4.1f}]', *a, flush=True); loc = threading.local()
 def web(url, **kw):
     if not hasattr(loc, 's'): loc.s = requests.Session()
@@ -25,6 +25,15 @@ def xml(k):
     for v in (1, 2, 3):
         r = web(f'https://pmc-oa-opendata.s3.amazonaws.com/{k}.{v}/{k}.{v}.xml')
         if r and b'<body' in r.content: return r.content
+def has_pdf(k):
+    for v in (1, 2, 3):
+        for go in range(3):
+            try:
+                r = requests.head(f'https://pmc-oa-opendata.s3.amazonaws.com/{k}.{v}/{k}.{v}.pdf', timeout=20)
+                if r.ok: return True
+                break
+            except requests.RequestException: time.sleep(1)
+    return False
 def dump(n, x): json.dump(x, open(f'{OUT}/{n}.json', 'w'), ensure_ascii=False)
 
 # ---- 1. the papers ----
@@ -59,9 +68,9 @@ def ask(eng, jobs, size=8):
 def quoted(q, d): f = cite.flat(q); return len(f) > 14 and (f in d['_flat'] or any(len(x) > 24 and x in d['_flat'] for x in map(cite.flat, re.split(r'\.{3}|…|\[|\]', q))))
 
 def main():
-    P = choose(); say(len(P), 'medical papers qualify'); eng = cite.Engine(); picks, docs = [], {}
+    P = [p for p in choose() if p['id'] not in SKIP]; say(len(P), 'medical papers qualify'); eng = cite.Engine(); picks, docs = [], {}
     with cf.ThreadPoolExecutor(16) as ex:
-        for p, x in zip(P[:int(WANT * 1.5)], ex.map(lambda p: xml(p['id']), P[:int(WANT * 1.5)])):
+        for p, x in zip(P[:int(WANT * 1.5) + 10], ex.map(lambda p: xml(p['id']) if has_pdf(p['id']) else None, P[:int(WANT * 1.5) + 10])):
             if x and len(picks) < WANT:
                 d = cite.parse(x)
                 if len(d['paras']) > 8 and len(d['refs']) > 8: picks.append(p); docs[p['id']] = d
@@ -70,7 +79,7 @@ def main():
     scans = bg.submit(lambda: [r if isinstance(r, dict) else {'error': str(r)[:200], 'found': []} for r in eng.scan.map(ids, return_exceptions=True)])
     pics = bg.submit(lambda: [y for x in cite.pictures.map(batches(ids, 5) + batches(lib, 20), return_exceptions=True) if isinstance(x, list) for y in x])
     def numbers_check():
-        sub = '/content/p100'; os.makedirs(sub, exist_ok=True)
+        sub = OUT + '-pdf'; os.makedirs(sub, exist_ok=True)
         def pdf(k):
             for v in (1, 2, 3):
                 r = web(f'https://pmc-oa-opendata.s3.amazonaws.com/{k}.{v}/{k}.{v}.pdf')
@@ -79,8 +88,8 @@ def main():
         with cf.ThreadPoolExecutor(12) as ex: n = sum(ex.map(pdf, ids))
         sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True)
         if not os.path.exists('/content/node'): sh('mkdir -p /content/node && curl -fsSL https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz | tar -xJ -C /content/node --strip-components=1')
-        r = sh('export PATH=/content/node/bin:$PATH; cd /content/errata && (test -d node_modules || (npm ci --no-audit --no-fund --ignore-scripts && npm rebuild esbuild)) && npx tsx tests/tools/bulk.ts /content/p100 /content/n100'); say('number check:', n, 'files;', r.stdout.strip().split('\n')[-1] or r.stderr[-300:])
-        return [json.loads(l) for l in open('/content/n100/results.jsonl')]
+        r = sh('export PATH=/content/node/bin:$PATH; cd /content/errata && (test -d node_modules || (npm ci --no-audit --no-fund --ignore-scripts && npm rebuild esbuild)) && npx tsx tests/tools/bulk.ts ' + sub + ' ' + OUT + '-num'); say('number check:', n, 'files;', r.stdout.strip().split('\n')[-1] or r.stderr[-300:])
+        return [json.loads(l) for l in open(OUT + '-num/results.jsonl')]
     nums = bg.submit(numbers_check)
 
     # ---- 2. what each cited paper is ----
