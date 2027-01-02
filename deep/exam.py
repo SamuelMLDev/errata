@@ -94,14 +94,20 @@ def build(out):
     for x in S:
         if x['key']: print('  ', x['id'], x['key']['kind'], x['key']['was'], '->', x['key']['now'])
 
-def run(setfile, mode, out):
-    import deep, modal
-    S = json.load(open(setfile)); jobs = [(x['id'], chunks(x['text'], mode)) for x in S]
+def run(setfile, modes, stem):
+    """Both passes in one session, so the machine is started only once."""
+    import deep
+    S = json.load(open(setfile))
     with deep.app.run():
-        stop = time.time() + 1500
-        R = list(deep.Reader().read_text.map(jobs, kwargs={'stop_at': stop}, order_outputs=False, return_exceptions=True))
-    R = [x for x in R if isinstance(x, dict)]
-    json.dump(R, open(out, 'w')); print(mode, len(R), 'read, about $%.2f used in all' % deep.spent())
+        reader = deep.Reader()
+        for mode in modes.split(','):
+            jobs = [(x['id'], chunks(x['text'], mode)) for x in S]
+            calls = sum(len(j[1]) for j in jobs)
+            print(mode, ':', len(jobs), 'papers,', calls, 'model calls. About $%.2f used so far.' % deep.spent(), flush=True)
+            stop = time.time() + 1200
+            R = [x for x in reader.read_text.map(jobs, kwargs={'stop_at': stop}, order_outputs=False, return_exceptions=True) if isinstance(x, dict)]
+            json.dump(R, open(f'{stem}_{mode}.json', 'w'))
+            print(mode, 'done:', len(R), 'read, about $%.2f used in all' % deep.spent(), flush=True)
 
 def score(setfile, *files):
     S = {x['id']: x for x in json.load(open(setfile))}
