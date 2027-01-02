@@ -31,27 +31,33 @@ def twice(text):
         at.setdefault(m[1], []).append(m.span())
     return {k: v for k, v in at.items() if len(v) > 1 and float(k) >= 2 and len(k) >= 2}
 
-def plant(text, seed):
+KINDS = ['swapped groups', 'moved decimal', 'wrong dose', 'misquoted source', 'summary does not match the results']
+
+def fits(kind, text, span):
+    near = text[max(0, span[0] - 160):span[1] + 110]
+    if kind == 'wrong dose': return bool(re.search(r'\b\d+\s*(mg|mcg|µg|ug|g|mL|ml|IU)\b|\bdose', near, re.I))
+    if kind == 'misquoted source': return bool(re.search(r'et al|\[\d{1,3}\]|\(\d{4}\)|⟦', near))
+    if kind == 'summary does not match the results': return span[0] < 2600
+    return True
+
+def plant(text, seed, want):
     """Change one of two copies of a number, so the paper disagrees with itself."""
     rnd = random.Random(seed); cand = twice(text)
     if not cand: return None
-    for num in rnd.sample(sorted(cand), min(40, len(cand))):
-        spans = cand[num]; a, b = spans[0], spans[rnd.randrange(1, len(spans))]
-        near = text[max(0, b[0] - 140):b[1] + 90]
-        if re.search(r'\bmg\b|\bmg/|\bmL\b|\bdose', near, re.I): kind = 'wrong dose'
-        elif re.search(r'\[\d+\]|\(\d{4}\)|et al', near): kind = 'misquoted source'
-        elif b[0] < 2500: kind = 'summary does not match the results'
-        else: kind = rnd.choice(['moved decimal', 'swapped groups'])
-        v = float(num)
-        if kind == 'moved decimal': new = f'{v * 10:g}' if '.' in num else f'{v / 10:g}'
-        elif kind == 'swapped groups':
+    for num in rnd.sample(sorted(cand), min(120, len(cand))):
+        spans = cand[num]
+        places = [sp for sp in spans[1:] if fits(want, text, sp)] or ([spans[0]] if want == 'summary does not match the results' and fits(want, text, spans[0]) else [])
+        if not places: continue
+        b = rnd.choice(places); v = float(num)
+        if want == 'moved decimal': new = f'{v * 10:g}' if '.' in num else f'{v / 10:g}'
+        elif want == 'swapped groups':
             other = [k for k in cand if k != num and abs(float(k) - v) < max(3, .5 * v)]
             if not other: continue
             new = rnd.choice(sorted(other))
         else: new = f'{v * 2:g}' if v < 50 else f'{int(v) + int(v) % 7 + 3}'
         if new == num or not new or len(new) > 7: continue
         out = text[:b[0]] + new + text[b[1]:]
-        return {'kind': kind, 'was': num, 'now': new, 'where': b[0],
+        return {'kind': want, 'was': num, 'now': new, 'where': b[0],
                 'quote': re.sub(r'\s+', ' ', out[max(0, b[0] - 90):b[0] + 90])}, out
     return None
 
@@ -77,7 +83,10 @@ def build(out):
     S = []
     for i, (p, t) in enumerate(got[:25]):
         if i < 5: S.append({'id': p, 'clean': True, 'text': t, 'key': None}); continue
-        r2 = plant(t, i)
+        r2 = None
+        for j in range(len(KINDS)):
+            r2 = plant(t, i * 7 + j, KINDS[(i + j) % len(KINDS)])
+            if r2: break
         if not r2: S.append({'id': p, 'clean': True, 'text': t, 'key': None}); continue
         key, t2 = r2; S.append({'id': p, 'clean': False, 'text': t2, 'key': key})
     json.dump(S, open(out, 'w'))
