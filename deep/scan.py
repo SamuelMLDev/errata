@@ -121,7 +121,8 @@ def check_fractions(text, **_):
         a, b, p = f(m[1]), f(m[2]), f(m[3])
         if not b or a is None or a > b: continue
         got = 100 * a / b
-        if abs(got - p) > max(0.15, 0.011 * p):
+        slack = 0.55 if '.' not in m[3] else 0.06 + 0.004 * p   # papers that print whole percentages are rounding
+        if abs(got - p) > slack:
             out.append(report('percentage', 3, f'{m[1]}/{m[2]} is {got:.1f}%, printed {p:g}%', quote=near(text, m.start())))
     return out
 
