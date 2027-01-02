@@ -22,7 +22,7 @@ def body(pmcid):
     x = r.xml(pmcid)
     if not x: return None, None
     D = cite.parse(x)
-    return cite.everything(D), (D.findtext('.//abstract//p') or '')
+    return cite.everything(D), D.get('abstract', '')
 
 def twice(text):
     """Numbers that appear at least twice, with their places."""
