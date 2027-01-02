@@ -117,9 +117,9 @@ def refs_from_text(text):
 # ---------- 1. percentages, fractions and intervals in running text ----------
 def check_fractions(text, **_):
     out = []
-    for m in re.finditer(r'(?<![\d.])(\d[\d ,]*)\s*/\s*(\d[\d ,]*)\s*\(?\s*(?<![\d.])(\d+(?:\.\d+)?)\s*%', text):
+    for m in re.finditer(r'(?<![\d.,])(\d[\d,]*\d|\d)\s*/\s*(\d[\d,]*\d|\d)\s*[(\[]\s*(?<![\d.])(\d+(?:\.\d+)?)\s*%\s*[)\]]', text):
         a, b, p = f(m[1]), f(m[2]), f(m[3])
-        if not b or a is None or a > b: continue
+        if not b or a is None or a > b or b < 8: continue
         got = 100 * a / b
         slack = 1.0 if '.' not in m[3] else 0.06 + 0.004 * p   # papers that print whole percentages are rounding
         if abs(got - p) > slack:
