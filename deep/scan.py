@@ -399,32 +399,39 @@ def pool(ests):
     return math.exp(m), math.exp(m - 1.96 * se), math.exp(m + 1.96 * se), Q, I2, k
 
 def check_pooled(text, tabs=(), **_):
-    """Find a run of estimates with intervals followed by a pooled figure, and rebuild it."""
+    """Rebuild a meta-analysis from its own forest plot. Only for ratios, where pooling on the
+    log scale is right; a pooled figure outside the range of its own studies is impossible."""
     out = []
-    blocks = []
+    RATIO = re.compile(r'\b(odds ratio|hazard ratio|risk ratio|rate ratio|\bOR\b|\bHR\b|\bRR\b|\bDOR\b)', re.I)
     for label, rows in tabs:
+        head = ' '.join(' '.join(cells(r)) for r in rows[:3])
+        if not RATIO.search(head) and not RATIO.search(label): continue
         got = []
         for r in rows:
             joined = ' '.join(cells(r))
-            m = re.search(r'(\d+\.\d+)\s*[\[(]\s*(\d+\.\d+)\s*[,\u2013-]\s*(\d+\.\d+)\s*[\])]', joined)
-            if m: got.append((squash(r[0])[:24], f(m[1]), f(m[2]), f(m[3])))
-        if len(got) >= 4: blocks.append((label, got))
-    for label, got in blocks:
-        names = [g[0].lower() for g in got]
-        tot = [i for i, n in enumerate(names) if re.search(r'pooled|overall|summary|total|random|fixed', n)]
+            m = re.search(r'(?<![\d.])(\d+\.\d+)\s*[\[(]\s*(\d+\.\d+)\s*[,\u2013-]\s*(\d+\.\d+)\s*[\])]', joined)
+            if m and f(m[2]) <= f(m[1]) <= f(m[3]): got.append((squash(cells(r)[0])[:26], f(m[1]), f(m[2]), f(m[3])))
+        if len(got) < 5: continue
+        tot = [i for i, g in enumerate(got) if re.search(r'pooled|overall|summary|random|fixed|\btotal\b', g[0].lower())]
+        if not tot or tot[-1] != len(got) - 1: continue          # the pooled figure must be the last line
         studies = [g for i, g in enumerate(got) if i not in tot]
-        if len(studies) < 4 or not tot: continue
-        got_pool = got[tot[-1]]
+        if len(studies) < 4: continue
+        name, pe, plo, phi = got[tot[-1]]
+        lo_s, hi_s = min(g[1] for g in studies), max(g[1] for g in studies)
+        if not (lo_s <= pe <= hi_s):
+            out.append(report('pooled outside its studies', 5,
+                              f'{label}: the pooled figure {pe:g} ({plo:g} to {phi:g}) lies outside the range of the '
+                              f'{len(studies)} studies it summarises ({lo_s:g} to {hi_s:g}), which a weighted average cannot do'))
+            continue
         r = pool([(e, lo, hi) for _, e, lo, hi in studies])
         if not r: continue
-        m, lo, hi, Q, I2, k = r
-        off = abs(math.log(m) - math.log(got_pool[1])) / max(1e-9, abs(math.log(got_pool[1])))
-        crosses = (lo - 1) * (got_pool[2] - 1) < 0
-        if off > .08 or crosses:
-            out.append(report('pooled result', 5 if crosses else 3,
-                              f'{label}: rebuilding the {k} studies gives {m:.2f} ({lo:.2f} to {hi:.2f}), '
-                              f'the paper prints {got_pool[1]:.2f} ({got_pool[2]:.2f} to {got_pool[3]:.2f})'
-                              + ('  — and the rebuilt interval crosses 1, so the conclusion would change' if crosses else '')))
+        m2, lo2, hi2, Q, I2, k = r
+        off = abs(math.log(m2) - math.log(pe)) / max(1e-9, abs(math.log(pe)) or 1)
+        crosses = (lo2 - 1) * (plo - 1) < 0
+        if crosses and off > .12:
+            out.append(report('pooled result', 4,
+                              f'{label}: rebuilding the {k} studies gives {m2:.2f} ({lo2:.2f} to {hi2:.2f}) where the paper '
+                              f'prints {pe:.2f} ({plo:.2f} to {phi:.2f}) — the rebuilt interval falls on the other side of 1'))
     return out
 
 # ---------- 9. baseline tables that look too tidy (a Carlisle-style look) ----------
