@@ -64,14 +64,49 @@ ABSTRACT OF THE SOURCE: {d['abstract'][:2500]}
 
 Check the reader too: readers misread quotes, compare different things, or mistake a figure number, a date or the authors' own result for the source's. "must be corrected" only if the sentence tells readers something about the source that the source contradicts, or cites a paper that is not about it."""
 
+KINDS = ['gives a different number for the very same thing', 'says the opposite, or found no such effect', 'true only for other people, material or conditions than the sentence says', 'is about an unrelated subject (wrong reference)', 'is silent: it just does not mention this', 'nothing to compare: the sentence gives the authors own data, method or opinion', 'agrees: only wording, detail or plain rounding differs']
+SORT = obj(what_the_sentence_credits_to_the_source=T, what_the_source_text_says_on_that=T, the_source=pick(*KINDS), could_the_full_source_still_hold_it=pick('yes', 'no'), sure=pick('certain', 'likely', 'a guess'))
+def sort_ask(c, d, f): return f"""Sort a complaint about a citation. Compare only what the sentence credits to the SOURCE with the source's own words.
+
+SENTENCE BEFORE: {c['before'][-250:]}
+SENTENCE: {c['sentence']}
+PART NEXT TO THE REFERENCE: {c['claim']}
+SOURCE: {d['title']}
+ABSTRACT: {d['abstract'][:3000]}
+{'BEST MATCHING PARTS OF THE SOURCE: ' + cite.relevant(d, c['claim'], 6000) if d['full'] else '(The full source can not be seen. Only the abstract.)'}
+THE COMPLAINT, which may be wrong: {f['one_plain_sentence'][:450]}
+
+The source ...
+- "{KINDS[0]}": both give a value for the same measure in the same group, and they differ. Example: sentence 17%, source 8%.
+- "{KINDS[1]}": example: sentence says a drug helped, the source found no benefit.
+- "{KINDS[2]}": example: sentence says cancer patients, the source studied pain patients; sentence says in vivo, the source used cells in a dish.
+- "{KINDS[3]}": the source could not be the basis for any of it. Example: a sentence on a DNA chip cites a paper on diagnosis.
+- "{KINDS[4]}": the topic fits but the point is not in what you can see. Not a mistake.
+- "{KINDS[5]}": example: "in our cohort 30% had the mutation, in line with recent reports".
+- "{KINDS[6]}"."""
+DEFEND = obj(authors_reply=T, is_the_reply_right=pick('yes', 'partly', 'no'), what_stays_wrong=T, ruling=pick('uphold: the sentence misreports the source', 'minor: a slip worth a note', 'dismiss'))
+def defend_ask(c, d, f): return f"""You rule on complaints about citations. Most get dismissed. First write the strongest honest reply the authors could give, then rule.
+
+SENTENCE: {c['sentence']}
+PART NEXT TO THE REFERENCE: {c['claim']}
+SOURCE: {d['title']}
+ABSTRACT: {d['abstract'][:3000]}
+{'BEST MATCHING PARTS OF THE SOURCE: ' + cite.relevant(d, c['claim'], 6000) if d['full'] else '(The full source can not be seen. Only the abstract.)'}
+COMPLAINT: {f['one_plain_sentence'][:450]}
+
+Good replies: "that is our own result", "the source does say it, in other words", "it is in the full text, you only saw the abstract", "the source is cited for background", "that is normal rounding".
+Bad replies: "the number is close", "we meant another group".
+Uphold only if the source's own words contradict the sentence, or the source is about something else altogether. Something merely not mentioned is dismissed."""
+
 @app.cls(image=image, gpu='H100', cpu=CPUS, memory=MEM, volumes={'/model': deep.vol}, max_containers=CARDS, scaledown_window=15, timeout=900, startup_timeout=600, retries=0)
 @modal.concurrent(max_inputs=12)
 class Reader:
     model: str = modal.parameter()
+    run: str = modal.parameter(default='run')
     @modal.enter()
     def start(self):
         import subprocess, urllib.request, uuid
-        self.key = f'{RUN}:{uuid.uuid4().hex[:8]}'; self.t0 = time.time(); book[self.key] = (self.t0, None, self.model); big = self.model == BIG; self.web = None
+        self.key = f'{self.run}:{uuid.uuid4().hex[:8]}'; self.t0 = time.time(); book[self.key] = (self.t0, None, self.model); big = self.model == BIG; self.web = None
         self.server = subprocess.Popen(['vllm', 'serve', self.model, '--port', '8000', '--max-model-len', '36864' if big else '8192', '--max-num-seqs', '96' if big else '256', '--gpu-memory-utilization', '0.92', '--enable-prefix-caching'] + (['--limit-mm-per-prompt', '{"image": 0}'] if big else []), env=dict(os.environ, HF_HUB_OFFLINE='1' if big else '0'), stdout=open('/tmp/v.log', 'w'), stderr=subprocess.STDOUT)
         while True:
             try: urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2); break
@@ -105,7 +140,7 @@ def main(mode):
             time.sleep(4)
             if spent() > CAP: say('stopped at the cap of $%.2f' % CAP); os.kill(os.getpid(), signal.SIGINT); return
     threading.Thread(target=guard, daemon=True).start()
-    small, big = Reader(model=SMALL), Reader(model=BIG); warm = [small.ask.spawn([]), big.ask.spawn([])]
+    small, big = Reader(model=SMALL, run=RUN), Reader(model=BIG, run=RUN); warm = [] if 'sort' in mode else [small.ask.spawn([]), big.ask.spawn([])]
     def run(name, eng, jobs, size):
         t = time.time(); out, tin, tout, cards = [], 0, 0, {}
         for b, x in zip(r.batches(jobs, size), eng.ask.map(r.batches(jobs, size), return_exceptions=True)):
@@ -175,7 +210,11 @@ def main(mode):
         for c, n in can[:30]:
             v = float(n); w = v * rnd.choice((.5, .7, 1.35, 1.6)); w = w if w < 97 else v * .6; w = f'{w:.1f}' if '.' in n else str(round(w)); sw = lambda s: re.sub(r'(?<![\d.])' + re.escape(n) + r'(?=\s?%)', w, s); P.append(c | {'claim': sw(c['claim']), 'sentence': sw(c['sentence']), 'nums': [w if x == n else x for x in c['nums']], 'planted': [n, w]})
         say('planted', len(P)); flow('new', Q + P, S)
-    with cf.ThreadPoolExecutor(2) as ex: [f.result() for f in [ex.submit({'old': old, 'new': new}[m]) for m in mode]]
+    def sort():
+        both = {n: json.load(open(f'{OUT}/{n}.json'))['all'] for n in ('old', 'new')}; L = [(n, c) for n in both for c in both[n] if c.get('judge')]; _, S = prepare(sorted({c['paper'] for _, c in L})); L = [(n, c) for n, c in L if c['src'] in S]
+        a = run('sort', big, [(sort_ask(c, S[c['src']], c['final']), SORT, 400) for _, c in L], 8); b = run('defend', big, [(defend_ask(c, S[c['src']], c['final']), DEFEND, 450) for _, c in L], 8)
+        json.dump({'stages': stages, 'spent': spent(), 'all': [[n, c['paper'], c['claim'][:80], bool(c.get('planted')), x, y] for (n, c), x, y in zip(L, a, b)]}, open(f'{OUT}/sort.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    with cf.ThreadPoolExecutor(2) as ex: [f.result() for f in [ex.submit({'old': old, 'new': new, 'sort': sort}[m]) for m in mode]]
     say('DONE, about $%.2f' % spent())
 if __name__ == '__main__':
     with app.run(): main(sys.argv[1:] or ['old', 'new'])
